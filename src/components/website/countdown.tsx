@@ -39,21 +39,29 @@ export function Countdown({
 
   if (isPast) {
     return (
-      <p className="text-ink-soft text-sm" style={{ color: accent }}>
+      <p className="font-serif text-base sm:text-lg" style={{ color: accent }}>
         婚禮已圓滿完成 ❤
       </p>
     );
   }
 
   return (
-    <div className="inline-flex items-center justify-center gap-3 sm:gap-4 px-5 py-3 rounded-2xl bg-white/70 backdrop-blur border border-line-soft shadow-sm">
-      <Cell value={parts.days} label="天" accent={accent} />
-      <Sep />
-      <Cell value={parts.hours} label="時" accent={accent} />
-      <Sep />
-      <Cell value={parts.minutes} label="分" accent={accent} />
-      <Sep />
-      <Cell value={parts.seconds} label="秒" accent={accent} />
+    <div
+      className="inline-flex items-center justify-center gap-3 sm:gap-5 px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl bg-white/75 backdrop-blur border border-line-soft shadow-[var(--shadow-soft)]"
+    >
+      <Cell value={parts.days} label="Days" sub="天" accent={accent} />
+      <Sep accent={accent} />
+      <Cell value={parts.hours} label="Hours" sub="時" accent={accent} />
+      <Sep accent={accent} />
+      <Cell value={parts.minutes} label="Min" sub="分" accent={accent} />
+      <Sep accent={accent} />
+      <Cell
+        value={parts.seconds}
+        label="Sec"
+        sub="秒"
+        accent={accent}
+        animateOnChange
+      />
     </div>
   );
 }
@@ -61,30 +69,43 @@ export function Countdown({
 function Cell({
   value,
   label,
+  sub,
   accent,
+  animateOnChange,
 }: {
   value: number;
   label: string;
+  sub: string;
   accent: string;
+  animateOnChange?: boolean;
 }) {
   return (
-    <div className="text-center min-w-[44px]">
+    <div className="text-center min-w-[44px] sm:min-w-[54px]">
       <div
-        className="font-serif text-2xl sm:text-3xl tabular-nums leading-none"
+        key={animateOnChange ? value : undefined}
+        className={`font-serif text-[1.8rem] sm:text-[2.2rem] tabular-nums leading-none ${
+          animateOnChange ? "wd-countdown-tick" : ""
+        }`}
         style={{ color: accent }}
       >
         {String(value).padStart(2, "0")}
       </div>
-      <div className="text-[10px] uppercase tracking-widest text-ink-soft mt-1">
+      <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] text-ink-soft mt-2">
         {label}
+        <span className="opacity-40 mx-1">·</span>
+        {sub}
       </div>
     </div>
   );
 }
 
-function Sep() {
+function Sep({ accent }: { accent: string }) {
   return (
-    <span className="text-line text-xl font-serif self-start mt-1" aria-hidden>
+    <span
+      className="text-xl sm:text-2xl font-serif self-start mt-1 opacity-30"
+      style={{ color: accent }}
+      aria-hidden
+    >
       ·
     </span>
   );

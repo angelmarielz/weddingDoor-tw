@@ -135,3 +135,146 @@ body {
   header, footer, nav, .no-print { display: none !important; }
   body { background: white !important; }
 }
+
+/* =========================================================
+   公開婚禮網站 (/w/[slug]) — 進場與捲動動畫
+   ========================================================= */
+
+@keyframes wd-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wd-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wd-draw-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes wd-gentle-pulse {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(4px); opacity: 0.55; }
+}
+
+@keyframes wd-slow-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+@keyframes wd-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes wd-countdown-tick {
+  0% {
+    transform: translateY(-4px) scale(1.04);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.wd-countdown-tick {
+  animation: wd-countdown-tick 350ms cubic-bezier(0.16, 0.84, 0.32, 1);
+  display: inline-block;
+}
+
+/* Hero stagger — applied directly via animation-delay inline */
+.wd-stagger > * {
+  opacity: 0;
+  animation: wd-fade-up 0.9s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+}
+
+/* Scroll-reveal: starts hidden, animates in when .is-visible is added by IO */
+.wd-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 0.84, 0.32, 1),
+    transform 0.9s cubic-bezier(0.16, 0.84, 0.32, 1);
+  will-change: opacity, transform;
+}
+.wd-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hero cover image very subtle ken-burns zoom */
+.wd-hero-bg {
+  animation: wd-slow-zoom 30s ease-out forwards;
+}
+
+/* Scroll indicator dot */
+.wd-scroll-indicator {
+  animation: wd-gentle-pulse 2.4s ease-in-out infinite;
+}
+
+/* Underline ornament for section eyebrows */
+.wd-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+.wd-ornament::before,
+.wd-ornament::after {
+  content: "";
+  display: inline-block;
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Section divider — decorative diamond */
+.wd-section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 36px 0;
+}
+.wd-section-divider span {
+  width: 80px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.wd-section-divider .diamond {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  transform: rotate(45deg);
+  opacity: 0.55;
+}
+
+/* Smooth scroll for in-page anchors */
+html { scroll-behavior: smooth; }
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .wd-stagger > *,
+  .wd-reveal,
+  .wd-hero-bg,
+  .wd-scroll-indicator {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  html { scroll-behavior: auto; }
+}

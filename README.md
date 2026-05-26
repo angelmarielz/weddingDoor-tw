@@ -124,6 +124,51 @@ src/
 
 ## Changelog（依工作階段）
 
+### 第七批 · 婚禮網站視覺與動畫打磨
+
+針對公開婚禮網站 `/w/[slug]` 做整體視覺 polish，重點在字級層級、捲動動畫、版型節奏。
+
+#### 字級（Typography）
+- Hero couple names：手機 `2.2rem` → 桌機 `3.6rem`，加大斜體 `&` 連接符
+- 行高調整：中文段落改用 `leading-[1.95]`（中文間距比英文更需呼吸感）
+- 字距：英文 eyebrow `tracking-[0.35em]` → `[0.45em]`；hero 副文字加 `tracking-wide`
+- 標題層級：Section H2 改為 `2.1rem / 2.6rem / 2.9rem` 三段響應式，含 `leading-[1.15]` + `tracking-tight`
+- Chapter / 卡片標籤改用統一的 `.wd-ornament` 樣式（前後加灰線符號）
+- 倒數計時 cell 加 `tabular-nums` + 雙標籤（"Days · 天"），避免數字跳動時寬度抖動
+
+#### 動畫（Animations）
+全部在 `globals.css` 集中定義 keyframes，並尊重 `prefers-reduced-motion`。
+
+- `wd-fade-up` / `wd-fade-in` — 基本進場動畫（cubic-bezier 自然緩動）
+- `wd-stagger` — Hero 內元素 staggered 進場（囍 → eyebrow → 名字 → 日期 → 倒數 → 介紹 → CTA → 捲動指示）
+- `wd-reveal` — 捲動進入視窗時 fade-up；用 `<Reveal>` client component 套用 IntersectionObserver
+- `wd-hero-bg` — 封面照進場 30 秒 ken-burns 緩慢放大 (8%)
+- `wd-scroll-indicator` — Hero 底部的下捲提示，垂直微浮動 + 透明度變化
+- `wd-countdown-tick` — 秒數變化時的小幅 scale + 透明度過渡（透過 React `key` 觸發重新動畫）
+- 卡片 hover：`translate-y-0.5` + 圖片 `scale-1.07`（相簿）/ `scale-1.04`（故事章節）
+- 全站 `html { scroll-behavior: smooth }`，nav 錨點切換絲滑
+
+#### 版型（Layout）
+- 區塊 padding 加大：`py-20` → `py-24 sm:py-32`
+- Hero 高度 `min-h-[min(90vh,720px)]` → `min-h-[min(95vh,780px)]`
+- 新人故事章節間距：`space-y-16` → `space-y-20 sm:space-y-28`
+- 章節照片從 `4:3` 改為 `4:5` 直幅（更適合婚紗照）
+- 事件卡片內距 `p-8` → `p-7 sm:p-9`、`dl space-y-3` → `space-y-4`
+- 統一 SectionHeading 模式：眉題 ornament + 大標 + 介紹文 + 裝飾性 ●◆● 點陣
+- Footer 改為三層：囍 / couple names / 日期 / brand line（更像收尾儀式）
+
+#### 新增元件 / 修改檔案
+```
+src/components/website/reveal.tsx              (NEW — IntersectionObserver 包裝)
+src/components/website/section-heading.tsx     (NEW — 統一的 eyebrow + title pattern)
+src/components/website/countdown.tsx           (重寫 — 雙標籤、tabular-nums、tick 動畫)
+src/components/website/public-nav.tsx          (已支援 scroll-behavior smooth)
+src/app/w/[slug]/page.tsx                      (整體重構 + Reveal 包裝 + SectionHeading)
+src/app/globals.css                            (新增 8 個 @keyframes + utility 類)
+```
+
+---
+
 ### 第六批 · 公開婚禮網站編輯器
 
 完整工程拆成 4 個 sections，皆已完成。每個 section 完成後即可 refresh 預覽。
