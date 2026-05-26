@@ -122,10 +122,28 @@ export default async function VendorDetailPage({ params }: PageProps) {
           )}
         </dl>
 
-        <div className="mt-6 pt-6 border-t border-line-soft text-xs text-ink-soft">
-          要把這家廠商加入你的婚禮專案？
-          請開啟編輯模式（`/p/[你的編輯連結]`），到「預算」或「筆記」自行新增。
-          下一版會推出「一鍵加入專案」功能。
+        <div className="mt-6 pt-6 border-t border-line-soft">
+          <div className="text-sm font-medium text-ink mb-2">
+            要把這家廠商加入你的婚禮專案？
+          </div>
+          <p className="text-xs text-ink-soft leading-relaxed mb-3">
+            打開你的婚禮專案，到「預算」新增一筆項目、到「筆記」開一頁專屬廠商紀錄頁，方便後續通話與議價時做紀錄。
+            下一版會推出「一鍵加入專案」功能。
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="/projects"
+              className="text-xs px-3 py-1.5 rounded-full bg-rouge-tint text-rouge-deep hover:bg-rouge hover:text-paper transition-colors"
+            >
+              我的婚禮專案
+            </a>
+            <a
+              href="/project/create"
+              className="text-xs px-3 py-1.5 rounded-full bg-paper border border-line text-ink-soft hover:text-rouge hover:border-rouge-soft transition-colors"
+            >
+              建立新專案
+            </a>
+          </div>
         </div>
       </section>
     </article>
