@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Project } from "@prisma/client";
 import { SiteFooter } from "@/components/site/footer";
+import { RealtimeSync } from "@/components/project/realtime-sync";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -37,6 +38,7 @@ export function ProjectShell({
 
   return (
     <>
+      <RealtimeSync token={token} />
       <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-line">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="h-14 flex items-center justify-between">

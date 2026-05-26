@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
+import { notifyProject } from "@/lib/realtime";
 import {
   createFamily,
   createGuest,
@@ -74,6 +75,7 @@ export async function addGuestAction(token: string, formData: FormData) {
   };
   await createGuest(project.id, input);
   revalidatePath(`/p/${token}/guests`);
+  notifyProject(project.id, "guests");
 }
 
 export async function updateGuestAction(
@@ -106,12 +108,14 @@ export async function updateGuestAction(
   if (formData.has("email")) patch.email = String(formData.get("email"));
   await updateGuest(project.id, guestId, patch);
   revalidatePath(`/p/${token}/guests`);
+  notifyProject(project.id, "guests");
 }
 
 export async function deleteGuestAction(token: string, guestId: string) {
   const project = await requireEditAccess(token);
   await deleteGuest(project.id, guestId);
   revalidatePath(`/p/${token}/guests`);
+  notifyProject(project.id, "guests");
 }
 
 export async function addFamilyAction(token: string, formData: FormData) {
@@ -121,10 +125,12 @@ export async function addFamilyAction(token: string, formData: FormData) {
   const side = parseSide(formData.get("side"));
   await createFamily(project.id, name, side);
   revalidatePath(`/p/${token}/guests`);
+  notifyProject(project.id, "guests");
 }
 
 export async function deleteFamilyAction(token: string, familyId: string) {
   const project = await requireEditAccess(token);
   await deleteFamily(project.id, familyId);
   revalidatePath(`/p/${token}/guests`);
+  notifyProject(project.id, "guests");
 }

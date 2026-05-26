@@ -59,6 +59,7 @@ export default async function PublicWeddingSite({ params }: PageProps) {
 
   const { project, pages } = data;
   const themeColor = project.themeColor ?? "#d3577a";
+  const themeStyle = (project as { themeStyle?: string | null }).themeStyle ?? "classic";
 
   // Fetch guestbook entries only if guestbook page is published
   const guestbookPagePublished = pages.guestbook?.isPublic ?? false;
@@ -101,7 +102,7 @@ export default async function PublicWeddingSite({ params }: PageProps) {
 
   return (
     <div
-      className="min-h-screen bg-paper"
+      className={`min-h-screen bg-paper wd-theme-${themeStyle}`}
       style={
         {
           "--site-accent": themeColor,

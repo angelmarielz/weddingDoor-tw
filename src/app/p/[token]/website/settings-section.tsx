@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { PRESET_THEMES } from "@/lib/website";
+import { PRESET_THEMES, THEME_STYLES, type ThemeStyle } from "@/lib/website";
 import { cn } from "@/lib/utils";
 import { updateWebsiteSettingsAction } from "./actions";
 
@@ -11,14 +11,16 @@ export function SettingsSection({
   token,
   slug,
   themeColor,
+  themeStyle,
   coverPhoto,
   partnerAName,
   partnerBName,
-  publicBaseUrl,
+  publicBaseUrl: _publicBaseUrl,
 }: {
   token: string;
   slug: string;
   themeColor: string;
+  themeStyle: string;
   coverPhoto: string;
   partnerAName: string;
   partnerBName: string;
@@ -26,6 +28,9 @@ export function SettingsSection({
 }) {
   const [pending, start] = useTransition();
   const [color, setColor] = useState(themeColor);
+  const [style, setStyle] = useState<ThemeStyle>(
+    (themeStyle as ThemeStyle) || "classic",
+  );
   const [slugValue, setSlugValue] = useState(slug);
   const [coverValue, setCoverValue] = useState(coverPhoto);
   const [saved, setSaved] = useState(false);
@@ -37,6 +42,7 @@ export function SettingsSection({
     setSaved(false);
     const fd = new FormData(e.currentTarget);
     fd.set("themeColor", color);
+    fd.set("themeStyle", style);
     start(async () => {
       await updateWebsiteSettingsAction(token, fd);
       setSaved(true);
@@ -63,11 +69,17 @@ export function SettingsSection({
           }}
         >
           <div className="text-center">
-            <div className="font-serif text-3xl sm:text-4xl mb-2" style={{ color: color }}>
+            <div
+              className={cn(
+                "text-3xl sm:text-4xl mb-2",
+                style === "modern" ? "font-sans font-light" : "font-serif",
+              )}
+              style={{ color: color }}
+            >
               {coupleLabel}
             </div>
             <div className="text-xs uppercase tracking-widest text-ink-soft">
-              即時預覽
+              即時預覽　·　主題：{style === "classic" ? "經典" : style === "modern" ? "簡約" : "花園"}
             </div>
           </div>
         </div>
@@ -110,6 +122,37 @@ export function SettingsSection({
               </span>
             )}
           </p>
+        </div>
+
+        {/* Theme style */}
+        <div>
+          <Label>排版主題</Label>
+          <div className="grid sm:grid-cols-3 gap-3 mt-2">
+            {THEME_STYLES.map((t) => (
+              <button
+                key={t.name}
+                type="button"
+                onClick={() => setStyle(t.name)}
+                className={cn(
+                  "text-left p-4 rounded-lg border-2 transition-all",
+                  style === t.name
+                    ? "border-rouge bg-rouge-tint/40"
+                    : "border-line bg-white hover:border-rouge/40",
+                )}
+              >
+                <ThemePreview name={t.name} color={color} />
+                <div className="mt-2 flex items-center gap-2">
+                  <span className="font-semibold text-[15px]">{t.label}</span>
+                  {style === t.name && (
+                    <span className="pill pill-rouge text-[10px]">已選</span>
+                  )}
+                </div>
+                <p className="text-xs text-ink-soft mt-1 leading-relaxed">
+                  {t.description}
+                </p>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Theme color */}
@@ -175,6 +218,66 @@ export function SettingsSection({
           </Button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function ThemePreview({
+  name,
+  color,
+}: {
+  name: ThemeStyle;
+  color: string;
+}) {
+  if (name === "modern") {
+    return (
+      <div className="aspect-[16/9] rounded bg-white border border-line-soft p-3 flex flex-col justify-end">
+        <div className="text-[8px] uppercase tracking-[0.3em] text-ink-soft">
+          A & B
+        </div>
+        <div className="font-sans font-light text-[13px]" style={{ color }}>
+          We are married
+        </div>
+        <div className="h-px bg-ink/15 mt-1.5" />
+      </div>
+    );
+  }
+  if (name === "garden") {
+    return (
+      <div
+        className="aspect-[16/9] rounded p-3 flex flex-col items-center justify-center text-center"
+        style={{
+          background:
+            "radial-gradient(at 0% 0%, rgba(74,141,114,0.18), transparent 60%), radial-gradient(at 100% 100%, rgba(180,143,74,0.12), transparent 60%), #fdfaf3",
+        }}
+      >
+        <div className="text-[10px]" style={{ color }}>
+          ♡
+        </div>
+        <div className="font-serif text-[12px]" style={{ color }}>
+          A & B
+        </div>
+        <div className="text-[8px] mt-0.5" style={{ color }}>
+          ♡ wedding day ♡
+        </div>
+      </div>
+    );
+  }
+  // classic
+  return (
+    <div
+      className="aspect-[16/9] rounded p-3 flex flex-col items-center justify-center text-center"
+      style={{ background: "#fbf8f4", border: "1px solid #ebe3d6" }}
+    >
+      <div className="text-[14px] leading-none" style={{ color }}>
+        囍
+      </div>
+      <div className="font-serif text-[12px] mt-1" style={{ color }}>
+        A & B
+      </div>
+      <div className="text-[7px] uppercase tracking-[0.3em] text-ink-soft">
+        wedding
+      </div>
     </div>
   );
 }

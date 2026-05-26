@@ -30,7 +30,10 @@ model Project {
   partnerBSide PartnerSide @default(GROOM)
 
   themeColor   String?  @default("#b91c1c")
+  themeStyle   String?  @default("classic")
   coverPhoto   String?
+  guestUploadToken String? @unique
+  guestUploadEnabled Boolean @default(false)
 
   currency     String   @default("TWD")
   region       String?

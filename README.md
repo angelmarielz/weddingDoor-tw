@@ -124,6 +124,108 @@ src/
 
 ## Changelog（依工作階段）
 
+### 第十一批 · 一次補齊七個主要功能缺口
+
+對照 planning.wedding 列出的主要差距，一次處理完。
+
+#### 1. CSV 匯入匯出（賓客名單）
+- `src/lib/csv.ts`：自製簡易 CSV 解析（支援引號內逗號、跳脫雙引號、BOM）
+- `src/lib/guest-csv.ts`：賓客欄位 ↔ CSV 雙向映射，含中文 / 英文欄位別名匹配
+- `GET /api/p/[token]/guests/csv`：匯出（含 UTF-8 BOM 給 Excel）
+- `POST /api/p/[token]/guests/csv`：匯入（multipart 或 raw body）
+- 賓客名單頁右上角加入「匯入 CSV / 匯出 CSV」按鈕，含錯誤回報
+- 不存在的家族會自動建立
+
+#### 2. 桌號卡 / 座位卡 / 迎賓海報列印
+- `/p/[token]/seating/print?kind=table-cards|place-cards|welcome` 三合一列印頁
+- **桌號卡**：A4 一張一桌，胭脂紅大號 + 該桌賓客名單 + 燙金雙邊框
+- **座位卡**：A4 一頁 8 張，每張含愛心 + 賓客名 + 桌號
+- **迎賓海報**：A4 雙欄列出所有賓客 → 桌號，方便入口張貼
+- `print.css` 含 `@page` 規則 + page-break 控制 + 列印工具列隱藏
+
+#### 3. 婚禮邀請函（Save-the-dates 等價物）
+- `/invite/[rsvpToken]` 公開的單頁邀請卡（noindex）
+- 包含：對賓客的稱呼、couple names、所有活動（含日期/時間/場地）、倒數
+- 兩顆 CTA：「我來回覆出席」（連到 `/r/[rsvpToken]`）+ 「看完整婚禮資訊」
+- 直接套用該專案的 themeColor + coverPhoto
+- 新人複製這個連結傳到 LINE / Email 給賓客就是「客製化邀請」
+
+#### 4. 婚禮網站多版型主題（classic / modern / garden）
+- Project 加 `themeStyle` 欄位（migration `theme_style`）
+- 三個 CSS 變體在 `globals.css`：
+  - **classic** 經典 — 預設，serif 序體 + 囍 + 菱形分隔（現有設計）
+  - **modern** 簡約 — 無襯線 + 純白背景 + 細線分隔
+  - **garden** 花園 — 翠玉色調 + ♡ 取代菱形
+- 編輯頁的「設定」分頁加入 3 張 thumbnail 的版型選擇器
+- 公開站根 div 套用 `wd-theme-${style}` 類，CSS 變體自動生效
+
+#### 5. 賓客掃 QR 上傳照片
+- Project 加 `guestUploadToken`（unique）+ `guestUploadEnabled`（migration `guest_uploads`）
+- `/upload/[uploadToken]` 公開上傳頁：拖曳 + 進度條 + 必填稱呼
+- `POST /api/upload/[uploadToken]`：免 token 上傳；照片自動 `isPublic=false`、`uploadedBy=賓客名`
+- 編輯頁的「相簿」加入：開啟 / 關閉上傳開關 + QR Code + 複製連結
+- 一鍵重新產生連結（舊連結立即失效）
+- 待審核照片數顯示在標題列提醒新人
+
+#### 6. 即時協作（SSE）
+- `src/lib/realtime.ts`：簡易 in-memory pub/sub（適合單 process dev；正式部署可換 Redis）
+- `GET /api/p/[token]/events`：SSE stream，含 25 秒 heartbeat、abort 自動清理
+- `<RealtimeSync>` client component 掛在所有 `/p/[token]` 頁面的 shell，連線 SSE 後 throttled 觸發 `router.refresh()`
+- `guests/actions.ts` + `seating/actions.ts` 的伺服器動作加 `notifyProject` 呼叫
+- 兩人同時編輯時，一邊改完另一邊自動拉到最新資料
+
+#### 7. 拖曳式桌位圖
+- 加入 `<SeatingCanvas>` 視覺檢視 — 1200×800 虛擬畫布 + grid 圖樣 + 主舞台提示
+- 桌子依 `SeatingTable.x / y` 絕對定位，圓桌渲染為圓形、方/長桌為矩形、主桌為粉紅膠囊
+- Pointer events 拖曳：`onPointerDown / Move / Up` + `setPointerCapture`，桌子座標即時 optimistic 更新
+- 放開後 `moveTableAction` 寫回資料庫；經由 SSE 通知其他編輯者
+- 點選桌子：右側顯示該桌座位的指派下拉（與 list view 一致）
+- 「自動排版」按鈕：主桌置頂中、其他桌依 5×N 網格自動排
+- `<SeatingTabs>`：頂部分頁切換「視覺檢視」/「清單檢視」，list view 保留原有的新增 / 編輯功能
+
+#### 新增 / 修改檔案總表
+```
+src/lib/csv.ts                                           (NEW)
+src/lib/guest-csv.ts                                     (NEW)
+src/lib/realtime.ts                                      (NEW)
+src/lib/seating.ts                                       (+ moveTable, autoLayoutTables)
+src/lib/website.ts                                       (+ ThemeStyle, THEME_STYLES)
+
+src/app/api/p/[token]/guests/csv/route.ts                (NEW)
+src/app/api/p/[token]/events/route.ts                    (NEW SSE)
+src/app/api/upload/[uploadToken]/route.ts                (NEW guest upload)
+
+src/app/p/[token]/guests/csv-buttons.tsx                 (NEW)
+src/app/p/[token]/photos/guest-upload-actions.ts         (NEW)
+src/app/p/[token]/photos/guest-upload-share.tsx          (NEW)
+src/app/p/[token]/seating/print/page.tsx                 (NEW)
+src/app/p/[token]/seating/print/print.css                (NEW)
+src/app/p/[token]/seating/seating-canvas.tsx             (NEW drag-drop)
+src/app/p/[token]/seating/seating-tabs.tsx               (NEW view toggle)
+
+src/app/invite/[rsvpToken]/page.tsx                      (NEW invitation)
+src/app/upload/[uploadToken]/page.tsx                    (NEW guest upload UI)
+src/app/upload/[uploadToken]/guest-upload-client.tsx     (NEW)
+
+src/components/project/realtime-sync.tsx                 (NEW)
+
+src/app/p/[token]/website/settings-section.tsx           (theme picker)
+src/app/p/[token]/website/editor.tsx                     (pass themeStyle)
+src/app/p/[token]/website/page.tsx                       (read themeStyle)
+src/app/p/[token]/website/actions.ts                     (save themeStyle)
+src/app/w/[slug]/page.tsx                                (apply wd-theme-* class)
+src/app/globals.css                                      (theme variants)
+src/app/p/[token]/seating/page.tsx                       (use SeatingTabs)
+src/app/p/[token]/seating/actions.ts                     (+ moveTableAction, autoLayoutAction, notifyProject)
+src/app/p/[token]/guests/actions.ts                      (+ notifyProject)
+src/app/p/[token]/guests/page.tsx                        (+ CsvButtons)
+src/app/p/[token]/photos/page.tsx                        (+ GuestUploadShare, pending 提示)
+src/components/project/shell.tsx                         (+ <RealtimeSync>)
+prisma/schema.prisma                                     (+ themeStyle, guestUploadToken, guestUploadEnabled)
+```
+
+---
+
 ### 第十批 · 品牌更名 WeddingDoor
 
 從「結婚啦」改為 **WeddingDoor**，定調更具國際感、同時保留中文情感。

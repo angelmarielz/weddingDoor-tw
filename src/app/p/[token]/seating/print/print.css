@@ -1,0 +1,311 @@
+/* 桌號卡 / 座位卡 / 迎賓海報 列印版型 */
+
+.seat-print-host {
+  padding: 32px 16px 64px;
+  background: #ece5d5;
+  min-height: 100vh;
+}
+.seat-print-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* ============================ 桌號卡 (one per A4 page) */
+.seat-tc-page {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto 28px;
+  background: linear-gradient(180deg, #fbf8f4 0%, #f3ead9 100%);
+  padding: 22mm 18mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 30px 60px -20px rgba(31, 26, 22, 0.25);
+  font-family: var(--font-serif);
+  page-break-after: always;
+}
+.seat-tc-page::before {
+  content: "";
+  position: absolute;
+  inset: 12mm;
+  border: 1px solid #b48f4a;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.seat-tc-couple {
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  color: #b48f4a;
+  margin-bottom: 8mm;
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+}
+.seat-tc-number {
+  text-align: center;
+  margin: 6mm 0 8mm;
+}
+.seat-tc-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: #b48f4a;
+  text-transform: uppercase;
+  font-family: var(--font-sans);
+  margin-bottom: 6px;
+}
+.seat-tc-big {
+  font-size: 144px;
+  line-height: 1;
+  font-weight: 500;
+  color: #b3322c;
+  letter-spacing: -0.02em;
+}
+.seat-tc-label {
+  font-size: 28px;
+  letter-spacing: 0.2em;
+  color: #2a2329;
+  margin-top: 4mm;
+}
+.seat-tc-divider {
+  text-align: center;
+  margin: 6mm 0;
+  color: #b48f4a;
+}
+.seat-tc-divider span {
+  display: inline-block;
+  width: 80px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+  vertical-align: middle;
+}
+.seat-tc-divider .d {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  opacity: 0.6;
+  transform: rotate(45deg);
+  margin: 0 12px;
+}
+.seat-tc-guests {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.seat-tc-guest-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70mm, 1fr));
+  gap: 3mm 8mm;
+  max-width: 160mm;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.seat-tc-guest-list li {
+  font-size: 20px;
+  text-align: center;
+  color: #2a2329;
+  letter-spacing: 0.04em;
+  padding: 3px 0;
+}
+.seat-tc-footer {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: #9b8c95;
+  font-family: var(--font-sans);
+  margin-top: 8mm;
+}
+
+/* ============================ 座位卡 (8 per A4) */
+.seat-pc-page {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto 28px;
+  background: #fbf8f4;
+  padding: 12mm;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 5mm;
+  page-break-after: always;
+  box-shadow: 0 30px 60px -20px rgba(31, 26, 22, 0.25);
+}
+.seat-pc {
+  border: 1px dashed #b48f4a;
+  border-radius: 3mm;
+  padding: 8mm 6mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-family: var(--font-serif);
+  background:
+    radial-gradient(circle at top left, rgba(211, 87, 122, 0.05), transparent 60%),
+    radial-gradient(circle at bottom right, rgba(180, 143, 74, 0.05), transparent 60%),
+    #fbf8f4;
+  page-break-inside: avoid;
+}
+.seat-pc__heart {
+  font-size: 18px;
+  color: #b3322c;
+  margin-bottom: 4mm;
+  opacity: 0.85;
+}
+.seat-pc__name {
+  font-size: 28px;
+  margin: 0;
+  color: #2a2329;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.seat-pc__name-en {
+  font-size: 12px;
+  color: #6b5a63;
+  margin-top: 2mm;
+  font-family: var(--font-sans);
+  letter-spacing: 0.08em;
+}
+.seat-pc__table {
+  margin-top: 6mm;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  color: #b48f4a;
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+}
+.seat-pc__table strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  color: #b3322c;
+  letter-spacing: 0;
+  margin-top: 2mm;
+  font-weight: 500;
+}
+
+/* ============================ 迎賓海報 */
+.seat-welcome-page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 28px;
+  background: linear-gradient(180deg, #fbf8f4 0%, #f3ead9 100%);
+  padding: 22mm 18mm;
+  box-sizing: border-box;
+  position: relative;
+  box-shadow: 0 30px 60px -20px rgba(31, 26, 22, 0.25);
+  font-family: var(--font-serif);
+}
+.seat-welcome-page::before {
+  content: "";
+  position: absolute;
+  inset: 12mm;
+  border: 1px solid #b48f4a;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.seat-welcome-header {
+  text-align: center;
+  margin-bottom: 12mm;
+}
+.seat-welcome-crest {
+  font-size: 36px;
+  color: #b3322c;
+  line-height: 1;
+}
+.seat-welcome-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  color: #b48f4a;
+  text-transform: uppercase;
+  margin: 6mm 0 4mm;
+  font-family: var(--font-sans);
+}
+.seat-welcome-couple {
+  font-size: 38px;
+  margin: 0;
+  font-weight: 500;
+  color: #2a2329;
+}
+.seat-welcome-list {
+  columns: 2;
+  column-gap: 12mm;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 2.2;
+  font-family: var(--font-sans);
+}
+.seat-welcome-list li {
+  display: flex;
+  align-items: baseline;
+  break-inside: avoid;
+  border-bottom: 1px dotted rgba(180, 143, 74, 0.25);
+  padding: 1px 0;
+}
+.seat-welcome-list .nm {
+  flex: 1;
+  color: #2a2329;
+}
+.seat-welcome-list .tb {
+  color: #b3322c;
+  font-weight: 500;
+  font-family: var(--font-serif);
+  letter-spacing: 0.04em;
+}
+.seat-welcome-empty {
+  text-align: center;
+  color: #9b8c95;
+  padding: 40px 0;
+  font-family: var(--font-sans);
+}
+
+@media (max-width: 900px) {
+  .seat-tc-page,
+  .seat-pc-page,
+  .seat-welcome-page {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+  .seat-pc-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .seat-tc-big {
+    font-size: 96px;
+  }
+  .seat-tc-guest-list li {
+    font-size: 16px;
+  }
+  .seat-welcome-list {
+    columns: 1;
+  }
+}
+
+@media print {
+  .seat-print-host {
+    padding: 0;
+    background: white;
+    min-height: 0;
+  }
+  .seat-print-toolbar {
+    display: none !important;
+  }
+  .seat-tc-page,
+  .seat-pc-page,
+  .seat-welcome-page {
+    box-shadow: none;
+    margin: 0;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+}

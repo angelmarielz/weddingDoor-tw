@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { listPhotos, photoStats } from "@/lib/photos";
 import { storageStatus } from "@/lib/storage";
+import { prisma } from "@/lib/db";
 import { PhotoGallery } from "./photo-gallery";
 import { UploadZone } from "@/components/photos/upload-zone";
+import { GuestUploadShare } from "./guest-upload-share";
 
 export const metadata = { title: "婚禮相簿" };
 
@@ -16,11 +18,18 @@ export default async function PhotosPage({ params }: PageProps) {
   const project = await findProjectByEditToken(token);
   if (!project) notFound();
 
-  const [photos, stats] = await Promise.all([
+  const [photos, stats, fullProject] = await Promise.all([
     listPhotos(project.id),
     photoStats(project.id),
+    prisma.project.findUnique({
+      where: { id: project.id },
+      select: { guestUploadEnabled: true, guestUploadToken: true },
+    }),
   ]);
   const storage = storageStatus();
+  const pendingGuestUploads = photos.filter(
+    (p) => !p.isPublic && p.uploadedBy,
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -35,8 +44,22 @@ export default async function PhotosPage({ params }: PageProps) {
           {stats.publicCount > 0 && (
             <> 目前公開 <strong>{stats.publicCount}</strong> 張。</>
           )}
+          {pendingGuestUploads > 0 && (
+            <>
+              {" "}
+              <span className="text-rouge">
+                有 {pendingGuestUploads} 張賓客上傳的照片等你審核。
+              </span>
+            </>
+          )}
         </p>
       </header>
+
+      <GuestUploadShare
+        token={token}
+        initialEnabled={fullProject?.guestUploadEnabled ?? false}
+        initialUploadToken={fullProject?.guestUploadToken ?? null}
+      />
 
       <UploadZone
         token={token}

@@ -265,6 +265,75 @@ body {
 /* Smooth scroll for in-page anchors */
 html { scroll-behavior: smooth; }
 
+/* =========================================================
+   公開婚禮網站主題變體
+   - .wd-theme-classic (預設): 已是現有設計，無覆寫
+   - .wd-theme-modern: 極簡無襯線
+   - .wd-theme-garden: 花園系
+   ========================================================= */
+
+/* Modern — clean sans-serif, more white space */
+.wd-theme-modern h1,
+.wd-theme-modern h2,
+.wd-theme-modern h3 {
+  font-family: var(--font-sans) !important;
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+.wd-theme-modern .wd-ornament {
+  font-size: 10px;
+  letter-spacing: 0.6em;
+  text-transform: uppercase;
+}
+.wd-theme-modern .wd-ornament::before,
+.wd-theme-modern .wd-ornament::after {
+  width: 24px;
+  opacity: 0.35;
+}
+.wd-theme-modern section[id="story"],
+.wd-theme-modern section[id="info"],
+.wd-theme-modern section[id="location"],
+.wd-theme-modern section[id="album"],
+.wd-theme-modern section[id="rsvp"],
+.wd-theme-modern section[id="guestbook"] {
+  background: white !important;
+  border-top-color: rgba(0, 0, 0, 0.06) !important;
+}
+.wd-theme-modern .card-soft,
+.wd-theme-modern [class*="rounded-2xl"][class*="bg-white"] {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Garden — soft sage undertone, hearts instead of diamonds */
+.wd-theme-garden {
+  background:
+    radial-gradient(at 10% 0%, rgba(74, 141, 114, 0.05), transparent 50%),
+    radial-gradient(at 90% 100%, rgba(180, 143, 74, 0.04), transparent 55%),
+    var(--color-paper);
+}
+.wd-theme-garden section[id="story"],
+.wd-theme-garden section[id="info"],
+.wd-theme-garden section[id="location"],
+.wd-theme-garden section[id="album"],
+.wd-theme-garden section[id="rsvp"],
+.wd-theme-garden section[id="guestbook"] {
+  background-image:
+    radial-gradient(at 5% 0%, rgba(74, 141, 114, 0.07), transparent 35%),
+    radial-gradient(at 100% 100%, rgba(180, 143, 74, 0.05), transparent 40%);
+}
+/* Replace diamond decorations with heart glyphs */
+.wd-theme-garden .wd-ornament::before,
+.wd-theme-garden .wd-ornament::after {
+  background: none;
+  width: auto;
+  height: auto;
+  content: "♡";
+  opacity: 0.55;
+  font-size: 14px;
+}
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .wd-stagger > *,

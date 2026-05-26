@@ -76,6 +76,7 @@ export default async function WebsiteEditorPage({ params, searchParams }: PagePr
         token={token}
         slug={project.slug}
         themeColor={project.themeColor ?? "#d3577a"}
+        themeStyle={(project as { themeStyle?: string | null }).themeStyle ?? "classic"}
         coverPhoto={project.coverPhoto ?? ""}
         partnerAName={project.partnerAName ?? ""}
         partnerBName={project.partnerBName ?? ""}

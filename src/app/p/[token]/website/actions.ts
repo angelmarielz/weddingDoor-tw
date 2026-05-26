@@ -29,6 +29,11 @@ export async function updateWebsiteSettingsAction(
   const newSlug = String(fd.get("slug") ?? "").trim().toLowerCase();
   const themeColor = String(fd.get("themeColor") ?? "").trim();
   const coverPhoto = String(fd.get("coverPhoto") ?? "").trim();
+  const themeStyle = String(fd.get("themeStyle") ?? "classic").trim();
+  const validTheme =
+    themeStyle === "classic" || themeStyle === "modern" || themeStyle === "garden"
+      ? themeStyle
+      : "classic";
 
   // Validate slug (3-40 chars, lowercase letters/numbers/hyphen only).
   const slugOk = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(newSlug);
@@ -47,6 +52,7 @@ export async function updateWebsiteSettingsAction(
     data: {
       ...(slugChangedTo && { slug: slugChangedTo }),
       themeColor: themeColor || null,
+      themeStyle: validTheme,
       coverPhoto: coverPhoto || null,
     },
   });

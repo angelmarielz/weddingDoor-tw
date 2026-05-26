@@ -176,3 +176,31 @@ export const PRESET_THEMES: { name: string; color: string; label: string }[] = [
   { name: "ocean",   color: "#3a6b87", label: "海洋藍" },
   { name: "ink",     color: "#2a2329", label: "墨黑" },
 ];
+
+export type ThemeStyle = "classic" | "modern" | "garden";
+
+export const THEME_STYLES: {
+  name: ThemeStyle;
+  label: string;
+  description: string;
+}[] = [
+  {
+    name: "classic",
+    label: "經典",
+    description: "傳統喜帖風格・米白紙底・囍字標誌・菱形分隔",
+  },
+  {
+    name: "modern",
+    label: "簡約",
+    description: "極簡無襯線・純白背景・細線裝飾・大量留白",
+  },
+  {
+    name: "garden",
+    label: "花園",
+    description: "柔和翠玉・愛心點綴・更親近自然的婚禮感",
+  },
+];
+
+export function isThemeStyle(v: unknown): v is ThemeStyle {
+  return v === "classic" || v === "modern" || v === "garden";
+}

@@ -155,6 +155,69 @@ export async function renameTable(
   });
 }
 
+export async function moveTable(
+  projectId: string,
+  tableId: string,
+  x: number,
+  y: number,
+  rotation?: number,
+) {
+  const t = await prisma.seatingTable.findFirst({
+    where: { id: tableId, chart: { projectId } },
+    select: { id: true },
+  });
+  if (!t) throw new Error("table_not_found");
+  return prisma.seatingTable.update({
+    where: { id: tableId },
+    data: {
+      x: Math.max(0, Math.min(10000, x)),
+      y: Math.max(0, Math.min(10000, y)),
+      ...(rotation !== undefined && { rotation }),
+    },
+    select: { id: true, x: true, y: true, rotation: true },
+  });
+}
+
+export async function autoLayoutTables(projectId: string, chartId: string) {
+  const tables = await prisma.seatingTable.findMany({
+    where: { chartId, chart: { projectId } },
+    orderBy: [{ shape: "asc" }, { label: "asc" }],
+  });
+  // Place head table at top-center; round/rect tables in a grid below.
+  const CANVAS_W = 1200;
+  const CANVAS_H = 800;
+  const COL_GAP = 220;
+  const ROW_GAP = 200;
+  let col = 0;
+  let row = 0;
+  const cols = 5;
+  const updates: Promise<unknown>[] = [];
+  for (const t of tables) {
+    let x: number;
+    let y: number;
+    if (t.shape === "HEAD") {
+      x = CANVAS_W / 2 - 100;
+      y = 60;
+    } else {
+      x = 40 + col * COL_GAP;
+      y = 220 + row * ROW_GAP;
+      col++;
+      if (col >= cols) {
+        col = 0;
+        row++;
+      }
+    }
+    updates.push(
+      prisma.seatingTable.update({
+        where: { id: t.id },
+        data: { x, y },
+      }),
+    );
+  }
+  await Promise.all(updates);
+  return { count: tables.length, canvasW: CANVAS_W, canvasH: CANVAS_H };
+}
+
 export async function assignSeat(
   projectId: string,
   seatId: string,

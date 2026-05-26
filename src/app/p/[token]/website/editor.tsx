@@ -32,6 +32,7 @@ export function WebsiteEditor({
   token,
   slug,
   themeColor,
+  themeStyle,
   coverPhoto,
   partnerAName,
   partnerBName,
@@ -45,6 +46,7 @@ export function WebsiteEditor({
   token: string;
   slug: string;
   themeColor: string;
+  themeStyle: string;
   coverPhoto: string;
   partnerAName: string;
   partnerBName: string;
@@ -97,6 +99,7 @@ export function WebsiteEditor({
             token={token}
             slug={slug}
             themeColor={themeColor}
+            themeStyle={themeStyle}
             coverPhoto={coverPhoto}
             partnerAName={partnerAName}
             partnerBName={partnerBName}

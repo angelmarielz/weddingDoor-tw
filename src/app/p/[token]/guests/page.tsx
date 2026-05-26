@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { AddGuestForm } from "./add-guest-form";
 import { AddFamilyForm } from "./add-family-form";
 import { GuestRow } from "./guest-row";
+import { CsvButtons } from "./csv-buttons";
 import {
   SIDE_LABEL,
   DIETARY_LABEL,
@@ -31,14 +32,17 @@ export default async function GuestsPage({ params }: PageProps) {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-rouge text-xs tracking-widest mb-2">賓客名單</p>
-        <h1 className="font-serif text-3xl mb-2">{stats.total} 位賓客</h1>
-        <p className="text-ink-soft text-sm">
-          出席結婚 {stats.byWedding.YES} ・ 出席訂婚 {stats.byEngagement.YES} ・
-          兒童 {stats.childCount} ・ 預估禮金 {formatTWD(stats.giftExpectedTotal)} ／
-          實收 {formatTWD(stats.giftReceivedTotal)}
-        </p>
+      <header className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <p className="text-rouge text-xs tracking-widest mb-2">賓客名單</p>
+          <h1 className="font-serif text-3xl mb-2">{stats.total} 位賓客</h1>
+          <p className="text-ink-soft text-sm">
+            出席結婚 {stats.byWedding.YES} ・ 出席訂婚 {stats.byEngagement.YES} ・
+            兒童 {stats.childCount} ・ 預估禮金 {formatTWD(stats.giftExpectedTotal)} ／
+            實收 {formatTWD(stats.giftReceivedTotal)}
+          </p>
+        </div>
+        <CsvButtons token={token} />
       </header>
 
       <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
