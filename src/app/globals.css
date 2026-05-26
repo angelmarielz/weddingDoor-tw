@@ -1,66 +1,137 @@
 @import "tailwindcss";
 
 /* =========================================================
-   主題設計 — 取自台灣傳統喜帖配色：胭脂紅、米白、墨色、燙金
+   設計系統 — 溫暖、輕盈、適合婚禮的現代感
+   靈感：奶油白底、燙金與胭脂玫瑰、紫羅蘭點綴、東方喜慶細節
    ========================================================= */
 @theme {
-  --color-paper: #fbf7f1;
-  --color-paper-deep: #f3ead9;
-  --color-ink: #1f1a16;
-  --color-ink-soft: #4b4138;
-  --color-rouge: #b3322c;
-  --color-rouge-deep: #8a2622;
-  --color-rouge-soft: #d97a73;
-  --color-gold: #b8893f;
-  --color-gold-soft: #d8b97f;
-  --color-jade: #2e6f55;
-  --color-line: #e7dfd0;
+  /* Surfaces */
+  --color-paper: #fbf8f4;          /* 主背景：奶油米白 */
+  --color-paper-deep: #f3ecdf;     /* 強調背景：暖米黃 */
+  --color-paper-cool: #f4ecf2;     /* 淡紫粉襯底 */
+  --color-surface: #ffffff;         /* 卡片底色 */
+  --color-line: #ebe3d6;            /* 主分隔線 */
+  --color-line-soft: #f1eadd;       /* 較淡分隔線 */
 
-  --font-sans: var(--font-sans-tc), "PingFang TC", "Microsoft JhengHei",
-    "Heiti TC", system-ui, sans-serif;
-  --font-serif: var(--font-serif-tc), "Songti TC", "PMingLiU", serif;
+  /* Text */
+  --color-ink: #2a2329;             /* 主文字：墨灰偏暖 */
+  --color-ink-soft: #6b5a63;        /* 副文字 */
+  --color-ink-mute: #9b8c95;        /* 弱文字 / placeholder */
 
-  --radius-card: 0.75rem;
+  /* Accents */
+  --color-rouge: #d3577a;           /* 主色：玫瑰粉 */
+  --color-rouge-deep: #b04562;      /* hover / 強調 */
+  --color-rouge-soft: #f2c7d2;      /* 標籤底色 */
+  --color-rouge-tint: #fbeef3;      /* 最淡的粉，section 底色 */
+
+  --color-plum: #8a4d96;            /* 次要色：紫羅蘭 */
+  --color-plum-deep: #6b3676;
+  --color-plum-soft: #e6d3eb;
+
+  --color-gold: #b48f4a;             /* 燙金（東方喜慶細節） */
+  --color-gold-soft: #ead9b5;
+  --color-jade: #4a8d72;             /* 翠玉綠（成功 / 已完成） */
+  --color-jade-soft: #d3eadf;
+
+  /* Typography */
+  --font-sans: var(--font-fira), var(--font-sans-tc), "PingFang TC",
+    "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), var(--font-serif-tc),
+    "Songti TC", "PMingLiU", serif;
+
+  /* Radii */
+  --radius-card: 14px;
+  --radius-soft: 10px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-soft: 0 1px 2px rgba(42, 35, 41, 0.04),
+    0 8px 24px -12px rgba(42, 35, 41, 0.08);
+  --shadow-lift: 0 4px 8px rgba(42, 35, 41, 0.06),
+    0 18px 36px -16px rgba(42, 35, 41, 0.16);
 }
 
-html, body {
+html,
+body {
   background: var(--color-paper);
   color: var(--color-ink);
 }
 
 ::selection {
-  background: var(--color-rouge);
-  color: var(--color-paper);
+  background: var(--color-rouge-soft);
+  color: var(--color-ink);
 }
 
+/* Decorative paper grain on hero backgrounds */
 .bg-paper-grain {
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(rgba(31, 26, 22, 0.04) 1px, transparent 1px);
-  background-size: 18px 18px;
+    radial-gradient(circle at 12% 18%, rgba(211, 87, 122, 0.07), transparent 35%),
+    radial-gradient(circle at 88% 8%, rgba(138, 77, 150, 0.06), transparent 38%),
+    radial-gradient(circle at 70% 90%, rgba(180, 143, 74, 0.05), transparent 42%);
 }
 
-.divider-rouge {
+.bg-hero-tint {
+  background:
+    linear-gradient(180deg, rgba(251, 238, 243, 0.7), transparent 65%),
+    var(--color-paper);
+}
+
+.divider-soft {
   height: 1px;
   background: linear-gradient(
     to right,
     transparent,
-    var(--color-rouge) 20%,
-    var(--color-rouge) 80%,
+    var(--color-line) 18%,
+    var(--color-line) 82%,
     transparent
   );
-  opacity: 0.5;
 }
 
+/* Card primitives */
 .card-soft {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
 }
 
-.btn-primary {
-  background: var(--color-rouge);
-  color: white;
-  transition: background 0.15s ease;
+.card-flat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-soft);
 }
-.btn-primary:hover { background: var(--color-rouge-deep); }
+
+/* Pill labels */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.pill-rouge { background: var(--color-rouge-soft); color: var(--color-rouge-deep); }
+.pill-plum  { background: var(--color-plum-soft);  color: var(--color-plum-deep);  }
+.pill-gold  { background: var(--color-gold-soft);  color: var(--color-gold);       }
+.pill-jade  { background: var(--color-jade-soft);  color: var(--color-jade);       }
+.pill-muted { background: var(--color-paper-deep); color: var(--color-ink-soft);   }
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(180deg, var(--color-rouge) 0%, var(--color-rouge-deep) 100%);
+  color: white;
+  transition: filter 0.15s ease, transform 0.05s ease;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 8px 18px -8px rgba(176, 69, 98, 0.45);
+}
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-primary:active { transform: translateY(1px); }
+
+/* Print styles for day-of timeline */
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  body { background: white !important; }
+}

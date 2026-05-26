@@ -11,19 +11,19 @@ const navLinks = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 backdrop-blur bg-paper/85 border-b border-line">
+    <header className="sticky top-0 z-40 backdrop-blur bg-paper/90 border-b border-line-soft">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link
           href="/"
-          className="flex items-center gap-2 font-serif text-xl tracking-wide text-rouge hover:text-rouge-deep"
+          className="flex items-center gap-2.5 font-serif text-[22px] tracking-wide text-ink hover:text-rouge transition-colors"
         >
-          <span className="inline-block w-7 h-7 rounded-full bg-rouge text-paper flex items-center justify-center text-sm font-bold">
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rouge text-white text-sm font-bold">
             囍
           </span>
-          <span>{t.brand.name}</span>
+          <span className="font-serif">{t.brand.name}</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm">
+        <nav className="hidden md:flex items-center gap-7 text-[15px]">
           {navLinks.map((l) => (
             <Link
               key={l.href}
@@ -37,7 +37,7 @@ export function SiteHeader() {
 
         <Link
           href="/project/create"
-          className="inline-flex items-center px-4 py-2 rounded-md bg-rouge text-white text-sm font-medium hover:bg-rouge-deep"
+          className="btn-primary inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium"
         >
           {t.nav.start}
         </Link>

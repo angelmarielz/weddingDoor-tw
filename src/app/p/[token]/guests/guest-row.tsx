@@ -119,6 +119,22 @@ export function GuestRow({
       </td>
 
       <td className="px-3 py-2 align-top text-right">
+        {guest.rsvpToken && (
+          <button
+            type="button"
+            className="text-xs text-ink-mute hover:text-rouge p-1 mr-1"
+            onClick={() => {
+              const url = `${window.location.origin}/r/${guest.rsvpToken}`;
+              navigator.clipboard.writeText(url).then(() => {
+                alert(`已複製 ${guest.name} 的回函連結：\n${url}`);
+              });
+            }}
+            aria-label={`複製 ${guest.name} 的 RSVP 連結`}
+            title="複製回函連結"
+          >
+            🔗
+          </button>
+        )}
         <button
           type="button"
           className="text-xs text-ink-soft hover:text-rouge p-1"

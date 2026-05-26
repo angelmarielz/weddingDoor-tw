@@ -6,20 +6,17 @@ type Variant = "primary" | "secondary" | "ghost" | "outline";
 type Size = "sm" | "md" | "lg";
 
 const variantClass: Record<Variant, string> = {
-  primary:
-    "bg-rouge text-white hover:bg-rouge-deep shadow-sm",
-  secondary:
-    "bg-ink text-paper hover:bg-ink-soft",
-  ghost:
-    "bg-transparent text-ink hover:bg-paper-deep",
+  primary: "btn-primary",
+  secondary: "bg-ink text-paper hover:bg-ink/90",
+  ghost: "bg-transparent text-ink-soft hover:text-rouge hover:bg-paper-deep/60",
   outline:
-    "border border-line bg-white text-ink hover:bg-paper-deep",
+    "border border-line bg-white text-ink hover:border-rouge hover:text-rouge",
 };
 
 const sizeClass: Record<Size, string> = {
-  sm: "text-sm px-3 py-1.5 rounded-md",
-  md: "text-base px-5 py-2.5 rounded-md",
-  lg: "text-lg px-7 py-3.5 rounded-md",
+  sm: "text-sm px-3.5 py-1.5 rounded-md",
+  md: "text-[15px] px-5 py-2.5 rounded-lg",
+  lg: "text-base px-7 py-3 rounded-lg",
 };
 
 type BaseProps = {

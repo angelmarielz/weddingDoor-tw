@@ -1,19 +1,33 @@
 import type { Metadata } from "next";
-import { Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
+import { Noto_Sans_TC, Noto_Serif_TC, Fira_Sans, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { t } from "@/messages/zh-TW";
 
-const sans = Noto_Sans_TC({
+const sansTc = Noto_Sans_TC({
   variable: "--font-sans-tc",
   subsets: ["latin"],
   weight: ["300", "400", "500", "700"],
   display: "swap",
 });
 
-const serif = Noto_Serif_TC({
+const serifTc = Noto_Serif_TC({
   variable: "--font-serif-tc",
   subsets: ["latin"],
   weight: ["400", "500", "700"],
+  display: "swap",
+});
+
+const fira = Fira_Sans({
+  variable: "--font-fira",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -41,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="zh-Hant-TW"
-      className={`${sans.variable} ${serif.variable} h-full antialiased`}
+      className={`${sansTc.variable} ${serifTc.variable} ${fira.variable} ${cormorant.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-paper text-ink font-sans">
         {children}

@@ -8,10 +8,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        "card-soft p-6 shadow-[0_1px_2px_rgba(31,26,22,0.04)]",
-        className,
-      )}
+      className={cn("card-soft p-6", className)}
       {...props}
     >
       {children}

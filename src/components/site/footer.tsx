@@ -6,41 +6,48 @@ export function SiteFooter() {
   const copyright = t.footer.copyright.replace("{year}", String(year));
 
   return (
-    <footer className="mt-24 border-t border-line bg-paper-deep/40">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-4">
+    <footer className="mt-24 border-t border-line-soft bg-paper-cool/60">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 grid gap-10 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="font-serif text-xl text-rouge mb-3">
-            囍 {t.brand.name}
-          </div>
+          <Link href="/" className="inline-flex items-center gap-2.5 mb-4">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rouge text-white text-sm font-bold">
+              囍
+            </span>
+            <span className="font-serif text-[22px] text-ink">{t.brand.name}</span>
+          </Link>
           <p className="text-sm text-ink-soft leading-relaxed max-w-md">
             {t.brand.tagline}
           </p>
         </div>
 
         <div className="text-sm">
-          <h4 className="font-semibold text-ink mb-3">籌備工具</h4>
+          <h4 className="font-semibold text-ink mb-3 text-[13px] tracking-wider uppercase">
+            籌備工具
+          </h4>
           <ul className="space-y-2 text-ink-soft">
-            <li><Link href="/guest-list" className="hover:text-rouge">賓客名單</Link></li>
-            <li><Link href="/budget" className="hover:text-rouge">預算試算</Link></li>
-            <li><Link href="/seating-chart" className="hover:text-rouge">桌位圖</Link></li>
-            <li><Link href="/checklist" className="hover:text-rouge">籌備清單</Link></li>
-            <li><Link href="/timeline" className="hover:text-rouge">當日流程</Link></li>
+            <li><Link href="/guest-list" className="hover:text-rouge transition-colors">賓客名單</Link></li>
+            <li><Link href="/budget" className="hover:text-rouge transition-colors">預算試算</Link></li>
+            <li><Link href="/seating-chart" className="hover:text-rouge transition-colors">桌位圖</Link></li>
+            <li><Link href="/checklist" className="hover:text-rouge transition-colors">籌備清單</Link></li>
+            <li><Link href="/timeline" className="hover:text-rouge transition-colors">當日流程</Link></li>
           </ul>
         </div>
 
         <div className="text-sm">
-          <h4 className="font-semibold text-ink mb-3">其他</h4>
+          <h4 className="font-semibold text-ink mb-3 text-[13px] tracking-wider uppercase">
+            其他
+          </h4>
           <ul className="space-y-2 text-ink-soft">
-            <li><Link href="/vendors" className="hover:text-rouge">廠商目錄</Link></li>
-            <li><Link href="/customs" className="hover:text-rouge">{t.nav.customs}</Link></li>
-            <li><Link href="/business" className="hover:text-rouge">{t.nav.business}</Link></li>
-            <li><Link href="/privacy" className="hover:text-rouge">{t.footer.privacy}</Link></li>
-            <li><Link href="/terms" className="hover:text-rouge">{t.footer.terms}</Link></li>
+            <li><Link href="/vendors" className="hover:text-rouge transition-colors">廠商目錄</Link></li>
+            <li><Link href="/customs" className="hover:text-rouge transition-colors">{t.nav.customs}</Link></li>
+            <li><Link href="/business" className="hover:text-rouge transition-colors">{t.nav.business}</Link></li>
+            <li><Link href="/privacy" className="hover:text-rouge transition-colors">{t.footer.privacy}</Link></li>
+            <li><Link href="/terms" className="hover:text-rouge transition-colors">{t.footer.terms}</Link></li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 text-xs text-ink-soft">
+      <div className="border-t border-line-soft">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 text-xs text-ink-mute">
           {copyright}
         </div>
       </div>
