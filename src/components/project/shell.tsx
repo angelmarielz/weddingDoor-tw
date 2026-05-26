@@ -5,8 +5,9 @@ import {
   ProjectSideNav,
   ProjectTopNav,
 } from "@/components/project/project-nav";
+import { getCurrentUser } from "@/lib/auth";
 
-export function ProjectShell({
+export async function ProjectShell({
   project,
   mode,
   token,
@@ -21,6 +22,7 @@ export function ProjectShell({
   const coupleLabel =
     [project.partnerAName, project.partnerBName].filter(Boolean).join(" & ") ||
     "未命名婚禮專案";
+  const user = await getCurrentUser();
 
   return (
     <div className="min-h-screen flex flex-col bg-paper-deep/30">
@@ -64,6 +66,22 @@ export function ProjectShell({
           >
             分享
           </Link>
+
+          {user && (
+            <Link
+              href="/projects"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-rouge transition-colors flex-shrink-0 pl-3 ml-1 border-l border-line-soft"
+              title={`登入為 ${user.email}・回到我的專案`}
+            >
+              <span
+                className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rouge-tint text-rouge-deep text-[11px] font-medium"
+                aria-hidden
+              >
+                {(user.name || user.email)[0]?.toUpperCase()}
+              </span>
+              <span className="hidden lg:inline">我的專案</span>
+            </Link>
+          )}
         </div>
 
         {/* Mobile horizontal nav */}

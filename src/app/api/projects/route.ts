@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createProject } from "@/lib/project";
 import { createProjectSchema } from "@/lib/validators";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -18,7 +19,14 @@ export async function POST(req: Request) {
     );
   }
 
-  const project = await createProject(parsed.data);
+  // Link the project to the current user if they're logged in.
+  // Anonymous create flow remains unchanged.
+  const user = await getCurrentUser();
+  const project = await createProject({
+    ...parsed.data,
+    ownerId: user?.id ?? null,
+  });
+
   return NextResponse.json(
     {
       id: project.id,

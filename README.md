@@ -124,6 +124,22 @@ src/
 
 ## Changelog（依工作階段）
 
+### 第十二批 · 帳號系統（保留匿名連結模式）
+
+新人可以**選擇**註冊帳號把所有專案綁到一個 Email 下，但匿名「靠連結」模式完全保留 — 兩種方式並存。
+
+新增的東西：
+- `User` / `UserSession` 兩個 Prisma model，`Project.ownerId` 可選欄位
+- `src/lib/auth.ts` — bcrypt 密碼雜湊、Cookie + DB session、`getCurrentUser` / `requireUser`
+- `/register`、`/login`、`/api/auth/logout` 三個路由
+- `/projects` — 登入後看到所有自己的婚禮專案 + 認領舊匿名專案功能
+- 行銷站 header 動態顯示登入狀態
+- 專案工作台右上角顯示登入使用者頭像 + 回我的專案連結
+
+新建立的專案如果使用者是登入狀態，會自動帶上 `ownerId`，否則維持完全匿名（只能靠 secret URL 存取）。
+
+---
+
 ### 第十一批 · 一次補齊七個主要功能缺口
 
 對照 planning.wedding 列出的主要差距，一次處理完。

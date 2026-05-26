@@ -39,6 +39,10 @@ model Project {
   region       String?
   language     String   @default("zh-TW")
 
+  // Optional account ownership — projects can also live anonymously via secret URLs.
+  ownerId      String?
+  owner        User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
   members      Member[]
   events       WeddingEvent[]
   families     Family[]
@@ -53,6 +57,37 @@ model Project {
   notes        Note[]
   websitePages WebsitePage[]
   guestbookEntries GuestbookEntry[]
+
+  @@index([ownerId])
+}
+
+// =====================================================
+// Optional user accounts (email/password)
+// =====================================================
+// Anonymous secret-URL flow still works — accounts are an opt-in layer
+// that lets users see all of their projects in one place.
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  projects     Project[]
+  sessions     UserSession[]
+}
+
+model UserSession {
+  id        String   @id   // opaque random token, stored in HttpOnly cookie
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 enum PartnerSide {

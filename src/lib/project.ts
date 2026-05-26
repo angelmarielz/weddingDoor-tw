@@ -139,6 +139,7 @@ export interface CreateProjectInput {
   partnerBName?: string;
   ownerName?: string;
   region?: string;
+  ownerId?: string | null;
 }
 
 export async function createProject(input: CreateProjectInput) {
@@ -159,6 +160,7 @@ export async function createProject(input: CreateProjectInput) {
         slug,
         editToken,
         viewToken,
+        ownerId: input.ownerId ?? null,
         partnerAName: input.partnerAName?.trim() || null,
         partnerBName: input.partnerBName?.trim() || null,
         region: input.region || null,
