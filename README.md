@@ -124,6 +124,68 @@ src/
 
 ## Changelog（依工作階段）
 
+### 第九批 · 菜單列印版型 + 真實檔案上傳
+
+針對既有兩個模組做細部加強。
+
+#### 菜單列印版型 — A4 仿喜帖卡片
+- 新增 `/p/[token]/menu/print?e=WEDDING` 專屬列印頁
+- 設計：奶油米黃紙底 + 燙金雙重邊框 + 胭脂紅囍字 crest（兩側細線分隔）
+- 排版：標題（活動名）／新人名字（serif，斜體 &amp; 連接符）／日期·場地／菱形分隔
+- 12 道菜以 **雙欄卡片**（A4）或 **單欄細長**（兩種版型可切換）呈現
+- 每道菜：胭脂紅編號 + 菜名 + 描述 + 素食 / 過敏徽章
+- 結尾：菱形分隔 + 「感謝您的祝福　與我們同享喜悅」+ 新人敬上
+- 列印按鈕（自動觸發 `window.print()`）或預覽按鈕（新分頁打開）
+- A4 portrait，`@page` 規則設定零邊距讓卡片完整輸出
+- 手機版自動縮排（縮成單欄）
+- 編輯頁的「列印菜單」按鈕在新分頁開啟並自動跳出列印對話框
+
+#### 真實檔案上傳（Cloudflare R2 + 本機 fallback）
+- 新增 `src/lib/storage.ts` 圖片儲存抽象層：
+  - 偵測 5 個 `R2_*` 環境變數，齊全時走 R2，否則 fallback 寫到 `public/uploads/{projectId}/`
+  - 檔案類型白名單：JPG / PNG / WEBP / GIF / HEIC / HEIF
+  - 單檔上限 12 MB
+  - 檔名清理（normalize、字元白名單、長度限制）+ nanoid 前綴防衝突
+- 新增 `POST /api/p/[token]/upload`：
+  - multipart/form-data 接收 `file` + 選填 `caption / eventType / isPublic`
+  - Token 驗證、檔案大小 / MIME 檢查、錯誤碼回傳
+  - 上傳成功後建立 Photo 紀錄並回傳 JSON
+- 新增 `src/components/photos/upload-zone.tsx` 客戶端元件：
+  - 拖曳區 + 點選檔案按鈕（multiple）
+  - 每個檔案獨立進度條（XHR upload.onprogress）
+  - 上傳前可設定 `eventType` + 公開 / 私密
+  - 完成後 `router.refresh()` 讓相簿即時顯示
+  - 失敗時顯示對應錯誤（檔案過大、不支援的類型、網路錯誤）
+- 編輯頁顯示目前儲存模式（pill 標籤）：
+  - `R2`（綠）— 表示已正確設定 Cloudflare R2
+  - `本機 /uploads/`（灰）— 表示走 fallback
+- `.env.example` 加入 5 個 R2 變數的設定說明與步驟
+- `.gitignore` 加入 `public/uploads/` 排除上傳檔案進版控
+
+#### 設定 Cloudflare R2 的步驟（給使用者）
+1. Cloudflare 後台建立 R2 bucket（例：`wedding-tw-photos`）
+2. R2 → Manage API Tokens 建立 token，授權該 bucket 讀寫
+3. Bucket 設定 → Public access 啟用 R2.dev URL 或綁定自訂網域
+4. 把 `R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_BUCKET_NAME / R2_PUBLIC_URL` 填入 `.env`
+5. 重啟 dev server，相簿頁的儲存模式徽章會自動變成綠色 `R2`
+
+#### 新增 / 修改檔案
+```
+src/lib/storage.ts                                       (NEW)
+src/app/api/p/[token]/upload/route.ts                    (NEW)
+src/app/p/[token]/menu/print/page.tsx                    (NEW)
+src/app/p/[token]/menu/print/print.css                   (NEW)
+src/app/p/[token]/menu/print/print-trigger.tsx           (NEW)
+src/components/photos/upload-zone.tsx                    (NEW)
+src/app/p/[token]/photos/page.tsx                        (加入 UploadZone)
+src/app/p/[token]/menu/menu-editor.tsx                   (改連到 print 頁)
+.env.example                                             (新增 R2 變數)
+.gitignore                                               (排除 public/uploads/)
+package.json                                             (新增 aws-sdk)
+```
+
+---
+
 ### 第八批 · 喜宴菜單 / 筆記 / 相簿 / 廠商搜尋
 
 四個剩餘模組一次完成，至此整個應用所有模組都可用。

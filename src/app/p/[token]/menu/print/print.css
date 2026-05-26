@@ -1,0 +1,268 @@
+/* =========================================================
+   菜單列印版型 — 專供 /p/[token]/menu/print 使用
+   ========================================================= */
+
+.menu-print-host {
+  padding: 32px 16px 64px;
+  background: #ece5d5;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.menu-card {
+  width: 210mm;
+  min-height: 297mm;
+  background: linear-gradient(180deg, #fbf8f4 0%, #f7efe3 100%);
+  color: #2a2329;
+  padding: 28mm 22mm;
+  position: relative;
+  box-shadow: 0 30px 60px -20px rgba(31, 26, 22, 0.25);
+  box-sizing: border-box;
+  font-family: var(--font-serif);
+}
+
+.menu-card__frame {
+  position: absolute;
+  inset: 12mm;
+  border: 1px solid #b48f4a;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.menu-card__frame::before,
+.menu-card__frame::after {
+  content: "";
+  position: absolute;
+  inset: -4mm;
+  border: 1px solid #b48f4a;
+  opacity: 0.25;
+}
+
+.menu-card__header {
+  text-align: center;
+  margin-bottom: 14mm;
+  position: relative;
+}
+
+.menu-card__crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.menu-card__crest-line {
+  flex: 0 0 60px;
+  height: 1px;
+  background: #b48f4a;
+  opacity: 0.7;
+}
+.menu-card__crest-char {
+  font-size: 44px;
+  color: #b3322c;
+  font-family: var(--font-serif);
+  line-height: 1;
+}
+
+.menu-card__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  color: #b48f4a;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  font-family: var(--font-sans);
+}
+
+.menu-card__couple {
+  font-size: 42px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #2a2329;
+  margin: 0 0 14px 0;
+  font-weight: 500;
+}
+.menu-card__amp {
+  font-style: italic;
+  color: #b3322c;
+  margin: 0 14px;
+  font-weight: 300;
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+
+.menu-card__meta {
+  font-size: 14px;
+  color: #6b5a63;
+  letter-spacing: 0.04em;
+  margin: 0 0 16px 0;
+  font-family: var(--font-sans);
+}
+.menu-card__meta .dot {
+  margin: 0 8px;
+  opacity: 0.4;
+}
+
+.menu-card__diamond {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #b48f4a;
+}
+.menu-card__diamond > span {
+  width: 56px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.menu-card__diamond .diamond {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  transform: rotate(45deg);
+  opacity: 0.6;
+}
+
+.menu-card__courses {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-serif);
+}
+
+.menu-card__courses.is-double {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm 12mm;
+}
+.menu-card__courses.is-single {
+  display: flex;
+  flex-direction: column;
+  gap: 7mm;
+  max-width: 130mm;
+  margin: 0 auto;
+}
+
+.menu-card__course {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 6mm;
+  align-items: baseline;
+  page-break-inside: avoid;
+}
+
+.menu-card__num {
+  font-size: 22px;
+  font-weight: 500;
+  color: #b3322c;
+  letter-spacing: 0.04em;
+  font-feature-settings: "tnum" 1;
+}
+
+.menu-card__name {
+  font-size: 18px;
+  font-weight: 500;
+  color: #2a2329;
+  margin: 0 0 4px 0;
+  letter-spacing: 0.02em;
+}
+.menu-card__veg {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-family: var(--font-sans);
+  background: rgba(74, 141, 114, 0.15);
+  color: #4a8d72;
+  border-radius: 999px;
+  vertical-align: middle;
+  letter-spacing: 0.04em;
+}
+
+.menu-card__desc {
+  font-size: 12.5px;
+  color: #6b5a63;
+  line-height: 1.65;
+  margin: 0;
+  font-family: var(--font-sans);
+}
+.menu-card__allergen {
+  font-size: 10.5px;
+  color: #b48f4a;
+  margin: 4px 0 0 0;
+  font-family: var(--font-sans);
+  letter-spacing: 0.04em;
+}
+
+.menu-card__empty {
+  text-align: center;
+  color: #9b8c95;
+  padding: 40px 0;
+  font-family: var(--font-sans);
+}
+
+.menu-card__footer {
+  margin-top: 16mm;
+  text-align: center;
+  font-family: var(--font-serif);
+}
+.menu-card__thanks {
+  margin: 18px 0 8px 0;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  color: #2a2329;
+}
+.menu-card__sub {
+  margin: 0;
+  font-size: 12px;
+  color: #9b8c95;
+  letter-spacing: 0.15em;
+  font-family: var(--font-sans);
+}
+
+/* Mobile fallback */
+@media (max-width: 900px) {
+  .menu-print-host {
+    padding: 16px 0;
+  }
+  .menu-card {
+    width: 100%;
+    min-height: 0;
+    padding: 22mm 8mm;
+  }
+  .menu-card__couple {
+    font-size: 32px;
+  }
+  .menu-card__num {
+    font-size: 18px;
+  }
+  .menu-card__name {
+    font-size: 16px;
+  }
+  .menu-card__frame {
+    inset: 6mm;
+  }
+  .menu-card__courses.is-double {
+    grid-template-columns: 1fr;
+    gap: 6mm;
+  }
+}
+
+/* Print */
+@media print {
+  .menu-print-host {
+    padding: 0;
+    background: white;
+    min-height: 0;
+  }
+  .menu-card {
+    box-shadow: none;
+    margin: 0;
+    width: 100%;
+    min-height: 0;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+}

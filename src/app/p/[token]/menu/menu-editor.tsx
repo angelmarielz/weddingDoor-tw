@@ -66,15 +66,30 @@ export function MenuEditor({
           {EVENT_LABEL[activeEvent]}菜單
         </h2>
         <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => window.print()}
-            disabled={courses.length === 0}
+          <a
+            href={`/p/${token}/menu/print?e=${activeEvent}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex items-center px-3.5 py-1.5 rounded-md border border-line bg-white text-sm font-medium hover:border-rouge hover:text-rouge",
+              courses.length === 0 && "opacity-50 pointer-events-none",
+            )}
+            aria-disabled={courses.length === 0}
+          >
+            預覽列印版
+          </a>
+          <a
+            href={`/p/${token}/menu/print?e=${activeEvent}&auto=1`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "btn-primary inline-flex items-center px-4 py-1.5 rounded-md text-white text-sm font-medium",
+              courses.length === 0 && "opacity-50 pointer-events-none",
+            )}
+            aria-disabled={courses.length === 0}
           >
             列印菜單
-          </Button>
+          </a>
         </div>
       </div>
 
@@ -85,30 +100,18 @@ export function MenuEditor({
           這場活動還沒有菜單。從上方新增第一道菜。
         </div>
       ) : (
-        <>
-          {/* Editor list */}
-          <ul className="space-y-3 no-print">
-            {courses.map((c, i) => (
-              <CourseRow
-                key={c.id}
-                token={token}
-                course={c}
-                index={i}
-                isFirst={i === 0}
-                isLast={i === courses.length - 1}
-              />
-            ))}
-          </ul>
-
-          {/* Print preview (visible only when printing) */}
-          <div className="hidden print:block">
-            <PrintMenu
-              eventName={EVENT_LABEL[activeEvent]}
-              coupleLabel={coupleLabel}
-              courses={courses}
+        <ul className="space-y-3">
+          {courses.map((c, i) => (
+            <CourseRow
+              key={c.id}
+              token={token}
+              course={c}
+              index={i}
+              isFirst={i === 0}
+              isLast={i === courses.length - 1}
             />
-          </div>
-        </>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -389,42 +392,15 @@ function EditCourseForm({
   );
 }
 
-function PrintMenu({
-  eventName,
-  coupleLabel,
-  courses,
+function PrintMenuLegacy_REMOVED({
+  eventName: _eventName,
+  coupleLabel: _coupleLabel,
+  courses: _courses,
 }: {
   eventName: string;
   coupleLabel: string;
   courses: MenuCourse[];
 }) {
-  return (
-    <div className="p-12 font-serif">
-      <div className="text-center mb-12 border-b pb-8">
-        <div className="text-5xl mb-4">囍</div>
-        <h2 className="text-3xl mb-2">{coupleLabel}</h2>
-        <p className="text-lg text-ink-soft">{eventName}・菜單</p>
-      </div>
-      <ol className="space-y-5 max-w-md mx-auto">
-        {courses.map((c, i) => (
-          <li key={c.id} className="flex items-baseline gap-4">
-            <span className="text-rouge text-xl w-8">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div>
-              <div className="text-lg">
-                {c.name}
-                {c.vegetarian && (
-                  <span className="text-sm ml-2 text-ink-soft">(素)</span>
-                )}
-              </div>
-              {c.description && (
-                <div className="text-sm text-ink-soft">{c.description}</div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
+  // Print rendering moved to /p/[token]/menu/print page.
+  return null;
 }

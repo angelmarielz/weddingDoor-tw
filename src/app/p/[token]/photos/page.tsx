@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { listPhotos, photoStats } from "@/lib/photos";
+import { storageStatus } from "@/lib/storage";
 import { PhotoGallery } from "./photo-gallery";
+import { UploadZone } from "@/components/photos/upload-zone";
 
 export const metadata = { title: "婚禮相簿" };
 
@@ -18,6 +20,7 @@ export default async function PhotosPage({ params }: PageProps) {
     listPhotos(project.id),
     photoStats(project.id),
   ]);
+  const storage = storageStatus();
 
   return (
     <div className="space-y-6">
@@ -33,10 +36,13 @@ export default async function PhotosPage({ params }: PageProps) {
             <> 目前公開 <strong>{stats.publicCount}</strong> 張。</>
           )}
         </p>
-        <p className="text-xs text-ink-mute mt-2">
-          目前僅支援輸入照片網址。檔案上傳功能需要設定 S3 / R2 儲存空間，會在下一版加入。
-        </p>
       </header>
+
+      <UploadZone
+        token={token}
+        storageMode={storage.mode}
+        maxSizeMB={storage.maxSizeMB}
+      />
 
       <PhotoGallery token={token} photos={photos} />
     </div>
