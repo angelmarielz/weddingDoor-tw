@@ -41,6 +41,7 @@ export function SiteFooter() {
             <li><Link href="/vendors" className="hover:text-rouge transition-colors">廠商目錄</Link></li>
             <li><Link href="/customs" className="hover:text-rouge transition-colors">{t.nav.customs}</Link></li>
             <li><Link href="/business" className="hover:text-rouge transition-colors">{t.nav.business}</Link></li>
+            <li><Link href="/install" className="hover:text-rouge transition-colors">📱 加入主畫面</Link></li>
             <li><Link href="/privacy" className="hover:text-rouge transition-colors">{t.footer.privacy}</Link></li>
             <li><Link href="/terms" className="hover:text-rouge transition-colors">{t.footer.terms}</Link></li>
           </ul>

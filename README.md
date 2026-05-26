@@ -11,6 +11,7 @@
 
 - [快速啟動](#快速啟動)
 - [架構與技術棧](#架構與技術棧)
+- [PWA · 手機 App 體驗](#pwa--手機-app-體驗)
 - [專案結構](#專案結構)
 - [模組狀態總覽](#模組狀態總覽)
 - [Changelog（依工作階段）](#changelog依工作階段)
@@ -30,6 +31,17 @@ npx prisma migrate dev          # 套用 schema
 npm run dev                     # 啟動 dev server (http://localhost:3000)
 ```
 
+### 重新產生 icon 與 splash screens
+
+如果你改了 `public/icon-source.svg` 或品牌色彩，重新跑 icon / splash 產生器：
+
+```powershell
+node scripts/build-icons.mjs    # PWA / iOS icon 各尺寸
+node scripts/build-splash.mjs   # iPhone / iPad launch screens
+```
+
+產出檔案：`public/icon-*.png`、`public/apple-touch-icon.png`、`public/favicon-*.png`、`public/splash/*.png`。
+
 ---
 
 ## 架構與技術棧
@@ -47,6 +59,116 @@ npm run dev                     # 啟動 dev server (http://localhost:3000)
 | Validation | `zod` |
 
 **設計系統**：奶油白 `#fbf8f4` 為底，搭配玫瑰粉 `#d3577a`、羅蘭紫 `#8a4d96`、燙金 `#b48f4a`、翠玉綠 `#4a8d72`。
+
+---
+
+## PWA · 手機 App 體驗
+
+WeddingDoor 是一個 **PWA (Progressive Web App)** — 使用者可以從手機瀏覽器直接「加入主畫面」當成 App 使用。和 App Store 下載的差別：
+
+- ✅ **不必過 App Store 審核** — 改網頁，使用者下次打開 app 自動更新
+- ✅ **不占太多儲存空間** — 比一般 native app 小 90%
+- ✅ **離線可看** — 已造訪頁面有 service worker 快取
+- ✅ **獨立 app 視窗** — 從桌面開不會看到瀏覽器工具列
+
+### PWA 架構
+
+| 檔案 | 用途 |
+|---|---|
+| `public/manifest.json` | App 元資料：名稱、icon、theme color、桌面 shortcuts |
+| `public/icon-*.png` | 各尺寸 icon（192/512/maskable + apple-touch + favicon） |
+| `public/splash/*.png` | iOS launch screens（iPhone 8 ~ 15 Pro Max、iPad mini ~ Pro 12.9） |
+| `src/app/sw.ts` | Service Worker（Serwist），runtime cache + offline fallback |
+| `src/app/offline/page.tsx` | 離線時的 fallback 頁面 |
+| `src/components/site/install-prompt.tsx` | 浮動安裝橫幅（iOS / Android 自動偵測） |
+| `src/components/site/apple-splash-links.tsx` | iOS splash screen `<link>` 注入 |
+| `src/app/(marketing)/install/page.tsx` | 對外使用者的「如何加入主畫面」教學頁 |
+| `next.config.ts` | Production build 時透過 `@serwist/next` 注入 service worker |
+
+Dev 模式下 service worker **不會註冊**（避免和 Turbopack hot-reload 衝突）。
+Production build 必須用 webpack 才能產生 service worker（`npm run build` 已自動加上 `--webpack`）。
+
+### 測試 PWA 安裝
+
+#### 1. 桌面瀏覽器（最容易測）
+
+```powershell
+npm run build                 # 自動 next build --webpack，產生 public/sw.js
+npm start                     # http://localhost:3000
+```
+
+在 **Chrome / Edge** 中打開，網址列最右側會出現「安裝」icon（看起來像一台小電腦加上下載箭頭），點下去就會變成獨立桌面 app（在 `chrome://apps` 中能找到）。
+
+#### 2. 手機（iOS / Android）
+
+⚠️ **iOS 與 Android 都要求 HTTPS** — `localhost` 不算（iOS Simulator 例外，但實機不行）。三種方法：
+
+**方法 A：Deploy 到 Vercel（最快，5 分鐘）**
+```powershell
+npm i -g vercel
+vercel                        # 跟著指示
+# 完成後會給你 https://your-app.vercel.app
+```
+
+**方法 B：Cloudflare Tunnel（不需 deploy，把 localhost 直接 expose 為 HTTPS）**
+```powershell
+# 一次性安裝
+winget install --id Cloudflare.cloudflared
+
+# 開 tunnel（會給你一個 https://random.trycloudflare.com URL）
+cloudflared tunnel --url http://localhost:3000
+```
+
+**方法 C：ngrok**
+```powershell
+winget install ngrok
+ngrok http 3000               # 會給你 https://abc.ngrok-free.app
+```
+
+拿到 https URL 後，用**手機**打開（記得用 Safari for iOS）。
+
+#### 3. iOS 安裝步驟（給最終使用者）
+
+1. 用 **Safari** 開網站（**不能用 Chrome 或 LINE 內建瀏覽器**）
+2. 點工具列 ⬆︎ 分享按鈕
+3. 往下捲找「**加入主畫面**」
+4. 改名稱（預設「WeddingDoor」） → 確認 → 桌面就有囍圖示
+
+#### 4. Android 安裝步驟（給最終使用者）
+
+1. 用 **Chrome / Samsung Internet** 開網站
+2. Chrome 會自動在首次造訪後幾分鐘內跳出「加入主畫面」橫幅
+3. 或從右上選單「︙」 → 「加到主畫面」 / 「安裝應用程式」
+4. 確認名稱 → 安裝 → 桌面立刻有圖示
+
+### 重新產生 icon set
+
+只要改了 `public/icon-source.svg`（或品牌色），重新跑 generator：
+
+```powershell
+node scripts/build-icons.mjs    # 7 個 icon 變體
+node scripts/build-splash.mjs   # 12 個 iOS launch screen
+```
+
+需要 `sharp`（已在 devDependencies）。
+
+### Lighthouse PWA 檢查
+
+在 Chrome DevTools → Lighthouse → PWA → 「Generate report」。應該看到：
+- ✅ Manifest 完整
+- ✅ Service Worker 已註冊
+- ✅ Installable
+- ✅ Apple Touch Icon 存在
+
+如果失敗，常見原因：
+- 在 dev 模式跑（service worker 已禁用）→ 用 `npm run build && npm start`
+- HTTPS 沒設定 → 用 Cloudflare Tunnel 或 ngrok
+
+### 未來規劃
+
+- [ ] Web Push API（婚禮日倒數提醒、賓客 RSVP 通知）
+- [ ] Background sync（離線時送的表單，連線後自動補送）
+- [ ] App Store 上架（需轉 Capacitor 包殼 + Mac + Apple Developer 帳號）
 
 ---
 
@@ -123,6 +245,32 @@ src/
 ---
 
 ## Changelog（依工作階段）
+
+### 第十三批 · PWA（手機 App 體驗）
+
+把網站包裝成可以「加入主畫面」的 Progressive Web App。**不需要過 App Store、不需要 Mac、不需要 Apple Developer 帳號**。改 web → 手機 app 自動跟著更新。
+
+新增的東西：
+- `public/manifest.json` — PWA 元資料 + 桌面長按 shortcuts（我的專案 / 建立 / 廠商）
+- `public/icon-source.svg` — 囍 logo + 漸層紅底，可隨時編輯重新產出 icon set
+- `scripts/build-icons.mjs` — 用 sharp 把 SVG 轉成 7 個 icon 變體（192/512/maskable/apple-touch/favicon × 2）
+- `scripts/build-splash.mjs` — 產出 12 個 iOS launch screens（iPhone 8 ~ 15 Pro Max、iPad mini ~ Pro 12.9）
+- `src/app/sw.ts` — Serwist service worker（navigation preload、runtime cache、offline fallback）
+- `src/app/offline/page.tsx` — 離線時的 fallback 頁
+- `src/components/site/install-prompt.tsx` — 浮動安裝橫幅（iOS Safari 與 Android Chrome 各自的提示）
+- `src/components/site/apple-splash-links.tsx` — 各裝置 splash `<link>` 注入
+- `src/app/(marketing)/install/page.tsx` — 對外使用者的詳細安裝教學
+- Layout meta tags：theme-color、apple-mobile-web-app-title、viewport-fit=cover、manifest 連結
+
+調整：
+- `package.json`：build 改用 `next build --webpack`（Serwist 需要 webpack，dev 仍是 Turbopack）
+- `next.config.ts`：只在 production 包 `@serwist/next`，dev 模式維持 Turbopack 體驗
+- `.gitignore`：把 `public/sw.js` 排除（每次 build 自動產生）
+- 行銷站 footer 加「📱 加入主畫面」連結
+
+決策：先做 PWA，不做 iOS native app。等 PWA 有實際使用者反饋，再評估是否上 App Store（屆時可用 Capacitor 包殼，95% 程式碼共用）。
+
+---
 
 ### 第十二批 · 帳號系統（保留匿名連結模式）
 

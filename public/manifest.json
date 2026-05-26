@@ -1,0 +1,64 @@
+{
+  "name": "WeddingDoor — 為你推開婚禮的那扇門",
+  "short_name": "WeddingDoor",
+  "description": "免註冊、免費、線上即時協作的台灣婚禮籌備平台。從訂婚到結婚、賓客名單到圓桌排位、紅包帳本到當日流程表，一次規劃。",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "zh-Hant-TW",
+  "dir": "ltr",
+  "background_color": "#fbf6f1",
+  "theme_color": "#c44569",
+  "categories": ["lifestyle", "productivity", "social"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "我的婚禮專案",
+      "short_name": "我的專案",
+      "description": "查看你建立的所有婚禮專案",
+      "url": "/projects?source=pwa",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "建立婚禮專案",
+      "short_name": "建立專案",
+      "description": "建立新的婚禮籌備空間",
+      "url": "/project/create?source=pwa",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "廠商目錄",
+      "short_name": "廠商",
+      "description": "搜尋婚禮相關廠商",
+      "url": "/vendors/search?source=pwa",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

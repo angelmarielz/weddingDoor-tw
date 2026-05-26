@@ -43,3 +43,8 @@ next-env.d.ts
 # Uploaded images (local dev fallback only)
 public/uploads/
 
+# Generated service worker (regenerated each production build)
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+
