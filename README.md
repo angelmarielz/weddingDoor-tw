@@ -12,6 +12,7 @@
 - [快速啟動](#快速啟動)
 - [架構與技術棧](#架構與技術棧)
 - [PWA · 手機 App 體驗](#pwa--手機-app-體驗)
+- [部署到 Vercel](#部署到-vercel)
 - [專案結構](#專案結構)
 - [模組狀態總覽](#模組狀態總覽)
 - [Changelog（依工作階段）](#changelog依工作階段)
@@ -169,6 +170,40 @@ node scripts/build-splash.mjs   # 12 個 iOS launch screen
 - [ ] Web Push API（婚禮日倒數提醒、賓客 RSVP 通知）
 - [ ] Background sync（離線時送的表單，連線後自動補送）
 - [ ] App Store 上架（需轉 Capacitor 包殼 + Mac + Apple Developer 帳號）
+
+---
+
+## 部署到 Vercel
+
+完整步驟見 [`DEPLOY.md`](./DEPLOY.md)。摘要：
+
+```powershell
+# 1. 準備 Postgres（Vercel Postgres / Neon / Supabase 三選一）
+# 2. 套用 schema
+$env:DATABASE_URL = "postgresql://...prod..."
+npx prisma migrate deploy
+
+# 3. 安裝 + 登入 Vercel CLI
+npm i -g vercel
+vercel login
+
+# 4. 設環境變數
+vercel env add DATABASE_URL production
+vercel env add NEXT_PUBLIC_SITE_URL production
+# (optional) R2_* 5 個變數
+
+# 5. Deploy
+vercel --prod
+```
+
+需要的 env vars（詳見 `.env.example`）：
+- `DATABASE_URL` — Postgres connection string（必要）
+- `NEXT_PUBLIC_SITE_URL` — 例如 `https://weddingdoor.tw`（必要）
+- `R2_*` — Cloudflare R2 5 個變數（production 必要，否則照片上傳會失敗）
+
+**已知限制（Vercel serverless）**：
+- 即時 SSE 不會跨 instance 工作（每個 serverless instance 各有 in-memory map），未來可換 Vercel KV / Upstash 改善
+- 檔案上傳必須走 R2（serverless 檔案系統是唯讀的）
 
 ---
 

@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "postinstall": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
     "build:icons": "node scripts/build-icons.mjs",
     "build:splash": "node scripts/build-splash.mjs",
     "build:pwa-assets": "npm run build:icons && npm run build:splash"

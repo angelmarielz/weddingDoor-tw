@@ -2,7 +2,10 @@
 // All identifiers in English so tooling works; user-facing labels live in zh-TW dictionary.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // Include the engine for Vercel's serverless Linux runtime alongside
+  // the local dev one. Keep `native` for cross-platform dev (Mac/Win).
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
