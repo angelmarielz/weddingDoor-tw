@@ -246,6 +246,23 @@ src/
 
 ## Changelog（依工作階段）
 
+### 第十四批 · 法務 + SEO 補洞
+
+把 footer 一直連著的 404 連結補齊，順便加上 SEO 基本盤與 OG 社群分享卡。
+
+新增：
+- `/privacy` — 隱私權政策（11 個區塊 + 目錄錨點）。涵蓋蒐集資料、儲存方式、保留期限、使用者權利、Cookie 說明、未成年保護
+- `/terms` — 服務條款（9 個區塊）。涵蓋免費/匿名/帳號模式、使用者內容所有權、禁止用途、第三方服務、免責、台灣準據法
+- `src/app/sitemap.ts` — 動態 sitemap，包含 23 個 static 路由 + 廠商詳細頁；環境變數 `NEXT_PUBLIC_SITE_URL` 控制 base URL
+- `src/app/robots.ts` — 開放索引主要頁面，封鎖 `/p/`、`/r/`、`/invite/`、`/upload/`、`/w/`、`/projects` 等 token 路徑
+- `src/app/opengraph-image.tsx` + `src/app/twitter-image.tsx` — 用 Next 13+ ImageResponse API 動態產生 1200×630 OG / Twitter 預覽卡，含品牌漸層、囍 logo、tagline，社群貼連結會自動帶圖
+
+→ Footer 4 個連結 `/privacy` `/terms` `/install` 全部接好，不再有 404。
+→ Google / Bing 可以正確爬到所有公開頁，私人 token 路徑不被索引。
+→ LINE / Messenger / Twitter 分享連結都會自動顯示精美卡片預覽。
+
+---
+
 ### 第十三批 · PWA（手機 App 體驗）
 
 把網站包裝成可以「加入主畫面」的 Progressive Web App。**不需要過 App Store、不需要 Mac、不需要 Apple Developer 帳號**。改 web → 手機 app 自動跟著更新。

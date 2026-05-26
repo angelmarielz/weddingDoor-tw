@@ -1,0 +1,67 @@
+import type { MetadataRoute } from "next";
+import { prisma } from "@/lib/db";
+
+/** Set NEXT_PUBLIC_SITE_URL=https://weddingdoor.tw in production. */
+function baseUrl() {
+  return process.env.NEXT_PUBLIC_SITE_URL || "https://example.tw";
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = baseUrl();
+  const now = new Date();
+
+  // Public marketing routes
+  const STATIC: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
+    { path: "/",                 changeFrequency: "weekly",  priority: 1.0 },
+    { path: "/tools",            changeFrequency: "monthly", priority: 0.8 },
+    { path: "/customs",          changeFrequency: "monthly", priority: 0.7 },
+    { path: "/vendors",          changeFrequency: "weekly",  priority: 0.7 },
+    { path: "/vendors/search",   changeFrequency: "weekly",  priority: 0.8 },
+    { path: "/business",         changeFrequency: "monthly", priority: 0.5 },
+    { path: "/install",          changeFrequency: "monthly", priority: 0.5 },
+    { path: "/login",            changeFrequency: "monthly", priority: 0.4 },
+    { path: "/register",         changeFrequency: "monthly", priority: 0.4 },
+    { path: "/privacy",          changeFrequency: "yearly",  priority: 0.3 },
+    { path: "/terms",            changeFrequency: "yearly",  priority: 0.3 },
+    { path: "/guest-list",       changeFrequency: "monthly", priority: 0.6 },
+    { path: "/budget",           changeFrequency: "monthly", priority: 0.6 },
+    { path: "/gifts",            changeFrequency: "monthly", priority: 0.6 },
+    { path: "/checklist",        changeFrequency: "monthly", priority: 0.6 },
+    { path: "/timeline",         changeFrequency: "monthly", priority: 0.6 },
+    { path: "/itinerary",        changeFrequency: "monthly", priority: 0.6 },
+    { path: "/seating-chart",    changeFrequency: "monthly", priority: 0.6 },
+    { path: "/table-cards",      changeFrequency: "monthly", priority: 0.5 },
+    { path: "/menu",             changeFrequency: "monthly", priority: 0.5 },
+    { path: "/notes",            changeFrequency: "monthly", priority: 0.5 },
+    { path: "/photos",           changeFrequency: "monthly", priority: 0.5 },
+    { path: "/rsvp",             changeFrequency: "monthly", priority: 0.6 },
+    { path: "/wedding-websites", changeFrequency: "monthly", priority: 0.6 },
+  ];
+
+  const staticEntries: MetadataRoute.Sitemap = STATIC.map((s) => ({
+    url: `${base}${s.path}`,
+    lastModified: now,
+    changeFrequency: s.changeFrequency,
+    priority: s.priority,
+  }));
+
+  // Vendor detail pages — publicly accessible
+  let vendorEntries: MetadataRoute.Sitemap = [];
+  try {
+    const vendors = await prisma.vendor.findMany({
+      select: { id: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take: 2000,
+    });
+    vendorEntries = vendors.map((v) => ({
+      url: `${base}/vendors/${v.id}`,
+      lastModified: v.createdAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    }));
+  } catch {
+    // DB unreachable during build — fall back to just static
+  }
+
+  return [...staticEntries, ...vendorEntries];
+}
