@@ -1,0 +1,501 @@
+// 婚禮籌備助手 — Prisma schema
+// All identifiers in English so tooling works; user-facing labels live in zh-TW dictionary.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================
+// Project & access
+// =====================================================
+
+model Project {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  editToken   String   @unique
+  viewToken   String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  partnerAName String?
+  partnerAEn   String?
+  partnerASide PartnerSide @default(BRIDE)
+  partnerBName String?
+  partnerBEn   String?
+  partnerBSide PartnerSide @default(GROOM)
+
+  themeColor   String?  @default("#b91c1c")
+  coverPhoto   String?
+
+  currency     String   @default("TWD")
+  region       String?
+  language     String   @default("zh-TW")
+
+  members      Member[]
+  events       WeddingEvent[]
+  families     Family[]
+  guests       Guest[]
+  budgetCats   BudgetCategory[]
+  gifts        Gift[]
+  checklist    ChecklistItem[]
+  timeline     TimelineEvent[]
+  charts       SeatingChart[]
+  photos       Photo[]
+  menuCourses  MenuCourse[]
+  notes        Note[]
+  websitePages WebsitePage[]
+}
+
+enum PartnerSide {
+  BRIDE
+  GROOM
+  NEUTRAL
+}
+
+model Member {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  role      MemberRole @default(EDITOR)
+  token     String   @unique
+  createdAt DateTime @default(now())
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignedTasks ChecklistItem[]
+
+  @@index([projectId])
+}
+
+enum MemberRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+// =====================================================
+// Wedding events (訂婚 / 結婚 / 茶會 / 歸寧 / 彩排)
+// =====================================================
+
+model WeddingEvent {
+  id          String   @id @default(cuid())
+  projectId   String
+  type        EventType
+  title       String?
+  date        DateTime?
+  lunarDate   String?
+  startTime   String?
+  endTime     String?
+  venueName   String?
+  venueAddress String?
+  venueMapUrl  String?
+  dressCode    String?
+  notes        String?
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+enum EventType {
+  PROPOSAL
+  ENGAGEMENT
+  WEDDING
+  TEA
+  REHEARSAL
+  RETURN
+  OTHER
+}
+
+// =====================================================
+// Guests & families
+// =====================================================
+
+model Family {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  side      PartnerSide @default(NEUTRAL)
+  notes     String?
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  guests    Guest[]
+
+  @@index([projectId])
+}
+
+model Guest {
+  id          String   @id @default(cuid())
+  projectId   String
+  familyId    String?
+
+  name        String
+  nameEn      String?
+  gender      Gender   @default(UNDISCLOSED)
+  side        PartnerSide @default(NEUTRAL)
+  relation    String?
+
+  phone       String?
+  email       String?
+  address     String?
+
+  dietary     Dietary  @default(STANDARD)
+  allergies   String?
+  notes       String?
+
+  plusOne        Boolean @default(false)
+  plusOneName    String?
+  withChildren   Boolean @default(false)
+  childCount     Int     @default(0)
+
+  rsvpEngagement Rsvp    @default(PENDING)
+  rsvpWedding    Rsvp    @default(PENDING)
+  rsvpTea        Rsvp    @default(PENDING)
+
+  preferredTable String?
+
+  giftExpected   Int?
+  giftReceived   Int?
+
+  invitedAt   DateTime?
+  rsvpAt      DateTime?
+  rsvpToken   String?  @unique
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  family      Family?  @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  seats       Seat[]
+  gifts       Gift[]
+
+  @@index([projectId])
+  @@index([familyId])
+}
+
+enum Gender {
+  FEMALE
+  MALE
+  NONBINARY
+  UNDISCLOSED
+}
+
+enum Dietary {
+  STANDARD
+  VEGETARIAN
+  LACTO_OVO_VEG
+  PESCATARIAN
+  HALAL
+  KOSHER
+  CHILD_MEAL
+  OTHER
+}
+
+enum Rsvp {
+  PENDING
+  YES
+  NO
+  MAYBE
+  NOT_INVITED
+}
+
+// =====================================================
+// Budget (預算)
+// =====================================================
+
+model BudgetCategory {
+  id          String   @id @default(cuid())
+  projectId   String
+  name        String
+  sortOrder   Int      @default(0)
+  plannedTotal Int     @default(0)
+  notes       String?
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items       BudgetItem[]
+
+  @@index([projectId])
+}
+
+model BudgetItem {
+  id            String   @id @default(cuid())
+  categoryId    String
+  vendor        String?
+  description   String
+  plannedAmount Int      @default(0)
+  actualAmount  Int      @default(0)
+  depositAmount Int      @default(0)
+  paymentDate   DateTime?
+  dueDate       DateTime?
+  status        PaymentStatus @default(PLANNED)
+  notes         String?
+
+  category      BudgetCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+enum PaymentStatus {
+  PLANNED
+  DEPOSITED
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+// =====================================================
+// 紅包 / 禮金 ledger
+// =====================================================
+
+model Gift {
+  id          String   @id @default(cuid())
+  projectId   String
+  direction   GiftDirection
+  guestId     String?
+  recipientName String?
+  recipientRole String?
+  eventType   EventType?
+  amount      Int
+  currency    String   @default("TWD")
+  note        String?
+  receivedAt  DateTime?
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  guest       Guest?   @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([guestId])
+}
+
+enum GiftDirection {
+  IN
+  OUT
+}
+
+// =====================================================
+// Checklist (籌備清單)
+// =====================================================
+
+model ChecklistItem {
+  id           String   @id @default(cuid())
+  projectId    String
+  title        String
+  description  String?
+  category     String?
+  dueDate      DateTime?
+  lunarDueDate String?
+  done         Boolean  @default(false)
+  doneAt       DateTime?
+  assigneeId   String?
+  sortOrder    Int      @default(0)
+
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee     Member?  @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([assigneeId])
+}
+
+// =====================================================
+// Timeline (籌備時程 + 當日流程)
+// =====================================================
+
+model TimelineEvent {
+  id          String   @id @default(cuid())
+  projectId   String
+  scope       TimelineScope
+  eventType   EventType?
+  time        String?
+  date        DateTime?
+  title       String
+  description String?
+  location    String?
+  durationMin Int?
+  sortOrder   Int       @default(0)
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+enum TimelineScope {
+  LONG_TERM
+  DAY_OF
+}
+
+// =====================================================
+// Seating chart (桌位圖)
+// =====================================================
+
+model SeatingChart {
+  id          String   @id @default(cuid())
+  projectId   String
+  name        String
+  eventType   EventType @default(WEDDING)
+  widthCm     Int       @default(2000)
+  heightCm    Int       @default(1500)
+  canvasJson  Json?
+  updatedAt   DateTime  @updatedAt
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tables      SeatingTable[]
+
+  @@index([projectId])
+}
+
+model SeatingTable {
+  id          String   @id @default(cuid())
+  chartId     String
+  label       String
+  shape       TableShape @default(ROUND)
+  capacity    Int        @default(10)
+  x           Float      @default(0)
+  y           Float      @default(0)
+  rotation    Float      @default(0)
+  note        String?
+
+  chart       SeatingChart @relation(fields: [chartId], references: [id], onDelete: Cascade)
+  seats       Seat[]
+
+  @@index([chartId])
+}
+
+enum TableShape {
+  ROUND
+  SQUARE
+  RECT
+  HEAD
+}
+
+model Seat {
+  id          String   @id @default(cuid())
+  tableId     String
+  position    Int
+  guestId     String?
+
+  table       SeatingTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  guest       Guest?       @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@unique([tableId, position])
+  @@index([guestId])
+}
+
+// =====================================================
+// Photos
+// =====================================================
+
+model Photo {
+  id          String   @id @default(cuid())
+  projectId   String
+  url         String
+  thumbUrl    String?
+  caption     String?
+  eventType   EventType?
+  uploadedBy  String?
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// =====================================================
+// Menu (喜宴菜單)
+// =====================================================
+
+model MenuCourse {
+  id          String   @id @default(cuid())
+  projectId   String
+  eventType   EventType @default(WEDDING)
+  sortOrder   Int       @default(0)
+  name        String
+  description String?
+  vegetarian  Boolean   @default(false)
+  containsAllergen String?
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// =====================================================
+// Notes (筆記)
+// =====================================================
+
+model Note {
+  id          String   @id @default(cuid())
+  projectId   String
+  title       String
+  content     String   @default("")
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// =====================================================
+// Public wedding website pages
+// =====================================================
+
+model WebsitePage {
+  id          String   @id @default(cuid())
+  projectId   String
+  pageKey     String
+  title       String
+  content     Json?
+  isPublic    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, pageKey])
+}
+
+// =====================================================
+// Vendor directory (廠商目錄)
+// =====================================================
+
+model Vendor {
+  id          String   @id @default(cuid())
+  name        String
+  category    VendorCategory
+  region      String?
+  city        String?
+  description String?
+  contactPhone String?
+  contactEmail String?
+  website     String?
+  priceRange  String?
+  photoUrl    String?
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+  @@index([city])
+}
+
+enum VendorCategory {
+  VENUE
+  PHOTO
+  VIDEO
+  HOST
+  BAND
+  FLORIST
+  BAKERY
+  GIFT_SHOP
+  JEWELRY
+  DRESS
+  MAKEUP
+  PLANNER
+  CAR
+  HONEYMOON
+  STATIONERY
+  OTHER
+}

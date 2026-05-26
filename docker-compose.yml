@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wedding-tw-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wedding
+      POSTGRES_PASSWORD: wedding_dev
+      POSTGRES_DB: wedding_tw
+    ports:
+      - "5433:5432"
+    volumes:
+      - wedding-tw-pgdata:/var/lib/postgresql/data
+
+volumes:
+  wedding-tw-pgdata:

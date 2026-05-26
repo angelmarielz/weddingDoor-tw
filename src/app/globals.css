@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* =========================================================
+   主題設計 — 取自台灣傳統喜帖配色：胭脂紅、米白、墨色、燙金
+   ========================================================= */
+@theme {
+  --color-paper: #fbf7f1;
+  --color-paper-deep: #f3ead9;
+  --color-ink: #1f1a16;
+  --color-ink-soft: #4b4138;
+  --color-rouge: #b3322c;
+  --color-rouge-deep: #8a2622;
+  --color-rouge-soft: #d97a73;
+  --color-gold: #b8893f;
+  --color-gold-soft: #d8b97f;
+  --color-jade: #2e6f55;
+  --color-line: #e7dfd0;
+
+  --font-sans: var(--font-sans-tc), "PingFang TC", "Microsoft JhengHei",
+    "Heiti TC", system-ui, sans-serif;
+  --font-serif: var(--font-serif-tc), "Songti TC", "PMingLiU", serif;
+
+  --radius-card: 0.75rem;
+}
+
+html, body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-rouge);
+  color: var(--color-paper);
+}
+
+.bg-paper-grain {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(rgba(31, 26, 22, 0.04) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.divider-rouge {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-rouge) 20%,
+    var(--color-rouge) 80%,
+    transparent
+  );
+  opacity: 0.5;
+}
+
+.card-soft {
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.btn-primary {
+  background: var(--color-rouge);
+  color: white;
+  transition: background 0.15s ease;
+}
+.btn-primary:hover { background: var(--color-rouge-deep); }
