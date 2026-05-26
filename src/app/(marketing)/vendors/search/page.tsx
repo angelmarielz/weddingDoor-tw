@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { searchVendors, vendorFacets, VENDOR_CATEGORY_LABEL, VENDOR_REGIONS, REGION_CITIES } from "@/lib/vendors";
+import { searchVendors, vendorFacets, VENDOR_CATEGORY_LABEL, VENDOR_REGIONS } from "@/lib/vendors";
 import type { VendorCategory, VendorRegion } from "@/lib/vendors";
+import { AddressAutocomplete } from "@/components/site/address-autocomplete";
 
 export const metadata = { title: "廠商搜尋" };
 
@@ -10,6 +11,9 @@ interface PageProps {
     city?: string;
     region?: string;
     q?: string;
+    address?: string;
+    lat?: string;
+    lng?: string;
   }>;
 }
 
@@ -51,7 +55,29 @@ export default async function VendorsSearchPage({ searchParams }: PageProps) {
       </header>
 
       {/* Search form */}
-      <form className="card-soft p-5 sm:p-6 mb-8 grid sm:grid-cols-[1fr,auto,auto,auto] gap-3 items-end" action="/vendors/search">
+      <form
+        className="card-soft p-5 sm:p-6 mb-8 grid lg:grid-cols-[1.4fr,1fr,auto,auto,auto] gap-3 items-end"
+        action="/vendors/search"
+      >
+        <AddressAutocomplete
+          defaultValue={sp.address ?? ""}
+          name="address"
+          cityFieldId="vcity"
+          latFieldId="vlat"
+          lngFieldId="vlng"
+          label="地點 / 地址（自動建議）"
+          placeholder="輸入地址（例：台北市信義區）"
+        />
+        {/* hidden fields populated by the autocomplete on pick */}
+        <input
+          type="hidden"
+          id="vcity"
+          name="city"
+          defaultValue={city ?? ""}
+        />
+        <input type="hidden" id="vlat" name="lat" defaultValue={sp.lat ?? ""} />
+        <input type="hidden" id="vlng" name="lng" defaultValue={sp.lng ?? ""} />
+
         <div>
           <label htmlFor="vq" className="text-xs text-ink-soft block mb-1.5">
             關鍵字
@@ -60,7 +86,7 @@ export default async function VendorsSearchPage({ searchParams }: PageProps) {
             id="vq"
             name="q"
             defaultValue={query ?? ""}
-            placeholder="店名、地區、風格…"
+            placeholder="店名、風格…"
             className="w-full px-3 py-2 rounded-md border border-line bg-white text-ink focus:outline-none focus:ring-2 focus:ring-rouge/30 focus:border-rouge"
           />
         </div>
@@ -111,9 +137,10 @@ export default async function VendorsSearchPage({ searchParams }: PageProps) {
       </form>
 
       {/* Active filters */}
-      {(category || region || city || query) && (
+      {(category || region || city || query || sp.address) && (
         <div className="mb-6 flex items-center gap-2 flex-wrap text-xs text-ink-soft">
           <span>篩選：</span>
+          {sp.address && <FilterChip label={`📍 ${sp.address}`} />}
           {category && <FilterChip label={VENDOR_CATEGORY_LABEL[category]} />}
           {region && <FilterChip label={region} />}
           {city && <FilterChip label={city} />}
