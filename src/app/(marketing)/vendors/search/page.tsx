@@ -160,8 +160,21 @@ export default async function VendorsSearchPage({ searchParams }: PageProps) {
           <p className="text-ink-soft mb-4">
             目前條件下沒有相符的廠商。
           </p>
-          <Link href="/vendors/search" className="text-rouge hover:text-rouge-deep text-sm">
-            ← 清除篩選，看全部廠商
+          <Link
+            href="/vendors/search"
+            className="group inline-flex items-center gap-1.5 text-rouge hover:text-rouge-deep text-sm"
+          >
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 10 10"
+              fill="none"
+              className="transition-transform group-hover:-translate-x-0.5"
+              aria-hidden
+            >
+              <path d="M6.5 1.5L3 5l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            清除篩選，看全部廠商
           </Link>
         </div>
       ) : (

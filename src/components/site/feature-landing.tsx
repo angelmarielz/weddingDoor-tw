@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { BackLink } from "@/components/ui/back-link";
 import type { ReactNode } from "react";
 
 interface FeatureLandingProps {
@@ -66,7 +66,7 @@ export function FeatureLanding({
             {ctaLabel}
           </Button>
           <p className="mt-4 text-xs text-ink-soft">
-            <Link href="/tools" className="hover:text-rouge">← 看所有工具</Link>
+            <BackLink href="/tools">看所有工具</BackLink>
           </p>
         </div>
       </div>

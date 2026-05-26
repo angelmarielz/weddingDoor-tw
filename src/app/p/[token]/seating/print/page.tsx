@@ -53,9 +53,19 @@ export default async function SeatingPrintPage({ params, searchParams }: PagePro
         <div className="flex items-center gap-3 text-sm">
           <a
             href={`/p/${token}/seating`}
-            className="text-ink-soft hover:text-rouge"
+            className="group inline-flex items-center gap-1.5 text-ink-soft hover:text-rouge"
           >
-            ← 回桌位圖
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 10 10"
+              fill="none"
+              className="transition-transform group-hover:-translate-x-0.5"
+              aria-hidden
+            >
+              <path d="M6.5 1.5L3 5l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            回桌位圖
           </a>
           <span className="text-ink-mute">·</span>
           <span className="text-ink-soft">
