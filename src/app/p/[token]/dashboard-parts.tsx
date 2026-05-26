@@ -149,9 +149,8 @@ export function VisualStat({
           </span>
           <span
             className={cn(
-              "w-7 h-7 rounded-full flex items-center justify-center text-xs",
+              "w-7 h-7 rounded-full flex items-center justify-center text-[14px] leading-none",
               t.bgSoft,
-              t.text,
             )}
             aria-hidden
           >
@@ -228,9 +227,8 @@ function ModuleCard({ href, title, desc, icon, tone, badge }: ModuleCardProps) {
       <div className="relative flex items-start gap-3">
         <span
           className={cn(
-            "w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center text-[15px] font-serif transition-transform group-hover:scale-105",
+            "w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center text-[18px] leading-none transition-transform group-hover:scale-105",
             t.bgSoft,
-            t.text,
           )}
           aria-hidden
         >

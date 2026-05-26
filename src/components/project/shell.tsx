@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { Project } from "@prisma/client";
-import { SiteFooter } from "@/components/site/footer";
 import { RealtimeSync } from "@/components/project/realtime-sync";
-import { ProjectNav } from "@/components/project/project-nav";
+import {
+  ProjectSideNav,
+  ProjectTopNav,
+} from "@/components/project/project-nav";
 
 export function ProjectShell({
   project,
@@ -21,42 +23,69 @@ export function ProjectShell({
     "未命名婚禮專案";
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-paper-deep/30">
       <RealtimeSync token={token} />
+
+      {/* Thin top bar — workspace chrome */}
       <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-line">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="h-14 flex items-center justify-between">
-            <Link href="/" className="font-serif text-rouge flex items-center gap-2">
-              <span className="inline-block w-6 h-6 rounded-full bg-rouge text-paper text-xs flex items-center justify-center">
-                囍
-              </span>
-              <span className="hidden sm:inline">WeddingDoor</span>
-            </Link>
-            <div className="text-sm text-ink-soft truncate max-w-[60%]">
-              {coupleLabel}
-              {mode === "view" && (
-                <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-gold/20 text-gold border border-gold/30">
-                  唯讀
-                </span>
-              )}
+        <div className="px-4 sm:px-6 h-12 flex items-center gap-4">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-rouge font-serif hover:opacity-80 transition-opacity flex-shrink-0"
+            title="返回 WeddingDoor"
+          >
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rouge text-paper text-[11px]">
+              囍
+            </span>
+            <span className="hidden sm:inline text-[15px]">WeddingDoor</span>
+          </Link>
+
+          <span className="text-line hidden sm:inline" aria-hidden>/</span>
+
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-[0.22em] text-ink-mute leading-none">
+                {mode === "view" ? "Viewing project" : "Editing project"}
+              </div>
+              <div className="text-sm font-medium truncate text-ink">
+                {coupleLabel}
+              </div>
             </div>
-            <Link
-              href={`${base}/share`}
-              className="text-sm text-rouge hover:text-rouge-deep"
-            >
-              分享
-            </Link>
+            {mode === "view" && (
+              <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-gold-soft text-gold border border-gold/30 flex-shrink-0">
+                唯讀
+              </span>
+            )}
           </div>
 
-          <ProjectNav base={base} />
+          <Link
+            href={`${base}/share`}
+            className="text-xs sm:text-sm text-rouge hover:text-rouge-deep transition-colors flex-shrink-0 px-2.5 py-1 rounded-md hover:bg-rouge-tint"
+          >
+            分享
+          </Link>
+        </div>
+
+        {/* Mobile horizontal nav */}
+        <div className="px-4 sm:px-6 border-t border-line-soft/60 lg:hidden">
+          <ProjectTopNav base={base} />
         </div>
       </header>
 
-      <main className="flex-1 mx-auto max-w-7xl px-4 sm:px-6 py-8 w-full">
-        {children}
-      </main>
+      {/* Workspace body — sidebar + content */}
+      <div className="flex-1 flex">
+        {/* Sidebar (desktop) */}
+        <aside className="hidden lg:block w-56 flex-shrink-0 border-r border-line bg-paper/60 sticky top-12 self-start h-[calc(100vh-3rem)] overflow-y-auto">
+          <ProjectSideNav base={base} />
+        </aside>
 
-      <SiteFooter />
-    </>
+        {/* Main content area — feels like a notebook page */}
+        <main className="flex-1 min-w-0">
+          <div className="mx-auto max-w-5xl px-4 sm:px-8 py-8">
+            {children}
+          </div>
+        </main>
+      </div>
+    </div>
   );
 }
