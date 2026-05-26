@@ -191,6 +191,33 @@ body {
   display: inline-block;
 }
 
+/* Bot floating bubble bump */
+@keyframes wd-bot-bump {
+  0%   { transform: translateY(0) rotate(0deg); }
+  20%  { transform: translateY(-10px) rotate(-8deg); }
+  40%  { transform: translateY(0)    rotate(6deg);  }
+  60%  { transform: translateY(-5px) rotate(-4deg); }
+  80%  { transform: translateY(0)    rotate(2deg);  }
+  100% { transform: translateY(0)    rotate(0deg);  }
+}
+.wd-bot-bump { animation: wd-bot-bump 1.2s ease-in-out; }
+
+@keyframes wd-bot-dot {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40%           { opacity: 1;   transform: translateY(-3px); }
+}
+.wd-bot-dot {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 9999px;
+  display: inline-block;
+  animation: wd-bot-dot 1.2s infinite ease-in-out;
+}
+.wd-bot-dot:nth-child(2) { animation-delay: 0.15s; }
+.wd-bot-dot:nth-child(3) { animation-delay: 0.3s; }
+
+
 /* Hero stagger — applied directly via animation-delay inline */
 .wd-stagger > * {
   opacity: 0;

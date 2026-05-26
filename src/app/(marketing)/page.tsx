@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Countdown } from "@/components/website/countdown";
 import { t } from "@/messages/zh-TW";
+
+// Hardcoded demo wedding date for the marketing dashboard mock
+const DEMO_WEDDING_DATE = new Date("2027-04-18T11:30:00+08:00");
+const DEMO_ACCENT = "#d3577a";
 
 export default function HomePage() {
   return (
@@ -8,19 +13,19 @@ export default function HomePage() {
       {/* ============================ Hero ============================ */}
       <section className="relative overflow-hidden bg-hero-tint">
         <div className="absolute inset-0 bg-paper-grain opacity-70 pointer-events-none" />
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-[1.05fr,0.95fr] gap-14 items-center">
-          <div>
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24 flex flex-col items-center">
+          <div className="w-full max-w-3xl text-center flex flex-col items-center">
             <span className="pill pill-rouge mb-5">
               ✦ {t.brand.tagline}
             </span>
             <h1 className="font-serif text-[2.4rem] sm:text-[3.2rem] leading-[1.1] tracking-tight text-ink mb-6">
               {t.hero.title}
             </h1>
-            <p className="text-[17px] text-ink-soft leading-relaxed mb-9 max-w-xl">
+            <p className="text-[17px] text-ink-soft leading-relaxed mb-9 max-w-2xl">
               {t.hero.subtitle}
             </p>
 
-            <ul className="space-y-2.5 mb-10 text-[15px] text-ink-soft">
+            <ul className="space-y-2.5 mb-10 text-[15px] text-ink-soft inline-flex flex-col items-start mx-auto">
               {[t.hero.bulletA, t.hero.bulletB, t.hero.bulletC].map((b) => (
                 <li key={b} className="flex items-start gap-2.5">
                   <span className="text-rouge mt-1 text-sm">●</span>
@@ -29,7 +34,7 @@ export default function HomePage() {
               ))}
             </ul>
 
-            <div className="flex flex-wrap gap-3 items-center">
+            <div className="flex flex-wrap gap-3 items-center justify-center">
               <Button href="/project/create" size="lg">
                 {t.cta.start}
               </Button>
@@ -40,7 +45,9 @@ export default function HomePage() {
             <p className="mt-4 text-xs text-ink-mute">{t.cta.startSub}</p>
           </div>
 
-          <DashboardPreview />
+          <div className="w-full max-w-3xl mt-16">
+            <DashboardPreview />
+          </div>
         </div>
       </section>
 
@@ -170,32 +177,168 @@ function DashboardPreview() {
       <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full bg-rouge-tint blur-3xl opacity-70" />
       <div className="absolute -bottom-8 -left-4 w-40 h-40 rounded-full bg-plum-soft blur-3xl opacity-60" />
 
-      <div className="relative aspect-[5/6] rounded-2xl bg-gradient-to-br from-rouge-tint via-paper-deep/50 to-paper-cool p-5 shadow-[var(--shadow-lift)] border border-line">
-        <div className="bg-white rounded-xl h-full p-6 flex flex-col border border-line-soft">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] text-ink-mute tracking-widest font-medium">
-              WEDDING PROJECT
+      <div className="relative rounded-2xl bg-gradient-to-br from-rouge-tint via-paper-deep/50 to-paper-cool p-4 shadow-[var(--shadow-lift)] border border-line">
+        <div className="bg-white rounded-xl p-5 flex flex-col border border-line-soft text-ink">
+          {/* Header */}
+          <div className="flex items-start justify-between mb-3">
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-ink-mute font-medium">
+                Wedding Project
+              </span>
+              <div className="font-serif text-[24px] leading-none mt-1.5">
+                明洋 <span className="text-rouge mx-0.5">&</span> 雅婷
+              </div>
+              <div className="text-[10.5px] text-ink-soft mt-1.5">
+                訂婚 2027.03.21 ・ 結婚 2027.04.18
+              </div>
+            </div>
+            <span className="pill pill-jade text-[10px] flex-shrink-0 mt-1">
+              ● 即時
             </span>
-            <span className="pill pill-jade text-[10px]">即時同步</span>
-          </div>
-          <div className="font-serif text-3xl mb-1 mt-1">
-            明洋 <span className="text-rouge">&</span> 雅婷
-          </div>
-          <div className="text-sm text-ink-soft mb-7">
-            訂婚 2026.03.21 ・ 結婚 2026.04.18
           </div>
 
-          <div className="grid grid-cols-2 gap-3 flex-1 text-sm">
-            <MiniTile label="賓客名單" value="184 / 220" tone="rouge" />
-            <MiniTile label="預算進度" value="68%" tone="gold" />
-            <MiniTile label="桌位圖" value="18 桌" tone="plum" />
-            <MiniTile label="紅包帳本" value="NT$ 142,800" tone="jade" />
-            <MiniTile label="待辦事項" value="6 件" tone="rouge" />
-            <MiniTile label="當日流程" value="22 段" tone="plum" />
+          {/* Countdown */}
+          <div className="mb-3 -mx-1">
+            <div className="rounded-lg bg-gradient-to-br from-rouge-tint/60 to-paper-cool/40 border border-rouge-soft/40 px-3 py-2.5">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[9.5px] uppercase tracking-[0.28em] text-rouge font-medium">
+                  Countdown to Wedding
+                </span>
+                <span className="text-[9.5px] text-ink-soft">2027.04.18</span>
+              </div>
+              <div className="flex items-center justify-center">
+                <Countdown target={DEMO_WEDDING_DATE} accent={DEMO_ACCENT} />
+              </div>
+            </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-line-soft text-xs text-ink-mute">
-            最後同步：5 分鐘前 · 由「媽媽」更新
+          {/* RSVP breakdown */}
+          <div className="mb-2.5">
+            <div className="flex items-center justify-between text-[11px] mb-1">
+              <span className="font-semibold">賓客 RSVP</span>
+              <span className="text-ink-soft tabular-nums">
+                184 / 220 已回覆
+              </span>
+            </div>
+            <div className="h-1.5 rounded-full bg-paper-deep overflow-hidden flex">
+              <div className="bg-jade" style={{ width: "70%" }} />
+              <div className="bg-rouge" style={{ width: "8%" }} />
+              <div className="bg-gold" style={{ width: "5%" }} />
+            </div>
+            <div className="grid grid-cols-4 gap-1 text-[9.5px] mt-1.5">
+              <Legend dotClass="bg-jade" label="出席" value="154" />
+              <Legend dotClass="bg-rouge" label="不克" value="18" />
+              <Legend dotClass="bg-gold" label="待回" value="12" />
+              <Legend
+                dotClass="bg-paper-deep border border-line"
+                label="未邀"
+                value="36"
+                muted
+              />
+            </div>
+          </div>
+
+          {/* Budget breakdown */}
+          <div className="mb-3">
+            <div className="flex items-center justify-between text-[11px] mb-1">
+              <span className="font-semibold">預算進度</span>
+              <span className="text-ink-soft tabular-nums">
+                NT$ 628K / 925K
+              </span>
+            </div>
+            <div className="h-1.5 rounded-full bg-paper-deep overflow-hidden">
+              <div className="h-full bg-rouge" style={{ width: "68%" }} />
+            </div>
+            <div className="flex justify-between text-[10px] mt-1">
+              <span className="text-ink-soft">
+                已付 <span className="text-ink font-medium">68%</span>
+              </span>
+              <span className="text-jade">餘額 NT$ 297K</span>
+            </div>
+          </div>
+
+          {/* 桌位 (SVG) + 紅包 */}
+          <div className="grid grid-cols-[1.15fr,1fr] gap-2 mb-3">
+            <div className="bg-rouge-tint/40 rounded-lg p-2 border border-rouge-soft/40">
+              <div className="text-[9.5px] text-ink-soft mb-1 uppercase tracking-wider flex items-center justify-between">
+                <span>桌位（18 桌）</span>
+                <span className="text-[8.5px] text-ink-mute normal-case tracking-normal">
+                  14 ／ 18
+                </span>
+              </div>
+              <SeatingSVG filled={14} total={18} />
+            </div>
+            <div className="bg-plum-soft/30 rounded-lg p-2.5 border border-plum-soft">
+              <div className="text-[9.5px] text-ink-soft mb-1 uppercase tracking-wider">
+                紅包帳本
+              </div>
+              <div className="text-[17px] font-semibold tabular-nums leading-none">
+                NT$ 142,800
+              </div>
+              <div className="flex justify-between text-[10px] mt-1.5">
+                <span>
+                  <span className="text-jade">▲</span> 收 26 筆
+                </span>
+                <span className="text-ink-soft">
+                  <span className="text-rouge">▼</span> 出 7 筆
+                </span>
+              </div>
+              <div className="text-[10px] text-ink-soft mt-1">
+                平均{" "}
+                <span className="font-medium text-ink tabular-nums">
+                  NT$ 5,500
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Activity feed + mini calendar */}
+          <div className="grid grid-cols-[1fr,7.5rem] gap-3">
+            <div className="flex flex-col min-w-0">
+              <div className="text-[9.5px] text-ink-soft mb-1.5 uppercase tracking-[0.18em] flex items-center justify-between">
+                <span>最近動態</span>
+                <span className="text-rouge">4 個</span>
+              </div>
+              <ul className="space-y-1.5 text-[11px]">
+                <ActivityRow
+                  avatar="媽"
+                  avatarTone="rouge"
+                  who="媽媽"
+                  what="確認了喜餅 NT$ 65,000"
+                  time="5 分鐘"
+                />
+                <ActivityRow
+                  avatar="婷"
+                  avatarTone="plum"
+                  who="雅婷"
+                  what="新增 12 位女方賓客"
+                  time="1 小時"
+                />
+                <ActivityRow
+                  avatar="洋"
+                  avatarTone="gold"
+                  who="明洋"
+                  what="收到 RSVP：王伯伯 +2 位"
+                  time="3 小時"
+                />
+                <ActivityRow
+                  avatar="爸"
+                  avatarTone="jade"
+                  who="爸爸"
+                  what="登記紅包 NT$ 6,600 ・舅舅"
+                  time="昨天"
+                />
+              </ul>
+            </div>
+            <MiniCalendar />
+          </div>
+
+          {/* Footer — next milestone */}
+          <div className="mt-3 pt-3 border-t border-line-soft flex items-center justify-between text-[10.5px]">
+            <span className="text-ink-soft">下個待辦</span>
+            <span className="text-ink font-medium">
+              2/15 試菜 ・ 還有 14 天
+            </span>
           </div>
         </div>
       </div>
@@ -203,25 +346,219 @@ function DashboardPreview() {
   );
 }
 
-function MiniTile({
+function Legend({
+  dotClass,
   label,
   value,
-  tone,
+  muted = false,
 }: {
+  dotClass: string;
   label: string;
   value: string;
-  tone: "rouge" | "plum" | "gold" | "jade";
+  muted?: boolean;
 }) {
-  const toneClass = {
-    rouge: "bg-rouge-tint",
-    plum: "bg-plum-soft/40",
-    gold: "bg-gold-soft/40",
-    jade: "bg-jade-soft/50",
-  }[tone];
   return (
-    <div className={`rounded-lg ${toneClass} border border-line-soft p-3`}>
-      <div className="text-[11px] text-ink-soft mb-1">{label}</div>
-      <div className="font-semibold text-ink text-[15px]">{value}</div>
+    <span
+      className={`flex items-center gap-1 truncate ${muted ? "text-ink-mute" : "text-ink-soft"}`}
+    >
+      <span
+        className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotClass}`}
+      />
+      <span>
+        {label}
+        <span className="ml-1 font-medium text-ink tabular-nums">{value}</span>
+      </span>
+    </span>
+  );
+}
+
+/* Circular SVG seating layout — main table at top + 3 arcs of round tables.
+   Geometry tuned so circles never overlap: distance between centres ≥ 2.4r
+   across every arc, and arcs are vertically separated by ≥ 2.6r. */
+function SeatingSVG({ filled, total }: { filled: number; total: number }) {
+  const roundTotal = total - 1; // main table counts as 1
+  const rows: { count: number; radius: number; angleRange: number }[] = [
+    { count: 4, radius: 24, angleRange: 90 },
+    { count: 6, radius: 40, angleRange: 110 },
+    { count: 7, radius: 56, angleRange: 130 },
+  ];
+  // Trim if total < 18
+  let remaining = roundTotal;
+  for (const r of rows) {
+    if (remaining < r.count) r.count = Math.max(0, remaining);
+    remaining -= r.count;
+  }
+
+  const positions: { x: number; y: number }[] = [];
+  const cx = 60;
+  const cy = 10;
+  for (const { count, radius, angleRange } of rows) {
+    const startDeg = 90 - angleRange / 2;
+    const endDeg = 90 + angleRange / 2;
+    for (let i = 0; i < count; i++) {
+      const t = count === 1 ? 0.5 : i / (count - 1);
+      const deg = startDeg + t * (endDeg - startDeg);
+      const rad = (deg * Math.PI) / 180;
+      const x = cx + radius * Math.cos(rad);
+      const y = cy + radius * Math.sin(rad);
+      positions.push({ x, y });
+    }
+  }
+
+  // Main table is considered filled
+  const filledRound = Math.max(0, Math.min(filled - 1, positions.length));
+
+  return (
+    <svg
+      viewBox="0 0 120 75"
+      className="w-full h-auto"
+      aria-label={`座位圖：${total} 桌中 ${filled} 桌已排滿`}
+    >
+      {/* Dance floor / stage indicator */}
+      <rect
+        x="46"
+        y="2"
+        width="28"
+        height="1.6"
+        rx="0.8"
+        fill={DEMO_ACCENT}
+        opacity="0.18"
+      />
+      {/* Main table */}
+      <rect
+        x="50"
+        y="6"
+        width="20"
+        height="6.5"
+        rx="2"
+        fill={DEMO_ACCENT}
+      />
+      <text
+        x="60"
+        y="10.7"
+        textAnchor="middle"
+        fontSize="3.4"
+        fill="white"
+        fontWeight="600"
+      >
+        主桌
+      </text>
+
+      {positions.map((p, i) => {
+        const isFilled = i < filledRound;
+        return (
+          <circle
+            key={i}
+            cx={p.x}
+            cy={p.y}
+            r="2.8"
+            fill={isFilled ? DEMO_ACCENT : "#ffffff"}
+            stroke={DEMO_ACCENT}
+            strokeWidth="0.55"
+            opacity={isFilled ? 0.82 : 0.5}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+/* Mini calendar — hard-coded to April 2027 with day 18 highlighted as the
+   wedding date in the marketing demo. */
+function MiniCalendar() {
+  // April 2027 starts on Thursday (column index 4, 0-indexed from Sunday).
+  const offset = 4;
+  const daysInMonth = 30;
+  const weddingDay = 18;
+  // Total grid cells: offset + daysInMonth, rounded up to multiples of 7
+  const totalCells = Math.ceil((offset + daysInMonth) / 7) * 7;
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < totalCells; i++) {
+    const day = i - offset + 1;
+    cells.push(day >= 1 && day <= daysInMonth ? day : null);
+  }
+  const weekLabels = ["日", "一", "二", "三", "四", "五", "六"];
+
+  return (
+    <div className="bg-paper-deep/40 rounded-lg p-2 border border-line-soft self-end">
+      <div className="flex items-baseline justify-between mb-1.5">
+        <span className="text-[9px] uppercase tracking-[0.22em] text-rouge font-semibold">
+          April
+        </span>
+        <span className="text-[8.5px] text-ink-soft tabular-nums">2027</span>
+      </div>
+      <div className="grid grid-cols-7 gap-px text-center text-[7.5px] text-ink-mute mb-0.5">
+        {weekLabels.map((w) => (
+          <span key={w}>{w}</span>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-px text-center text-[8.5px] text-ink leading-none">
+        {cells.map((day, i) => {
+          if (day === null) return <span key={i} className="h-3.5" />;
+          if (day === weddingDay) {
+            return (
+              <span
+                key={i}
+                className="relative h-3.5 flex items-center justify-center"
+              >
+                <span className="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-rouge" />
+                <span className="relative text-white font-semibold tabular-nums text-[8px]">
+                  {day}
+                </span>
+              </span>
+            );
+          }
+          return (
+            <span
+              key={i}
+              className="h-3.5 flex items-center justify-center tabular-nums"
+            >
+              {day}
+            </span>
+          );
+        })}
+      </div>
+      <div className="text-center text-[8px] text-rouge mt-1 tracking-[0.2em] uppercase">
+        Wedding Day
+      </div>
     </div>
+  );
+}
+
+function ActivityRow({
+  avatar,
+  avatarTone,
+  who,
+  what,
+  time,
+}: {
+  avatar: string;
+  avatarTone: "rouge" | "plum" | "gold" | "jade";
+  who: string;
+  what: string;
+  time: string;
+}) {
+  const toneCls = {
+    rouge: "bg-rouge-soft text-rouge-deep",
+    plum: "bg-plum-soft text-plum-deep",
+    gold: "bg-gold-soft text-gold",
+    jade: "bg-jade-soft text-jade",
+  }[avatarTone];
+  return (
+    <li className="flex items-center gap-2">
+      <span
+        className={`flex-shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-medium ${toneCls}`}
+        aria-hidden
+      >
+        {avatar}
+      </span>
+      <span className="flex-1 min-w-0 truncate">
+        <span className="text-ink-soft">{who}</span>
+        <span className="text-ink"> {what}</span>
+      </span>
+      <span className="text-ink-mute text-[10px] flex-shrink-0 tabular-nums">
+        {time}
+      </span>
+    </li>
   );
 }

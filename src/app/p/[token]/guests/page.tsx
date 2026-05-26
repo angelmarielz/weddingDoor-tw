@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { AddGuestForm } from "./add-guest-form";
 import { AddFamilyForm } from "./add-family-form";
 import { GuestRow } from "./guest-row";
+import { QuickAddGuestRow } from "./quick-add-guest-row";
 import { CsvButtons } from "./csv-buttons";
 import {
   SIDE_LABEL,
@@ -130,38 +131,43 @@ export default async function GuestsPage({ params }: PageProps) {
       {/* Table */}
       <section>
         <h2 className="font-serif text-xl mb-4">名單</h2>
-        {guests.length === 0 ? (
-          <Card className="text-center py-16 text-ink-soft">
-            還沒有任何賓客。上方表單可以新增第一位。
-          </Card>
-        ) : (
-          <div className="overflow-x-auto card-soft">
-            <table className="min-w-full text-sm">
-              <thead className="bg-paper-deep/50 text-left">
+        <div className="overflow-x-auto card-soft">
+          <table className="min-w-full text-sm">
+            <thead className="bg-paper-deep/50 text-left">
+              <tr>
+                <th className="px-3 py-2 font-medium">姓名</th>
+                <th className="px-3 py-2 font-medium">立場 / 家族</th>
+                <th className="px-3 py-2 font-medium">訂</th>
+                <th className="px-3 py-2 font-medium">結</th>
+                <th className="px-3 py-2 font-medium">飲食</th>
+                <th className="px-3 py-2 font-medium">伴 / 童</th>
+                <th className="px-3 py-2 font-medium text-right">預估 / 實收</th>
+                <th className="px-3 py-2 font-medium w-10"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {guests.length === 0 && (
                 <tr>
-                  <th className="px-3 py-2 font-medium">姓名</th>
-                  <th className="px-3 py-2 font-medium">立場 / 家族</th>
-                  <th className="px-3 py-2 font-medium">訂</th>
-                  <th className="px-3 py-2 font-medium">結</th>
-                  <th className="px-3 py-2 font-medium">飲食</th>
-                  <th className="px-3 py-2 font-medium">伴 / 童</th>
-                  <th className="px-3 py-2 font-medium text-right">預估 / 實收</th>
-                  <th className="px-3 py-2 font-medium w-10"></th>
+                  <td
+                    colSpan={8}
+                    className="px-3 py-8 text-center text-ink-soft text-xs"
+                  >
+                    還沒有任何賓客。按下面那條「+ 新增賓客」開始建立名單。
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {guests.map((g) => (
-                  <GuestRow
-                    key={g.id}
-                    token={token}
-                    guest={g}
-                    families={families}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              )}
+              {guests.map((g) => (
+                <GuestRow
+                  key={g.id}
+                  token={token}
+                  guest={g}
+                  families={families}
+                />
+              ))}
+              <QuickAddGuestRow token={token} families={families} cols={8} />
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

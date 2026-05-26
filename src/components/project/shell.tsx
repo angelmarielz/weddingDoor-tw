@@ -2,23 +2,7 @@ import Link from "next/link";
 import type { Project } from "@prisma/client";
 import { SiteFooter } from "@/components/site/footer";
 import { RealtimeSync } from "@/components/project/realtime-sync";
-import { cn } from "@/lib/utils";
-
-const NAV = [
-  { href: "",          label: "總覽" },
-  { href: "/guests",   label: "賓客名單" },
-  { href: "/budget",   label: "預算" },
-  { href: "/gifts",    label: "紅包" },
-  { href: "/checklist",label: "清單" },
-  { href: "/timeline", label: "流程" },
-  { href: "/seating",  label: "桌位圖" },
-  { href: "/menu",     label: "菜單" },
-  { href: "/website",  label: "婚禮網站" },
-  { href: "/photos",   label: "相簿" },
-  { href: "/notes",    label: "筆記" },
-  { href: "/share",    label: "分享" },
-  { href: "/settings", label: "設定" },
-];
+import { ProjectNav } from "@/components/project/project-nav";
 
 export function ProjectShell({
   project,
@@ -64,19 +48,7 @@ export function ProjectShell({
             </Link>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto pb-2 -mx-2 px-2 text-sm">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={`${base}${n.href}`}
-                className={cn(
-                  "px-3 py-1.5 rounded-md whitespace-nowrap text-ink-soft hover:text-rouge hover:bg-paper-deep transition-colors",
-                )}
-              >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
+          <ProjectNav base={base} />
         </div>
       </header>
 

@@ -4,18 +4,24 @@ export const metadata = { title: "廠商入駐" };
 
 export default function BusinessPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 sm:px-6 py-16">
-      <p className="text-rouge text-sm tracking-widest mb-3">廠商專區 · Business</p>
-      <h1 className="font-serif text-3xl sm:text-4xl mb-4">
-        把你的服務介紹給正在籌備婚禮的新人
-      </h1>
-      <p className="text-lg text-ink-soft leading-relaxed mb-10">
-        如果你是婚禮顧問、新祕、攝影師、樂團、花藝、喜餅店或會館，
-        加入我們的廠商目錄，讓正在籌備婚禮的新人在搜尋時看到你。
-        基本入駐免費，沒有所謂的 SEO 抽成、不需要被動式扣款。
-      </p>
+    <article>
+      <section className="relative overflow-hidden bg-hero-tint">
+        <div className="absolute inset-0 bg-paper-grain opacity-70 pointer-events-none" />
+        <div className="relative mx-auto max-w-3xl px-4 sm:px-6 py-16 sm:py-20 text-center flex flex-col items-center">
+          <span className="pill pill-rouge mb-5">✦ 廠商專區 · Business</span>
+          <h1 className="font-serif text-[2rem] sm:text-[2.6rem] leading-[1.15] tracking-tight text-ink mb-5">
+            把你的服務介紹給正在籌備婚禮的新人
+          </h1>
+          <p className="text-[17px] text-ink-soft leading-relaxed max-w-2xl">
+            如果你是婚禮顧問、新祕、攝影師、樂團、花藝、喜餅店或會館，
+            加入我們的廠商目錄，讓正在籌備婚禮的新人在搜尋時看到你。
+            基本入駐免費，沒有所謂的 SEO 抽成、不需要被動式扣款。
+          </p>
+        </div>
+      </section>
 
-      <div className="space-y-10">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-16">
+        <div className="space-y-10">
         <section>
           <h2 className="font-serif text-2xl mb-3">基本入駐（免費）</h2>
           <ul className="list-disc pl-6 space-y-1 text-ink-soft">
@@ -52,6 +58,7 @@ export default function BusinessPage() {
             寄信申請入駐
           </Button>
         </section>
+        </div>
       </div>
     </article>
   );

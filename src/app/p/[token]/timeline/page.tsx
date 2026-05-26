@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { listTimeline } from "@/lib/schedule";
-import { TimelineView } from "./timeline-view";
+import { TimelineEditor } from "./timeline-editor";
 
 export const metadata = { title: "婚禮當日流程" };
 
@@ -17,18 +17,22 @@ export default async function TimelinePage({ params }: PageProps) {
   const dayOf = await listTimeline(project.id, "DAY_OF");
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="text-rouge text-xs tracking-widest mb-2">婚禮當日流程</p>
-        <h1 className="font-serif text-3xl mb-2">
-          {dayOf.length} 段時程
+    <div>
+      <header className="mb-8 pb-6 border-b border-line-soft">
+        <p className="text-rouge text-xs tracking-[0.25em] uppercase mb-2">
+          Day-of Timeline
+        </p>
+        <h1 className="font-serif text-3xl text-ink mb-2">
+          婚禮當日流程
         </h1>
-        <p className="text-ink-soft text-sm">
-          內建台灣婚禮從清晨化妝到送客的標準流程，你可以調整時間、新增段落、刪除不需要的段落。
+        <p className="text-ink-soft text-sm leading-relaxed max-w-2xl">
+          按照早上化妝、迎娶、儀式、宴客的順序排好每段時間。
+          每一段都可以直接點擊欄位修改、拖曳重新排序、滑鼠停留在段落旁可以插入新段落。
+          完成後可以列印給工作人員看。
         </p>
       </header>
 
-      <TimelineView token={token} events={dayOf} />
+      <TimelineEditor token={token} scope="DAY_OF" events={dayOf} />
     </div>
   );
 }

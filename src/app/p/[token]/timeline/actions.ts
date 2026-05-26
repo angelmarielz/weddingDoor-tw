@@ -6,6 +6,7 @@ import { findProjectByEditToken } from "@/lib/project";
 import {
   createTimelineEvent,
   deleteTimelineEvent,
+  insertTimelineAfter,
   updateTimelineEvent,
 } from "@/lib/schedule";
 
@@ -64,5 +65,40 @@ export async function updateTimelineAction(
 export async function deleteTimelineAction(token: string, eventId: string) {
   const p = await req(token);
   await deleteTimelineEvent(p.id, eventId);
+  revalidatePath(`/p/${token}/timeline`);
+}
+
+export async function reorderTimelineAction(
+  token: string,
+  scope: "LONG_TERM" | "DAY_OF",
+  orderedIds: string[],
+) {
+  const p = await req(token);
+  await Promise.all(
+    orderedIds.map((id, i) =>
+      updateTimelineEvent(p.id, id, { sortOrder: (i + 1) * 10 }).catch(
+        () => null,
+      ),
+    ),
+  );
+  revalidatePath(`/p/${token}/timeline`);
+}
+
+export async function insertTimelineAfterAction(
+  token: string,
+  scope: "LONG_TERM" | "DAY_OF",
+  afterId: string | null,
+  fd: FormData,
+) {
+  const p = await req(token);
+  const title = String(fd.get("title") ?? "").trim();
+  if (!title) return;
+  await insertTimelineAfter(p.id, scope, afterId, {
+    time: String(fd.get("time") ?? ""),
+    title,
+    description: String(fd.get("description") ?? ""),
+    location: String(fd.get("location") ?? ""),
+    durationMin: numOrNull(fd.get("durationMin")),
+  });
   revalidatePath(`/p/${token}/timeline`);
 }

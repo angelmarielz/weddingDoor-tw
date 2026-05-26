@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { listChecklist } from "@/lib/schedule";
-import { Card } from "@/components/ui/card";
 import { ChecklistView } from "./checklist-view";
 import { AddChecklistForm } from "./add-form";
 
@@ -25,22 +24,19 @@ export default async function ChecklistPage({ params }: PageProps) {
     <div className="space-y-8">
       <header>
         <p className="text-rouge text-xs tracking-widest mb-2">籌備清單</p>
-        <h1 className="font-serif text-3xl mb-2">
+        <h1 className="font-serif text-3xl mb-3">
           {done} / {total} 已完成（{percent}%）
         </h1>
-        <p className="text-ink-soft text-sm">
-          內建台灣婚禮 30 多項任務，照順序勾掉就好。也可以新增自己的項目。
-        </p>
-      </header>
-
-      <Card className="p-4">
-        <div className="w-full h-3 rounded-full bg-paper-deep overflow-hidden">
+        <div className="w-full h-2 rounded-full bg-paper-deep overflow-hidden mb-3 max-w-md">
           <div
             className="h-full bg-jade transition-all"
             style={{ width: `${percent}%` }}
           />
         </div>
-      </Card>
+        <p className="text-ink-soft text-sm">
+          內建台灣婚禮 30 多項任務，照順序勾掉就好。也可以新增自己的項目。
+        </p>
+      </header>
 
       <AddChecklistForm token={token} />
 

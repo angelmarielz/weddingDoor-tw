@@ -122,6 +122,7 @@ export async function updateTimelineEvent(
     description?: string;
     location?: string;
     durationMin?: number | null;
+    sortOrder?: number;
   },
 ) {
   return prisma.timelineEvent.update({
@@ -136,6 +137,52 @@ export async function updateTimelineEvent(
         location: data.location?.trim() || null,
       }),
       ...(data.durationMin !== undefined && { durationMin: data.durationMin }),
+      ...(data.sortOrder !== undefined && { sortOrder: data.sortOrder }),
+    },
+  });
+}
+
+export async function insertTimelineAfter(
+  projectId: string,
+  scope: "LONG_TERM" | "DAY_OF",
+  afterId: string | null,
+  input: {
+    time?: string;
+    title: string;
+    description?: string;
+    location?: string;
+    durationMin?: number | null;
+  },
+) {
+  const all = await prisma.timelineEvent.findMany({
+    where: { projectId, scope },
+    orderBy: { sortOrder: "asc" },
+    select: { id: true, sortOrder: true },
+  });
+  let insertSort: number;
+  if (afterId === null || all.length === 0) {
+    insertSort = (all[0]?.sortOrder ?? 10) - 5;
+  } else {
+    const idx = all.findIndex((e) => e.id === afterId);
+    if (idx < 0) {
+      insertSort = (all[all.length - 1]?.sortOrder ?? 0) + 10;
+    } else if (idx === all.length - 1) {
+      insertSort = all[idx].sortOrder + 10;
+    } else {
+      insertSort = (all[idx].sortOrder + all[idx + 1].sortOrder) / 2;
+    }
+  }
+  return prisma.timelineEvent.create({
+    data: {
+      projectId,
+      scope,
+      eventType: scope === "DAY_OF" ? "WEDDING" : null,
+      time: input.time?.trim() || null,
+      title: input.title.trim(),
+      description: input.description?.trim() || null,
+      location: input.location?.trim() || null,
+      durationMin: input.durationMin ?? null,
+      sortOrder: insertSort,
     },
   });
 }

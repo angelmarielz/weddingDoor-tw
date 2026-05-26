@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_TC, Noto_Serif_TC, Fira_Sans, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { t } from "@/messages/zh-TW";
+import { WeddingBot } from "@/components/site/wedding-bot";
 
 const sansTc = Noto_Sans_TC({
   variable: "--font-sans-tc",
@@ -59,6 +60,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-paper text-ink font-sans">
         {children}
+        <WeddingBot />
       </body>
     </html>
   );

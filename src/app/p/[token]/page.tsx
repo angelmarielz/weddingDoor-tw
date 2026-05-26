@@ -1,30 +1,20 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { findProjectByEditToken } from "@/lib/project";
 import { prisma } from "@/lib/db";
-import { Card } from "@/components/ui/card";
 import { formatTWD } from "@/lib/utils";
 import { WelcomePanel } from "./welcome-panel";
+import {
+  DashHero,
+  ModuleSection,
+  QuickActions,
+  VisualStat,
+  type ModuleCardProps,
+} from "./dashboard-parts";
 
 interface PageProps {
   params: Promise<{ token: string }>;
   searchParams: Promise<{ welcome?: string }>;
 }
-
-const MODULES = [
-  { key: "guests",    title: "賓客名單", href: "guests",    desc: "建立家族、出席狀態、飲食與紅包" },
-  { key: "budget",    title: "預算試算", href: "budget",    desc: "分類記帳、訂金尾款、預備金" },
-  { key: "gifts",     title: "紅包帳本", href: "gifts",     desc: "收禮金、包紅包出去全部一張表" },
-  { key: "checklist", title: "籌備清單", href: "checklist", desc: "婚禮前所有要做的事按順序排好" },
-  { key: "timeline",  title: "當日流程", href: "timeline",  desc: "從化妝到送客的分鐘級時程" },
-  { key: "seating",   title: "桌位圖",   href: "seating",   desc: "拖曳排桌、主桌、家族避諱" },
-  { key: "menu",      title: "喜宴菜單", href: "menu",      desc: "選菜、列印給賓客" },
-  { key: "website",   title: "婚禮網站", href: "website",   desc: "公開資訊頁與線上回函" },
-  { key: "photos",    title: "婚禮相簿", href: "photos",    desc: "新人和賓客一起上傳照片" },
-  { key: "notes",     title: "筆記",     href: "notes",     desc: "靈感、稿件、廠商備忘錄" },
-  { key: "share",     title: "分享與權限", href: "share",   desc: "編輯連結、瀏覽連結、QR Code" },
-  { key: "settings",  title: "專案設定", href: "settings",  desc: "新人姓名、日期、地點、刪除專案" },
-];
 
 export default async function ProjectDashboardPage({ params, searchParams }: PageProps) {
   const { token } = await params;
@@ -32,96 +22,276 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
   const project = await findProjectByEditToken(token);
   if (!project) notFound();
 
-  const [guestCount, rsvpYes, budgetTotal, paidTotal, giftIn, checklistDone, checklistTotal] =
-    await Promise.all([
-      prisma.guest.count({ where: { projectId: project.id } }),
-      prisma.guest.count({
-        where: {
-          projectId: project.id,
-          OR: [{ rsvpWedding: "YES" }, { rsvpEngagement: "YES" }],
-        },
-      }),
-      prisma.budgetItem.aggregate({
-        where: { category: { projectId: project.id } },
-        _sum: { plannedAmount: true },
-      }),
-      prisma.budgetItem.aggregate({
-        where: { category: { projectId: project.id } },
-        _sum: { actualAmount: true },
-      }),
-      prisma.gift.aggregate({
-        where: { projectId: project.id, direction: "IN" },
-        _sum: { amount: true },
-      }),
-      prisma.checklistItem.count({ where: { projectId: project.id, done: true } }),
-      prisma.checklistItem.count({ where: { projectId: project.id } }),
-    ]);
+  const [
+    guestCount,
+    rsvpYes,
+    rsvpPending,
+    budgetPlanned,
+    budgetActual,
+    giftInAgg,
+    giftOutAgg,
+    checklistDone,
+    checklistTotal,
+    timelineCount,
+    tableCount,
+    seatedCount,
+    photoCount,
+    noteCount,
+    menuCount,
+    events,
+  ] = await Promise.all([
+    prisma.guest.count({ where: { projectId: project.id } }),
+    prisma.guest.count({
+      where: {
+        projectId: project.id,
+        OR: [{ rsvpWedding: "YES" }, { rsvpEngagement: "YES" }],
+      },
+    }),
+    prisma.guest.count({
+      where: { projectId: project.id, rsvpWedding: "PENDING" },
+    }),
+    prisma.budgetItem.aggregate({
+      where: { category: { projectId: project.id } },
+      _sum: { plannedAmount: true },
+    }),
+    prisma.budgetItem.aggregate({
+      where: { category: { projectId: project.id } },
+      _sum: { actualAmount: true },
+    }),
+    prisma.gift.aggregate({
+      where: { projectId: project.id, direction: "IN" },
+      _sum: { amount: true },
+      _count: true,
+    }),
+    prisma.gift.aggregate({
+      where: { projectId: project.id, direction: "OUT" },
+      _sum: { amount: true },
+      _count: true,
+    }),
+    prisma.checklistItem.count({ where: { projectId: project.id, done: true } }),
+    prisma.checklistItem.count({ where: { projectId: project.id } }),
+    prisma.timelineEvent.count({ where: { projectId: project.id, scope: "DAY_OF" } }),
+    prisma.seatingTable.count({ where: { chart: { projectId: project.id } } }),
+    prisma.seat.count({
+      where: { table: { chart: { projectId: project.id } }, guestId: { not: null } },
+    }),
+    prisma.photo.count({ where: { projectId: project.id } }),
+    prisma.note.count({ where: { projectId: project.id } }),
+    prisma.menuCourse.count({ where: { projectId: project.id } }),
+    prisma.weddingEvent.findMany({
+      where: { projectId: project.id, type: { in: ["WEDDING", "ENGAGEMENT"] } },
+      orderBy: { date: "asc" },
+    }),
+  ]);
+
+  const weddingDate = events.find((e) => e.type === "WEDDING")?.date ?? null;
+  const engagementDate = events.find((e) => e.type === "ENGAGEMENT")?.date ?? null;
+  const venue = events.find((e) => e.type === "WEDDING")?.venueName ?? null;
+
+  const planned = budgetPlanned._sum.plannedAmount ?? 0;
+  const actual = budgetActual._sum.actualAmount ?? 0;
+  const budgetPercent = planned > 0 ? Math.round((actual / planned) * 100) : 0;
+  const checklistPercent =
+    checklistTotal > 0 ? Math.round((checklistDone / checklistTotal) * 100) : 0;
+  const rsvpPercent = guestCount > 0 ? Math.round((rsvpYes / guestCount) * 100) : 0;
+  const netGift = (giftInAgg._sum.amount ?? 0) - (giftOutAgg._sum.amount ?? 0);
 
   const coupleLabel =
     [project.partnerAName, project.partnerBName].filter(Boolean).join(" & ") ||
     "新人姓名待設定";
 
+  /* ── Module cards with live data ──────────────────────────── */
+
+  const base = `/p/${token}`;
+
+  const planningModules: ModuleCardProps[] = [
+    {
+      href: `${base}/guests`,
+      title: "賓客名單",
+      desc: "建立家族、出席狀態、飲食與紅包",
+      icon: "賓",
+      tone: "rouge",
+      badge:
+        guestCount > 0 ? `${guestCount} 位 ・ 已收 ${rsvpYes}` : "尚未建立",
+    },
+    {
+      href: `${base}/budget`,
+      title: "預算試算",
+      desc: "分類記帳、訂金尾款、預備金",
+      icon: "$",
+      tone: "gold",
+      badge:
+        planned > 0
+          ? `${formatTWD(actual)} / ${formatTWD(planned)} ・ ${budgetPercent}%`
+          : "尚未編列",
+    },
+    {
+      href: `${base}/gifts`,
+      title: "紅包帳本",
+      desc: "收禮金、包紅包出去全部一張表",
+      icon: "禮",
+      tone: "plum",
+      badge:
+        giftInAgg._count > 0 || giftOutAgg._count > 0
+          ? `收 ${giftInAgg._count} 筆 ・ 出 ${giftOutAgg._count} 筆`
+          : "尚未紀錄",
+    },
+    {
+      href: `${base}/checklist`,
+      title: "籌備清單",
+      desc: "婚禮前所有要做的事按順序排好",
+      icon: "✓",
+      tone: "jade",
+      badge:
+        checklistTotal > 0
+          ? `${checklistDone} / ${checklistTotal} ・ ${checklistPercent}%`
+          : "—",
+    },
+  ];
+
+  const dayOfModules: ModuleCardProps[] = [
+    {
+      href: `${base}/timeline`,
+      title: "當日流程",
+      desc: "從化妝到送客的分鐘級時程",
+      icon: "⏱",
+      tone: "rouge",
+      badge: timelineCount > 0 ? `${timelineCount} 段流程` : "未排定",
+    },
+    {
+      href: `${base}/seating`,
+      title: "桌位圖",
+      desc: "拖曳排桌、主桌、家族避諱",
+      icon: "桌",
+      tone: "plum",
+      badge:
+        tableCount > 0
+          ? `${tableCount} 桌 ・ 已排 ${seatedCount} 位`
+          : "尚未配置",
+    },
+    {
+      href: `${base}/menu`,
+      title: "喜宴菜單",
+      desc: "選菜、列印給賓客",
+      icon: "菜",
+      tone: "gold",
+      badge: menuCount > 0 ? `${menuCount} 道菜` : "尚未選菜",
+    },
+  ];
+
+  const shareModules: ModuleCardProps[] = [
+    {
+      href: `${base}/website`,
+      title: "婚禮網站",
+      desc: "公開資訊頁與線上回函",
+      icon: "🌐",
+      tone: "jade",
+      badge: rsvpPending > 0 ? `${rsvpPending} 位待回覆` : null,
+    },
+    {
+      href: `${base}/photos`,
+      title: "婚禮相簿",
+      desc: "新人和賓客一起上傳照片",
+      icon: "📷",
+      tone: "rouge",
+      badge: photoCount > 0 ? `${photoCount} 張` : "—",
+    },
+    {
+      href: `${base}/share`,
+      title: "分享與權限",
+      desc: "編輯連結、瀏覽連結、QR Code",
+      icon: "🔗",
+      tone: "plum",
+    },
+  ];
+
+  const otherModules: ModuleCardProps[] = [
+    {
+      href: `${base}/notes`,
+      title: "筆記",
+      desc: "靈感、稿件、廠商備忘錄",
+      icon: "📝",
+      tone: "gold",
+      badge: noteCount > 0 ? `${noteCount} 篇` : null,
+    },
+    {
+      href: `${base}/settings`,
+      title: "專案設定",
+      desc: "新人姓名、日期、地點、刪除專案",
+      icon: "⚙",
+      tone: "plum",
+    },
+  ];
+
   return (
     <div className="space-y-8">
       {sp.welcome ? <WelcomePanel editToken={project.editToken} viewToken={project.viewToken} /> : null}
 
-      <header>
-        <p className="text-rouge text-xs tracking-widest mb-2">婚禮籌備中</p>
-        <h1 className="font-serif text-3xl sm:text-4xl mb-2">{coupleLabel}</h1>
-        <p className="text-ink-soft text-sm">
-          專案編號 {project.slug} · {project.region ?? "未設定地區"} ·
-          建立於 {new Date(project.createdAt).toLocaleDateString("zh-TW")}
-        </p>
-      </header>
+      <DashHero
+        couple={coupleLabel}
+        weddingDate={weddingDate}
+        engagementDate={engagementDate}
+        region={project.region ?? null}
+        venue={venue}
+      />
 
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label="賓客 (出席/總數)" value={`${rsvpYes} / ${guestCount}`} />
-        <Stat
+      <QuickActions token={token} />
+
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <VisualStat
+          label="賓客 RSVP"
+          icon="賓"
+          tone="rouge"
+          value={guestCount > 0 ? `${rsvpYes} / ${guestCount}` : "—"}
+          sub={guestCount > 0 ? `${rsvpPercent}% 已確認出席` : "尚未建立名單"}
+          percent={rsvpPercent}
+        />
+        <VisualStat
           label="待辦完成度"
+          icon="✓"
+          tone="jade"
           value={
-            checklistTotal > 0
-              ? `${checklistDone} / ${checklistTotal}`
-              : "—"
+            checklistTotal > 0 ? `${checklistDone} / ${checklistTotal}` : "—"
+          }
+          sub={checklistTotal > 0 ? `${checklistPercent}% 已完成` : "尚未列待辦"}
+          percent={checklistPercent}
+        />
+        <VisualStat
+          label="預算"
+          icon="$"
+          tone="gold"
+          value={planned > 0 ? formatTWD(actual) : "—"}
+          sub={
+            planned > 0
+              ? `預計 ${formatTWD(planned)} ・ ${budgetPercent}%`
+              : "尚未編列預算"
+          }
+          percent={budgetPercent}
+        />
+        <VisualStat
+          label="紅包淨額"
+          icon="禮"
+          tone="plum"
+          value={netGift !== 0 ? formatTWD(netGift) : "—"}
+          sub={
+            giftInAgg._count > 0
+              ? `收 ${giftInAgg._count} 筆 ・ 出 ${giftOutAgg._count} 筆`
+              : "尚未紀錄"
           }
         />
-        <Stat
-          label="預算 (預估 / 實際)"
-          value={`${formatTWD(budgetTotal._sum.plannedAmount)} / ${formatTWD(paidTotal._sum.actualAmount)}`}
-        />
-        <Stat label="已收禮金" value={formatTWD(giftIn._sum.amount ?? 0)} />
       </section>
 
-      <section>
-        <h2 className="font-serif text-xl mb-4">所有工具</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {MODULES.map((m) => (
-            <Link
-              key={m.key}
-              href={`/p/${token}/${m.href}`}
-              className="card-soft p-5 hover:border-rouge transition-colors group"
-            >
-              <div className="flex items-start justify-between mb-2">
-                <h3 className="font-semibold group-hover:text-rouge">
-                  {m.title}
-                </h3>
-                <span className="text-rouge opacity-0 group-hover:opacity-100">
-                  →
-                </span>
-              </div>
-              <p className="text-sm text-ink-soft">{m.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="space-y-8">
+        <ModuleSection title="籌備中心" modules={planningModules} />
+        <ModuleSection title="婚禮當日" modules={dayOfModules} />
+        <ModuleSection title="對外與分享" modules={shareModules} />
+        <ModuleSection title="其他" modules={otherModules} />
+      </div>
+
+      <footer className="pt-4 text-center text-xs text-ink-mute">
+        專案編號 {project.slug} ・ 建立於{" "}
+        {new Date(project.createdAt).toLocaleDateString("zh-TW")}
+      </footer>
     </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <Card className="p-4">
-      <div className="text-xs text-ink-soft mb-1">{label}</div>
-      <div className="font-semibold text-lg break-all">{value}</div>
-    </Card>
   );
 }

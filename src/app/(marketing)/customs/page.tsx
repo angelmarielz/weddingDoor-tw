@@ -50,30 +50,37 @@ const SECTIONS = [
 
 export default function CustomsPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 sm:px-6 py-16">
-      <p className="text-rouge text-sm tracking-widest mb-3">習俗速查 · Customs</p>
-      <h1 className="font-serif text-3xl sm:text-4xl mb-4">
-        台灣婚禮習俗速查
-      </h1>
-      <p className="text-lg text-ink-soft leading-relaxed mb-10">
-        下面是本省、外省、客家家庭在婚禮籌備時普遍會接觸到的步驟與禮俗，提供做參考。
-        實際細節以雙方家庭、長輩、擇日師的協議為準，沒有絕對的對錯。
-      </p>
+    <article>
+      <section className="relative overflow-hidden bg-hero-tint">
+        <div className="absolute inset-0 bg-paper-grain opacity-70 pointer-events-none" />
+        <div className="relative mx-auto max-w-3xl px-4 sm:px-6 py-16 sm:py-20 text-center flex flex-col items-center">
+          <span className="pill pill-rouge mb-5">✦ 習俗速查 · Customs</span>
+          <h1 className="font-serif text-[2rem] sm:text-[2.6rem] leading-[1.15] tracking-tight text-ink mb-5">
+            台灣婚禮習俗速查
+          </h1>
+          <p className="text-[17px] text-ink-soft leading-relaxed max-w-2xl">
+            下面是本省、外省、客家家庭在婚禮籌備時普遍會接觸到的步驟與禮俗，提供做參考。
+            實際細節以雙方家庭、長輩、擇日師的協議為準，沒有絕對的對錯。
+          </p>
+        </div>
+      </section>
 
-      <div className="space-y-8">
-        {SECTIONS.map((s) => (
-          <section key={s.title}>
-            <h2 className="font-serif text-2xl mb-3 text-ink">{s.title}</h2>
-            <p className="text-ink-soft leading-relaxed">{s.body}</p>
-          </section>
-        ))}
-      </div>
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-16">
+        <div className="space-y-8">
+          {SECTIONS.map((s) => (
+            <section key={s.title}>
+              <h2 className="font-serif text-2xl mb-3 text-ink">{s.title}</h2>
+              <p className="text-ink-soft leading-relaxed">{s.body}</p>
+            </section>
+          ))}
+        </div>
 
-      <div className="mt-16 p-6 rounded-lg bg-paper-deep/50 border border-line text-center">
-        <p className="text-ink-soft">
-          以上內容由本站整理，不構成法律或宗教建議。
-          若有特殊家庭傳統或宗教信仰，建議直接諮詢家族長輩或專業禮俗顧問。
-        </p>
+        <div className="mt-16 p-6 rounded-lg bg-paper-deep/50 border border-line text-center">
+          <p className="text-ink-soft">
+            以上內容由本站整理，不構成法律或宗教建議。
+            若有特殊家庭傳統或宗教信仰，建議直接諮詢家族長輩或專業禮俗顧問。
+          </p>
+        </div>
       </div>
     </article>
   );
