@@ -352,7 +352,7 @@ export default async function PublicWeddingSite({ params }: PageProps) {
             }).format(weddingEvent.date)}
           </p>
         )}
-        <p className="opacity-60">用「結婚啦」籌備這場婚禮</p>
+        <p className="opacity-60">用 WeddingDoor 籌備這場婚禮</p>
       </footer>
     </div>
   );

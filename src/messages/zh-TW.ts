@@ -3,9 +3,10 @@
 
 export const zhTW = {
   brand: {
-    name: "結婚啦",
-    tagline: "免註冊・免費・線上即時協作的台灣婚禮籌備平台",
-    short: "結婚啦 — 婚禮籌備助手",
+    name: "WeddingDoor",
+    tagline: "為你推開婚禮的那扇門",
+    positioning: "免註冊・免費・線上即時協作的台灣婚禮籌備平台",
+    short: "WeddingDoor — 為你推開婚禮的那扇門",
   },
   nav: {
     home: "首頁",
@@ -159,7 +160,7 @@ export const zhTW = {
     ],
   },
   trust: {
-    title: "為什麼是「結婚啦」？",
+    title: "為什麼選擇 WeddingDoor？",
     rows: [
       {
         title: "完全免費，不藏付費功能",
@@ -185,7 +186,7 @@ export const zhTW = {
   },
   testimonialsTitle: "新人和規劃師都這麼說",
   footer: {
-    copyright: "© {year} 結婚啦 · Wedding-TW · 為台灣新人打造的籌備平台",
+    copyright: "© {year} WeddingDoor · 為台灣新人推開婚禮的那扇門",
     privacy: "隱私權政策",
     terms: "服務條款",
     contact: "聯絡我們",

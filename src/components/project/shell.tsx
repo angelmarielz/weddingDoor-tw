@@ -44,7 +44,7 @@ export function ProjectShell({
               <span className="inline-block w-6 h-6 rounded-full bg-rouge text-paper text-xs flex items-center justify-center">
                 囍
               </span>
-              <span className="hidden sm:inline">結婚啦</span>
+              <span className="hidden sm:inline">WeddingDoor</span>
             </Link>
             <div className="text-sm text-ink-soft truncate max-w-[60%]">
               {coupleLabel}

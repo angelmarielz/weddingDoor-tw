@@ -1,9 +1,9 @@
-# 結婚啦 · Wedding-TW
+# WeddingDoor
 
-> 為台灣新人量身打造的線上婚禮籌備平台
-> A Traditional Chinese (Taiwan) wedding-planning web app.
+> 為你推開婚禮的那扇門
+> An online wedding-planning platform for Taiwanese couples.
 
-無註冊、免費、為訂婚 / 結婚雙場活動、紅包帳本、圓桌排位、農曆吉日設計。
+免註冊、免費、為訂婚 / 結婚雙場活動、紅包帳本、圓桌排位、農曆吉日設計。
 
 ---
 
@@ -123,6 +123,32 @@ src/
 ---
 
 ## Changelog（依工作階段）
+
+### 第十批 · 品牌更名 WeddingDoor
+
+從「結婚啦」改為 **WeddingDoor**，定調更具國際感、同時保留中文情感。
+
+- **品牌名**：WeddingDoor（取代 結婚啦）
+- **主標 slogan**：「為你推開婚禮的那扇門」
+- **副標 positioning**：「免註冊・免費・線上即時協作的台灣婚禮籌備平台」
+- 字典結構 `brand` 拆成三個欄位：
+  - `name` — 品牌名（用於 logo、navbar、SEO title）
+  - `tagline` — 短 slogan（用於 hero pill、SEO title 接續）
+  - `positioning` — 長定位文（用於 footer、行銷頁副標）
+- 視覺保留 **囍 logo**：雖然品牌名走 Door 路線，
+  但囍字仍是台灣婚禮最具識別的文化符號。
+  品牌名以 Cormorant Garamond serif 呈現，與囍字並列產生中英文對話。
+
+#### 更新檔案
+```
+src/messages/zh-TW.ts             (brand 區塊 + trust title + footer copyright)
+src/components/site/footer.tsx    (改用 brand.positioning 而非 tagline)
+src/components/project/shell.tsx  (header 品牌名)
+src/app/w/[slug]/page.tsx         (公開站頁尾「用 WeddingDoor 籌備這場婚禮」)
+README.md                         (標題 + 描述)
+```
+
+---
 
 ### 第九批 · 菜單列印版型 + 真實檔案上傳
 

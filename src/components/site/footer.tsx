@@ -16,7 +16,7 @@ export function SiteFooter() {
             <span className="font-serif text-[22px] text-ink">{t.brand.name}</span>
           </Link>
           <p className="text-sm text-ink-soft leading-relaxed max-w-md">
-            {t.brand.tagline}
+            {t.brand.positioning}
           </p>
         </div>
 
