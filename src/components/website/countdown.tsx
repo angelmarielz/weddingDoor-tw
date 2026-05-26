@@ -20,6 +20,10 @@ function diff(target: Date): Parts {
   };
 }
 
+/** Initial placeholder shown during SSR + first paint, so server and
+ *  client agree before the client-side timer kicks in. */
+const PLACEHOLDER: Parts = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+
 export function Countdown({
   target,
   accent,
@@ -28,16 +32,19 @@ export function Countdown({
   accent: string;
 }) {
   const date = typeof target === "string" ? new Date(target) : target;
-  const [parts, setParts] = useState<Parts>(() => diff(date));
+  // Render a stable placeholder on the server. Real values populate on mount.
+  const [parts, setParts] = useState<Parts>(PLACEHOLDER);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+    setParts(diff(date));
     const tick = setInterval(() => setParts(diff(date)), 1000);
     return () => clearInterval(tick);
   }, [date]);
 
-  const isPast = date.getTime() < Date.now();
-
-  if (isPast) {
+  // Only check past after mount to avoid SSR/client divergence.
+  if (mounted && date.getTime() < Date.now()) {
     return (
       <p className="font-serif text-base sm:text-lg" style={{ color: accent }}>
         婚禮已圓滿完成 ❤
@@ -49,11 +56,11 @@ export function Countdown({
     <div
       className="inline-flex items-center justify-center gap-3 sm:gap-5 px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl bg-white/75 backdrop-blur border border-line-soft shadow-[var(--shadow-soft)]"
     >
-      <Cell value={parts.days} label="Days" sub="天" accent={accent} />
+      <Cell value={parts.days} label="Days" sub="天" accent={accent} mounted={mounted} />
       <Sep accent={accent} />
-      <Cell value={parts.hours} label="Hours" sub="時" accent={accent} />
+      <Cell value={parts.hours} label="Hours" sub="時" accent={accent} mounted={mounted} />
       <Sep accent={accent} />
-      <Cell value={parts.minutes} label="Min" sub="分" accent={accent} />
+      <Cell value={parts.minutes} label="Min" sub="分" accent={accent} mounted={mounted} />
       <Sep accent={accent} />
       <Cell
         value={parts.seconds}
@@ -61,6 +68,7 @@ export function Countdown({
         sub="秒"
         accent={accent}
         animateOnChange
+        mounted={mounted}
       />
     </div>
   );
@@ -72,19 +80,23 @@ function Cell({
   sub,
   accent,
   animateOnChange,
+  mounted,
 }: {
   value: number;
   label: string;
   sub: string;
   accent: string;
   animateOnChange?: boolean;
+  mounted?: boolean;
 }) {
   return (
     <div className="text-center min-w-[44px] sm:min-w-[54px]">
       <div
-        key={animateOnChange ? value : undefined}
+        // Only key by value once mounted, so animation only triggers on real changes
+        // and SSR vs client first render produce identical DOM.
+        key={mounted && animateOnChange ? value : undefined}
         className={`font-serif text-[1.8rem] sm:text-[2.2rem] tabular-nums leading-none ${
-          animateOnChange ? "wd-countdown-tick" : ""
+          mounted && animateOnChange ? "wd-countdown-tick" : ""
         }`}
         style={{ color: accent }}
       >

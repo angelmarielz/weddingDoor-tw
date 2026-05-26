@@ -62,9 +62,10 @@ body {
   color: var(--color-ink);
 }
 
-/* Decorative paper grain on hero backgrounds */
+/* Decorative paper grain — radial colour washes only, no solid fill,
+   so whatever sits behind it (e.g. FestiveBackground) stays visible
+   and the hero area blends smoothly into the body section. */
 .bg-paper-grain {
-  background-color: var(--color-paper);
   background-image:
     radial-gradient(circle at 12% 18%, rgba(211, 87, 122, 0.07), transparent 35%),
     radial-gradient(circle at 88% 8%, rgba(138, 77, 150, 0.06), transparent 38%),
@@ -72,9 +73,17 @@ body {
 }
 
 .bg-hero-tint {
+  /* Pink wash at the very top that fades to fully transparent.
+     The paper / festive background behind it shows through, so the
+     hero blends seamlessly into the next section. */
   background:
-    linear-gradient(180deg, rgba(251, 238, 243, 0.7), transparent 65%),
-    var(--color-paper);
+    linear-gradient(
+      180deg,
+      rgba(251, 238, 243, 0.85) 0%,
+      rgba(251, 238, 243, 0.5) 35%,
+      rgba(251, 238, 243, 0.15) 75%,
+      transparent 100%
+    );
 }
 
 .divider-soft {
