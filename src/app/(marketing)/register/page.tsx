@@ -19,7 +19,7 @@ export default async function RegisterPage({
     <article>
       <section className="relative overflow-hidden bg-hero-tint">
         <div className="absolute inset-0 bg-paper-grain opacity-70 pointer-events-none" />
-        <div className="relative mx-auto max-w-md px-4 sm:px-6 py-16 sm:py-20 text-center flex flex-col items-center">
+        <div className="relative mx-auto max-w-md px-4 sm:px-6 pt-14 pb-8 text-center flex flex-col items-center">
           <span className="pill pill-rouge mb-5">✦ 註冊</span>
           <h1 className="font-serif text-[2rem] sm:text-[2.4rem] leading-[1.15] tracking-tight text-ink mb-3">
             建立 WeddingDoor 帳號
@@ -30,7 +30,7 @@ export default async function RegisterPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-md px-4 sm:px-6 py-12">
+      <div className="mx-auto max-w-md px-4 sm:px-6 pt-6 pb-12">
         <form action={registerAction} className="card-soft p-6 space-y-4">
           {sp.err && (
             <div className="text-xs text-rouge bg-rouge-tint border border-rouge-soft rounded px-3 py-2">
