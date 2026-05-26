@@ -49,6 +49,7 @@ model Project {
   menuCourses  MenuCourse[]
   notes        Note[]
   websitePages WebsitePage[]
+  guestbookEntries GuestbookEntry[]
 }
 
 enum PartnerSide {
@@ -498,4 +499,22 @@ enum VendorCategory {
   HONEYMOON
   STATIONERY
   OTHER
+}
+
+// =====================================================
+// Public wedding website guestbook entries
+// =====================================================
+
+model GuestbookEntry {
+  id          String   @id @default(cuid())
+  projectId   String
+  name        String
+  message     String
+  isApproved  Boolean  @default(true)
+  ipHash      String?
+  createdAt   DateTime @default(now())
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
 }

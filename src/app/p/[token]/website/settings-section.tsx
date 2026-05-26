@@ -1,0 +1,180 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
+import { PRESET_THEMES } from "@/lib/website";
+import { cn } from "@/lib/utils";
+import { updateWebsiteSettingsAction } from "./actions";
+
+export function SettingsSection({
+  token,
+  slug,
+  themeColor,
+  coverPhoto,
+  partnerAName,
+  partnerBName,
+  publicBaseUrl,
+}: {
+  token: string;
+  slug: string;
+  themeColor: string;
+  coverPhoto: string;
+  partnerAName: string;
+  partnerBName: string;
+  publicBaseUrl: string;
+}) {
+  const [pending, start] = useTransition();
+  const [color, setColor] = useState(themeColor);
+  const [slugValue, setSlugValue] = useState(slug);
+  const [coverValue, setCoverValue] = useState(coverPhoto);
+  const [saved, setSaved] = useState(false);
+
+  const slugValid = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slugValue);
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaved(false);
+    const fd = new FormData(e.currentTarget);
+    fd.set("themeColor", color);
+    start(async () => {
+      await updateWebsiteSettingsAction(token, fd);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    });
+  }
+
+  const coupleLabel =
+    [partnerAName, partnerBName].filter(Boolean).join(" & ") || "新人";
+
+  return (
+    <div className="space-y-6">
+      {/* Live preview band */}
+      <div
+        className="rounded-2xl overflow-hidden border border-line shadow-[var(--shadow-soft)]"
+        style={{ borderColor: color + "40" }}
+      >
+        <div
+          className="relative aspect-[16/7] flex items-center justify-center"
+          style={{
+            background: coverValue
+              ? `linear-gradient(180deg, ${color}10 0%, ${color}30 100%), url("${coverValue}") center / cover no-repeat`
+              : `linear-gradient(135deg, ${color}20 0%, ${color}40 100%)`,
+          }}
+        >
+          <div className="text-center">
+            <div className="font-serif text-3xl sm:text-4xl mb-2" style={{ color: color }}>
+              {coupleLabel}
+            </div>
+            <div className="text-xs uppercase tracking-widest text-ink-soft">
+              即時預覽
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit={onSubmit} className="card-soft p-6 space-y-6">
+        <h2 className="font-serif text-xl">基本設定</h2>
+
+        {/* Slug */}
+        <div>
+          <Label htmlFor="slug-input">公開網址（slug）</Label>
+          <div className="flex items-center gap-1 mt-1">
+            <span className="px-3 py-2 rounded-l-md border border-r-0 border-line bg-paper-deep text-ink-soft text-sm font-mono whitespace-nowrap">
+              /w/
+            </span>
+            <Input
+              id="slug-input"
+              name="slug"
+              value={slugValue}
+              onChange={(e) => setSlugValue(e.target.value.toLowerCase())}
+              className="rounded-l-none"
+              pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]"
+              minLength={3}
+              maxLength={40}
+              required
+            />
+          </div>
+          <p className="text-xs mt-1.5">
+            {slugValid ? (
+              <span className="text-ink-soft">
+                可使用。完整網址：
+                <span className="text-rouge ml-1 font-mono">
+                  {typeof window !== "undefined" ? window.location.origin : ""}
+                  /w/{slugValue}
+                </span>
+              </span>
+            ) : (
+              <span className="text-rouge">
+                只能使用英文小寫、數字、連字號，首尾必須是英文或數字，3–40 字。
+              </span>
+            )}
+          </p>
+        </div>
+
+        {/* Theme color */}
+        <div>
+          <Label>主題色</Label>
+          <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 mt-1">
+            {PRESET_THEMES.map((t) => (
+              <button
+                key={t.name}
+                type="button"
+                onClick={() => setColor(t.color)}
+                className={cn(
+                  "relative aspect-square rounded-full border-2 transition-all",
+                  color === t.color
+                    ? "border-ink scale-110"
+                    : "border-line hover:scale-105",
+                )}
+                style={{ background: t.color }}
+                title={t.label}
+                aria-label={t.label}
+              >
+                {color === t.color && (
+                  <span className="absolute inset-0 flex items-center justify-center text-white text-sm">
+                    ✓
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              type="color"
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+              className="w-10 h-10 rounded border border-line"
+            />
+            <span className="text-xs text-ink-soft font-mono">{color}</span>
+          </div>
+        </div>
+
+        {/* Cover photo */}
+        <div>
+          <Label htmlFor="cover-input">封面照網址（選填）</Label>
+          <Input
+            id="cover-input"
+            name="coverPhoto"
+            type="url"
+            value={coverValue}
+            onChange={(e) => setCoverValue(e.target.value)}
+            placeholder="https://example.com/your-photo.jpg"
+          />
+          <p className="text-xs text-ink-soft mt-1.5">
+            建議使用婚紗照的橫向版本。直接貼網址，未來會支援上傳。
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between pt-4 border-t border-line-soft">
+          <p className="text-xs text-ink-soft">
+            {saved && <span className="text-jade">✓ 已儲存</span>}
+          </p>
+          <Button type="submit" disabled={pending}>
+            {pending ? "儲存中…" : "儲存設定"}
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

@@ -1,73 +1,363 @@
 # 結婚啦 · Wedding-TW
 
 > 為台灣新人量身打造的線上婚禮籌備平台
+> A Traditional Chinese (Taiwan) wedding-planning web app.
 
-無註冊、免費、為訂婚 / 結婚雙場活動、紅包帳本、圓桌排位、農曆吉日設計的繁體中文籌備工具。
+無註冊、免費、為訂婚 / 結婚雙場活動、紅包帳本、圓桌排位、農曆吉日設計。
 
-## 技術棧
+---
 
-- Next.js 16 (App Router) + TypeScript + React 19
-- Tailwind CSS v4（自製喜帖配色 theme：胭脂紅 / 米白 / 墨色 / 燙金 / 翠玉）
-- PostgreSQL 16 + Prisma 6
-- Noto Sans TC + Noto Serif TC
-- `nanoid` 產生不可猜的 edit / view tokens
-- `qrcode` 產生分享 QR Code
-- `lunar-typescript` 顯示農曆吉日
+## 目錄
 
-## 本機開發
+- [快速啟動](#快速啟動)
+- [架構與技術棧](#架構與技術棧)
+- [專案結構](#專案結構)
+- [模組狀態總覽](#模組狀態總覽)
+- [Changelog（依工作階段）](#changelog依工作階段)
+- [資料模型](#資料模型)
+- [設計理念](#設計理念)
+
+---
+
+## 快速啟動
 
 需要 Node.js 20+ 與 Docker。
 
 ```powershell
 npm install
-docker compose up -d
-npx prisma migrate dev
-npm run dev
+docker compose up -d            # 啟動本機 Postgres
+npx prisma migrate dev          # 套用 schema
+npm run dev                     # 啟動 dev server (http://localhost:3000)
 ```
 
-開啟 <http://localhost:3000>。
+---
 
-## 目錄結構
+## 架構與技術棧
+
+| 類別 | 選擇 |
+|------|------|
+| Framework | Next.js 16（App Router + Turbopack） |
+| Language | TypeScript（strict） |
+| UI | React 19 + Tailwind CSS v4（custom theme） |
+| Database | PostgreSQL 16 + Prisma 6 |
+| Fonts | Fira Sans + Cormorant Garamond + Noto Sans/Serif TC |
+| Tokens | `nanoid`（無法猜的 edit / view / RSVP URL） |
+| QR | `qrcode`（分享連結） |
+| 農曆 | `lunar-typescript` |
+| Validation | `zod` |
+
+**設計系統**：奶油白 `#fbf8f4` 為底，搭配玫瑰粉 `#d3577a`、羅蘭紫 `#8a4d96`、燙金 `#b48f4a`、翠玉綠 `#4a8d72`。
+
+---
+
+## 專案結構
 
 ```
 src/
 ├── app/
-│   ├── (marketing)/    # 公開行銷頁
-│   ├── api/projects/   # 建立專案 endpoint
-│   ├── project/create/ # 建立空間表單
-│   ├── p/[token]/      # 編輯模式 (各模組)
-│   ├── p/v/[token]/    # 唯讀模式
-│   └── w/[slug]/       # 公開婚禮網站
+│   ├── (marketing)/        # 公開行銷頁（首頁 + 14 個功能頁 + 習俗頁 + 廠商入駐）
+│   ├── api/projects/       # POST /api/projects — 建立婚禮空間
+│   ├── project/create/     # 建立新空間表單
+│   ├── p/[token]/          # 編輯模式
+│   │   ├── guests/         # 賓客名單
+│   │   ├── budget/         # 預算試算
+│   │   ├── gifts/          # 紅包 / 禮金帳本
+│   │   ├── checklist/      # 籌備清單
+│   │   ├── timeline/       # 當日流程
+│   │   ├── seating/        # 桌位圖
+│   │   ├── website/        # 公開婚禮網站編輯器
+│   │   ├── share/          # 分享 + QR code
+│   │   └── settings/       # 基本資料
+│   ├── p/v/[token]/        # 唯讀模式
+│   ├── r/[rsvpToken]/      # 公開 RSVP 表單（per-guest secret link）
+│   └── w/[slug]/           # 公開婚禮網站（給賓客看的）
 ├── components/
-├── lib/                # project / guests / budget / schedule
-├── messages/zh-TW.ts   # 文案字典 (全部原創)
-└── prisma/schema.prisma
+│   ├── site/               # marketing header/footer/feature-landing
+│   ├── project/            # 專案 shell（編輯模式內部 nav）
+│   ├── ui/                 # button, card, input
+│   └── website/            # 公開婚禮網站元件（countdown, public-nav）
+├── lib/
+│   ├── db.ts               # Prisma client singleton
+│   ├── tokens.ts           # nanoid alphabets
+│   ├── utils.ts            # cn, formatTWD, formatDateTW, formatLunarDate
+│   ├── project.ts          # 建立 + 取得專案，含預設種子資料
+│   ├── guests.ts           # 賓客 CRUD + 統計
+│   ├── budget.ts           # 預算分類 + 項目 CRUD + 總計
+│   ├── gifts.ts            # 紅包帳本 + lucky-amount 檢查
+│   ├── schedule.ts         # 清單 + 流程表 CRUD
+│   ├── seating.ts          # 桌位 + 座位 + assign
+│   ├── rsvp.ts             # RSVP token 查找 + 寫回名單
+│   └── website.ts          # 公開網站內容 schema + 主題色票
+├── messages/zh-TW.ts       # 全站文案字典（原創繁體中文）
+└── prisma/schema.prisma    # 21 個 model + 12 個 enum
 ```
 
-## 已完成模組
+---
 
-- 14 個行銷頁、首頁、台灣婚禮習俗速查
-- 建立婚禮空間（編輯 / 瀏覽雙連結 + QR 分享）
-- 賓客名單（家族、訂婚 / 結婚 / 茶會三場 RSVP、葷素、攜伴、攜兒、預估禮金）
-- 預算試算（16 個台灣分類預設、訂金 / 尾款 / 實際支出 / 狀態）
-- 籌備清單（28 項預設任務，從提親到歸寧對帳）
-- 當日流程（18 段預設流程，化妝→送客；可列印）
-- 唯讀模式、專案設定
+## 模組狀態總覽
 
-## 進行中模組
+| # | 模組 | 路由 | 狀態 |
+|---|------|------|------|
+| 1 | 行銷網站 (14 頁) | `/`, `/tools`, `/guest-list`, … | ✅ |
+| 2 | 台灣婚禮習俗速查 | `/customs` | ✅ |
+| 3 | 廠商入駐說明 | `/business` | ✅ |
+| 4 | 建立婚禮空間 | `/project/create` + `/api/projects` | ✅ |
+| 5 | 專案儀表板 | `/p/[token]` | ✅ |
+| 6 | 唯讀模式 | `/p/v/[token]` | ✅ |
+| 7 | 賓客名單 | `/p/[token]/guests` | ✅ 完整 CRUD |
+| 8 | 預算試算 | `/p/[token]/budget` | ✅ 完整 CRUD |
+| 9 | 紅包 / 禮金帳本 | `/p/[token]/gifts` | ✅ 雙向帳本 + 禁忌提示 |
+| 10 | 籌備清單 | `/p/[token]/checklist` | ✅ 完整 |
+| 11 | 當日流程 | `/p/[token]/timeline` | ✅ 完整 + 列印 |
+| 12 | 桌位圖 | `/p/[token]/seating` | ✅ 多桌 + 座位指派 + 葷素警告 |
+| 13 | 線上 RSVP | `/r/[rsvpToken]` | ✅ 公開回函 + 寫回名單 |
+| 14 | 分享 + QR | `/p/[token]/share` | ✅ |
+| 15 | 專案設定 | `/p/[token]/settings` | ✅ |
+| 16 | 婚禮網站編輯器 | `/p/[token]/website` | ✅ 8 個分頁全部完成 |
+| 17 | 公開婚禮網站 | `/w/[slug]` | ✅ Hero + 故事 + 資訊 + 地點 + 相簿 + 回函 + 留言板 |
+| 18 | 喜宴菜單編輯 | `/p/[token]/menu` | ⏳ 待製作 |
+| 19 | 相簿（含上傳） | `/p/[token]/photos` | ⏳ 待製作 |
+| 20 | 筆記 | `/p/[token]/notes` | ⏳ 待製作 |
+| 21 | 廠商搜尋 | `/vendors/search` | ⏳ 待製作 |
 
-紅包帳本、桌位圖、喜宴菜單編輯、婚禮網站編輯、相簿、筆記、廠商搜尋、線上 RSVP 端到端。
-所有對應的 Prisma model 與初始種子資料均已建立。
+---
+
+## Changelog（依工作階段）
+
+### 第六批 · 公開婚禮網站編輯器
+
+完整工程拆成 4 個 sections，皆已完成。每個 section 完成後即可 refresh 預覽。
+
+#### ✅ Section 1 — 基礎 + 首頁（Hero）
+
+- **資料模型** (`src/lib/website.ts`)：定義 HomeContent / StoryContent /
+  InfoContent / LocationContent / AlbumContent / RsvpContent / GuestbookContent
+  schema，皆存於 `WebsitePage.content` (Json)。
+- **編輯器骨架** `/p/[token]/website`：
+  - 8 個分頁 tab：設定 / 首頁 / 新人故事 / 婚禮資訊 / 地點與交通 / 相簿 / 線上回函 / 留言板
+  - 每個分頁有獨立的「已發佈 / 未發佈」切換按鈕
+  - 標題列含「在新分頁預覽」按鈕，直連 `/w/[slug]`
+- **設定分頁**：即時預覽、slug 編輯（格式 + 唯一性檢查）、10 種預設主題色票、
+  自訂 color picker、封面照 URL
+- **首頁分頁**：歡迎語、主按鈕文字、倒數計時開關
+- **公開婚禮網站** `/w/[slug]`：
+  - 動態套用該專案的主題色（CSS custom properties）
+  - 大型 Hero：couple names + 婚禮日期 + 場地 + 倒數計時 + 兩顆 CTA
+  - 倒數每秒更新（client component）；過期顯示「婚禮已圓滿完成 ❤」
+  - 浮動透明 nav，捲動後變實心 + 手機 hamburger 選單
+
+#### ✅ Section 2 — 新人故事 + 婚禮資訊
+
+- **新人故事編輯器** (`sections/story-section.tsx`)：
+  - 開場語（lead）+ 章節陣列管理
+  - 每章：標題、內文、選填照片 URL（即時預覽）
+  - 章節可上移 / 下移 / 刪除
+- **婚禮資訊編輯器** (`sections/info-section.tsx`)：
+  - 開場語（存於 WebsitePage.content）
+  - 從 WeddingEvent 表讀活動清單，可新增 / 編輯 / 刪除
+  - 編輯：標題 / 日期 / 開始時間 / 場地 / 地址 / Google Maps URL / Dress Code / 備註
+  - 對應的 server actions：`updateWeddingEventAction` / `addWeddingEventAction` /
+    `deleteWeddingEventAction`（`event-actions.ts`）
+- **公開站渲染**：
+  - 新人故事：Our Story eyebrow + 章節以「左圖右文 / 右圖左文」交錯排版；
+    無照片時用 chapter 編號做裝飾型方塊
+  - 婚禮資訊：Wedding Details eyebrow + 每個活動一張卡片（日期 / 時間 / 場地 /
+    地址 / 服裝 / 備註）；地址可點擊跳到 Google Maps
+
+#### ✅ Section 3 — 地點與交通 + 相簿
+
+- **地點與交通編輯器** (`sections/location-section.tsx`)：
+  - Google Maps 嵌入 URL（提示在哪裡取得）
+  - 三段獨立 textarea：停車資訊 / 大眾運輸 / 其他注意事項
+- **相簿編輯器** (`sections/album-section.tsx`)：
+  - 開場語
+  - 照片陣列：每張含 URL + 選填說明
+  - 即時縮圖預覽、上移 / 下移 / 移除
+- **公開站渲染**：
+  - 地點：標題下方自動顯示主活動的場地 + 地址；
+    有嵌入網址時 iframe 顯示地圖（16:9）；
+    三張 InfoCard（捷運 🚇 / 停車 🚗 / 注意事項 📝）
+    若無嵌入但有 Google Maps URL，顯示「在 Google Maps 開啟 ↗」按鈕
+  - 相簿：Photo Gallery eyebrow + 響應式網格（手機 2 欄 / 桌機 3 欄）；
+    首張照片在桌機跨 2x2 突出顯示；hover 顯示說明字幕
+
+#### ✅ Section 4 — 線上回函 + 留言板（新 Prisma model）
+
+- **新資料表** `GuestbookEntry`：
+  - `id / projectId / name / message / isApproved / ipHash? / createdAt`
+  - 透過 `npx prisma migrate dev --name guestbook` 套用 migration
+- **線上回函編輯器** (`sections/rsvp-section.tsx`)：
+  - 介紹文字 + 結尾語（截止日 / 聯絡方式…）
+  - 統計顯示目前有多少賓客可被搜尋
+- **留言板編輯器** (`sections/guestbook-section.tsx`)：
+  - 開場語編輯
+  - 列出所有留言，可單則「隱藏 / 顯示」「刪除」
+  - 顯示已隱藏 / 已顯示計數
+- **公開站渲染**：
+  - **回函**：賓客輸入姓名 → server action `lookupRsvpAction` 模糊比對
+    （中文 / 英文皆可），找到後列出可點選的卡片直連 `/r/[rsvpToken]`；
+    找不到時提示「請改寫法或聯絡新人」
+  - **留言板**：表單貼上姓名 + 留言 → server action `postGuestbookEntryAction`
+    寫入資料庫（預設 `isApproved=true`，可在編輯器隱藏）；
+    下方依時間倒序列出所有已顯示留言
+- **公用元件**：
+  - `src/components/website/public-rsvp-lookup.tsx`
+  - `src/components/website/public-guestbook.tsx`
+
+#### 新增 / 修改檔案總表（第六批）
+
+```
+src/lib/website.ts                                          (NEW)
+src/lib/guestbook.ts                                        (NEW)
+src/app/p/[token]/website/page.tsx                          (取代 placeholder)
+src/app/p/[token]/website/actions.ts                        (NEW)
+src/app/p/[token]/website/event-actions.ts                  (NEW)
+src/app/p/[token]/website/guestbook-actions.ts              (NEW)
+src/app/p/[token]/website/editor.tsx                        (NEW)
+src/app/p/[token]/website/settings-section.tsx              (NEW)
+src/app/p/[token]/website/publish-toggle.tsx                (NEW)
+src/app/p/[token]/website/sections/home-section.tsx         (NEW)
+src/app/p/[token]/website/sections/story-section.tsx        (NEW)
+src/app/p/[token]/website/sections/info-section.tsx         (NEW)
+src/app/p/[token]/website/sections/location-section.tsx     (NEW)
+src/app/p/[token]/website/sections/album-section.tsx        (NEW)
+src/app/p/[token]/website/sections/rsvp-section.tsx         (NEW)
+src/app/p/[token]/website/sections/guestbook-section.tsx    (NEW)
+src/app/w/[slug]/page.tsx                                   (取代 placeholder)
+src/app/w/[slug]/layout.tsx                                 (NEW)
+src/components/website/countdown.tsx                        (NEW)
+src/components/website/public-nav.tsx                       (NEW)
+src/components/website/public-rsvp-lookup.tsx               (NEW)
+src/components/website/public-guestbook.tsx                 (NEW)
+prisma/schema.prisma                                        (新增 GuestbookEntry)
+prisma/migrations/.../migration.sql                         (NEW)
+```
+
+---
+
+### 第五批 · 紅包帳本 + 桌位圖 + RSVP + UX 視覺重做
+
+#### 視覺重做
+- 主題從「傳統喜帖深紅」改為「現代婚禮 app」風格：
+  - 奶油米白 `#fbf8f4` 為底色（取代深紅）
+  - 主色換為玫瑰粉 `#d3577a` + 羅蘭紫 `#8a4d96`，搭配燙金 / 翠玉
+  - 卡片由實線 box → 圓角 14px + 微陰影 + hover 抬升
+  - 字體加入 Fira Sans (body) + Cormorant Garamond (headings)
+- `globals.css` 加入 `pill-*` 標籤類、`shadow-soft` / `shadow-lift`、
+  `bg-paper-grain` / `bg-hero-tint` 等共用樣式
+- 首頁、Header、Footer、Button、Card 通通改用新樣式
+
+#### 紅包 / 禮金帳本（新模組）
+- `src/lib/gifts.ts` — CRUD + 總計 + `checkLuckyAmount()`（4 開頭 / 單數尾警告）
+- `/p/[token]/gifts` — 雙標籤頁（收禮金 / 包紅包出去）
+  - 收禮金可選擇是否對應某位賓客（會同步更新 guest.giftReceived）
+  - 包紅包出去：12 種角色 preset（媒人 / 伴娘 / 新祕 / 攝影 / 禮車司機…）
+  - 即時禁忌數字提醒（不擋輸入）
+- 統計卡片：收入總額、平均單筆、支出總額、筆數
+
+#### 桌位圖（新模組）
+- `src/lib/seating.ts` — 桌 / 座位的 CRUD + 自動補座位 / 縮減保護
+- `/p/[token]/seating` — 多桌管理 + 賓客指派
+  - 4 種桌型：主桌 / 圓桌 / 方桌 / 長桌（1–30 座）
+  - 每座位下拉清單可從未指派賓客中選取（自動排除已坐他桌的人）
+  - 葷素同桌警告 ⚠
+  - 未排座賓客 sidebar，含姓名 / 家族搜尋
+
+#### 線上 RSVP（新模組）
+- `src/lib/rsvp.ts` — `findGuestByRsvpToken` + `submitRsvp`
+- `/r/[rsvpToken]` — 公開回函頁（noindex）
+  - 按事件分區（訂婚 / 結婚），每個事件三顆按鈕：✓ 會出席 / ? 還不確定 / ✕ 不克
+  - 出席後才顯示細節（加伴、攜兒、飲食、過敏、留言）
+  - 可重複提交（更新模式）；自動寫入 `rsvpAt` 時間戳
+- 賓客名單列右側多了 🔗 按鈕，可一鍵複製該賓客的 RSVP 連結
+
+---
+
+### 第四批 · 預算 / 籌備清單 / 當日流程
+
+- **預算試算** `/p/[token]/budget`：
+  - 16 個台灣特有分類（婚宴會館、婚紗攝影、聘金六禮、喜餅、禮車、預備金 12%…）
+  - 每個項目分四個金額欄位：預估 / 訂金 / 實際支出 / 付款狀態
+  - 預估 vs 實際進度條
+- **籌備清單** `/p/[token]/checklist`：
+  - 28 個預設任務（提親 → 文定 → 試菜 → 拍婚紗 → 迎娶 → 歸寧 → 紅包對帳）
+  - 依分類分組顯示，逐項勾選
+- **當日流程** `/p/[token]/timeline`：
+  - 18 段預設流程（05:30 新祕→ 15:30 送客）
+  - 垂直時間軸 UI，inline 編輯時間 / 時長 / 地點 / 備註
+  - 列印支援（`@media print` 樣式）
+
+---
+
+### 第三批 · 賓客名單模組
+
+- `src/lib/guests.ts` — 完整 CRUD + 家族管理 + 統計
+- `/p/[token]/guests`：
+  - 4 個 KPI 卡片：結婚 RSVP、訂婚 RSVP、飲食需求分布、家族列表
+  - 新增家族表單 + 新增賓客表單（可摺疊）
+  - 表格列含 inline RSVP 下拉（訂 / 結獨立兩欄即時切換）
+  - 中文 / 英文姓名、關係、立場（男方 / 女方 / 共同）、飲食、攜伴、攜兒、預估禮金 / 實收
+
+---
+
+### 第二批 · 行銷頁與基礎模組
+
+- 首頁、14 個功能介紹頁、習俗速查、廠商入駐、404 頁
+- 專案建立流程（編輯 / 瀏覽雙 token + welcome panel + QR）
+- 專案儀表板（KPI 卡 + 12 個模組入口）
+- 唯讀模式 `/p/v/[token]`
+- 分享頁含 QR Code、專案設定頁
+
+---
+
+### 第一批 · 基礎建設
+
+- `create-next-app` 起骨架（Next.js 16 + TS + Tailwind v4）
+- Docker Compose Postgres 16
+- Prisma 6 schema：21 個 model + 12 個 enum
+- 自訂主題（CSS variables）、Noto Sans/Serif TC fonts
+- 全站文案字典 `messages/zh-TW.ts`（原創繁體中文）
+- 建立專案的種子資料（預算分類、籌備清單、流程、菜單範本、網站頁面）
+
+---
+
+## 資料模型
+
+主要 entity 關係：
+
+```
+Project
+├── Members              (協作者，含 role + token)
+├── WeddingEvents        (訂婚 / 結婚 / 茶會 / 歸寧…)
+├── Families ── Guests
+│                ├── Gifts (IN — 由賓客收到)
+│                └── Seats (in SeatingTable)
+├── BudgetCategories ── BudgetItems
+├── Gifts                (OUT — 包給工作人員)
+├── ChecklistItems
+├── TimelineEvents       (LONG_TERM / DAY_OF)
+├── SeatingCharts ── SeatingTables ── Seats
+├── Photos
+├── MenuCourses
+├── Notes
+└── WebsitePages         (home / story / info / location / album / rsvp / guestbook)
+```
+
+獨立的 `Vendor` 表用於全站廠商目錄（未屬於任何專案）。
+
+---
 
 ## 設計理念
 
-1. 不需要註冊 — 用無法猜測的網址當鑰匙。
-2. 訂婚與結婚分開記 — 大多數國外平台沒有的細節。
-3. 紅包是大事 — 收入與支出分開記、金額禁忌提醒。
-4. 農曆和國曆並列 — 和長輩討論不會雞同鴨講。
-5. 支援同性婚姻 — 稱呼欄不寫死「新郎」「新娘」。
-6. 零追蹤 — 不接 Google Analytics、不轉介個資給廠商。
+1. **不需要註冊** — 用無法猜測的網址當鑰匙
+2. **訂婚與結婚分開記** — 國外平台沒有的細節
+3. **紅包是大事** — 收 / 支分帳、金額禁忌提醒
+4. **農曆和國曆並列** — 和長輩討論不會雞同鴨講
+5. **支援同性婚姻** — 稱呼欄不寫死「新郎」「新娘」
+6. **零追蹤** — 不接 GA、不轉介個資給廠商
+
+---
 
 ## License
 
-私人專案。所有文案皆為本專案原創繁體中文。
+私人專案。所有文案、設計、程式碼皆為本專案原創。
