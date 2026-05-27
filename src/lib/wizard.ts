@@ -788,26 +788,33 @@ function personalityChecklistAddons(
   return items;
 }
 
-/** Build a personality-flavoured note describing the wizard result. */
+/** Build a personality-flavoured note describing the wizard result.
+ *
+ * Body is plain text (no markdown ** literals). The 筆記 page detects this
+ * note by title and renders a polished card view using project fields +
+ * the personality archetype — the body itself is just a human-readable
+ * fallback for users who export / share / view it elsewhere.
+ */
 function buildPersonalityNote(p: Personality, answers: WizardAnswers): {
   title: string;
   body: string;
 } {
   const guestN = guestEstimate(answers);
   const budgetN = budgetEstimate(answers);
+  const budgetMan = Math.round(budgetN / 10000);
   return {
     title: `${p.emoji} ${p.title} · 婚禮性格卡`,
     body: [
-      `**${p.emoji} ${p.title}**`,
+      `${p.emoji}  ${p.title}`,
       "",
       p.blurb,
       "",
-      `**建議籌備期**：${p.prepMonths.min}-${p.prepMonths.max} 個月`,
-      `**預算範圍**：NT$ ${(p.budgetTwd.min / 10000).toFixed(0)} - ${(p.budgetTwd.max / 10000).toFixed(0)} 萬`,
-      `**你填的預算**：約 NT$ ${(budgetN / 10000).toFixed(0)} 萬`,
-      `**預估賓客**：${guestN} 人`,
+      `建議籌備期　${p.prepMonths.min}–${p.prepMonths.max} 個月`,
+      `預算範圍　　NT$ ${Math.round(p.budgetTwd.min / 10000)}–${Math.round(p.budgetTwd.max / 10000)} 萬`,
+      `你填的預算　約 NT$ ${budgetMan} 萬`,
+      `預估賓客　　${guestN} 人`,
       "",
-      "**Top 3 容易踩雷的事**：",
+      "Top 3 容易踩雷的事",
       ...p.watchouts.map((w, i) => `${i + 1}. ${w}`),
       "",
       "這張性格卡只是起點，你可以隨時刪除或調整下面預填的所有內容。",

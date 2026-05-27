@@ -34,6 +34,8 @@ export default async function NotesPage({ params }: PageProps) {
         token={token}
         notes={notes}
         personalityKey={(project.weddingPersonalityKey ?? null) as PersonalityKey | null}
+        projectBudgetTwd={project.estimatedBudgetTwd ?? null}
+        projectGuests={project.estimatedGuests ?? null}
       />
     </div>
   );

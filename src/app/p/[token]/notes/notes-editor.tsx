@@ -16,10 +16,14 @@ export function NotesEditor({
   token,
   notes,
   personalityKey,
+  projectBudgetTwd,
+  projectGuests,
 }: {
   token: string;
   notes: Note[];
   personalityKey?: PersonalityKey | null;
+  projectBudgetTwd?: number | null;
+  projectGuests?: number | null;
 }) {
   const [activeId, setActiveId] = useState<string | null>(
     notes[0]?.id ?? null,
@@ -101,6 +105,8 @@ export function NotesEditor({
             token={token}
             note={active}
             personalityKey={personalityKey}
+            projectBudgetTwd={projectBudgetTwd}
+            projectGuests={projectGuests}
           />
         ) : (
           <div className="card-soft p-16 text-center text-ink-soft">
@@ -116,10 +122,14 @@ function NoteEditor({
   token,
   note,
   personalityKey,
+  projectBudgetTwd,
+  projectGuests,
 }: {
   token: string;
   note: Note;
   personalityKey?: PersonalityKey | null;
+  projectBudgetTwd?: number | null;
+  projectGuests?: number | null;
 }) {
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
@@ -127,11 +137,12 @@ function NoteEditor({
   const [saved, setSaved] = useState(false);
 
   const isPersonality = isPersonalityNote(note.title);
-  // Default mode: preview for personality + non-empty notes; edit for blank
+  // Default mode: always preview unless the user explicitly created a blank note
+  // (title === "新筆記" && content is empty). Personality notes are always preview.
+  const isBlankUserNote =
+    !isPersonality && note.title === "新筆記" && note.content.trim() === "";
   const [mode, setMode] = useState<"preview" | "edit">(
-    isPersonality || (note.content && note.content.trim().length > 0)
-      ? "preview"
-      : "edit",
+    isBlankUserNote ? "edit" : "preview",
   );
 
   const dirty = title !== note.title || content !== note.content;
@@ -211,7 +222,8 @@ function NoteEditor({
       ) : isPersonality && personalityKey ? (
         <PersonalityNoteCard
           personalityKey={personalityKey}
-          content={content}
+          projectBudgetTwd={projectBudgetTwd ?? null}
+          projectGuests={projectGuests ?? null}
         />
       ) : (
         <div className="flex-1 min-h-[24rem]">
@@ -269,22 +281,14 @@ function ModeTab({
 
 function PersonalityNoteCard({
   personalityKey,
-  content,
+  projectBudgetTwd,
+  projectGuests,
 }: {
   personalityKey: PersonalityKey;
-  content: string;
+  projectBudgetTwd: number | null;
+  projectGuests: number | null;
 }) {
   const p = getPersonality(personalityKey);
-  // Try to pull "你填的預算" + "預估賓客" from the original markdown content
-  // (defensive — falls back to personality defaults if pattern not present)
-  const parsed = useMemo(() => {
-    const yourBudget = content.match(/你填的預算[^：]*：\s*[^\d]*([\d,]+)/);
-    const guests = content.match(/預估賓客[^：]*：\s*(\d+)/);
-    return {
-      yourBudget: yourBudget ? Number(yourBudget[1].replace(/,/g, "")) : null,
-      guests: guests ? Number(guests[1]) : null,
-    };
-  }, [content]);
 
   const tone = {
     rouge: {
@@ -396,18 +400,18 @@ function PersonalityNoteCard({
             />
             <StatCol
               label="預估賓客"
-              value={parsed.guests !== null ? String(parsed.guests) : "—"}
+              value={projectGuests !== null ? String(projectGuests) : "—"}
               unit="人"
               tone={tone.accent}
             />
           </div>
-          {parsed.yourBudget !== null && (
+          {projectBudgetTwd !== null && projectBudgetTwd > 0 && (
             <div className="mt-3 pt-3 border-t border-line/50 text-center">
               <span className="text-[10.5px] uppercase tracking-[0.18em] text-ink-mute mr-2">
                 你填的預算
               </span>
               <span className={cn("font-serif text-[1.05rem] tabular-nums", tone.accent)}>
-                約 NT$ {parsed.yourBudget} 萬
+                約 NT$ {Math.round(projectBudgetTwd / 10000)} 萬
               </span>
             </div>
           )}
