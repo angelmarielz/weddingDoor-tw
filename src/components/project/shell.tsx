@@ -1,10 +1,8 @@
 import Link from "next/link";
 import type { Project } from "@prisma/client";
 import { RealtimeSync } from "@/components/project/realtime-sync";
-import {
-  ProjectSideNav,
-  ProjectTopNav,
-} from "@/components/project/project-nav";
+import { ProjectTopNav } from "@/components/project/project-nav";
+import { WorkspaceBody } from "@/components/project/workspace-body";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function ProjectShell({
@@ -90,20 +88,8 @@ export async function ProjectShell({
         </div>
       </header>
 
-      {/* Workspace body — sidebar + content */}
-      <div className="flex-1 flex">
-        {/* Sidebar (desktop) */}
-        <aside className="hidden lg:block w-56 flex-shrink-0 border-r border-line bg-paper/60 sticky top-12 self-start h-[calc(100vh-3rem)] overflow-y-auto">
-          <ProjectSideNav base={base} />
-        </aside>
-
-        {/* Main content area — feels like a notebook page */}
-        <main className="flex-1 min-w-0">
-          <div className="mx-auto max-w-5xl px-4 sm:px-8 py-8">
-            {children}
-          </div>
-        </main>
-      </div>
+      {/* Resizable workspace: sidebar + main */}
+      <WorkspaceBody base={base}>{children}</WorkspaceBody>
     </div>
   );
 }
