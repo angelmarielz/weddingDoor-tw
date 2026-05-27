@@ -211,8 +211,9 @@ export async function createProject(input: CreateProjectInput) {
     })),
   ];
 
-  return prisma.$transaction(async (tx) => {
-    const project = await tx.project.create({
+  return prisma.$transaction(
+    async (tx) => {
+      const project = await tx.project.create({
       data: {
         slug,
         editToken,
@@ -285,28 +286,43 @@ export async function createProject(input: CreateProjectInput) {
 
     // After project + budget categories exist, attach a suggested
     // BudgetItem to each category so users see realistic numbers.
+    // Use createMany so we do ONE network round-trip instead of N — this
+    // matters on Neon over the pooler where each query adds ~150–400 ms
+    // and the default 5 s Prisma transaction timeout was being blown.
     if (plan) {
       const cats = await tx.budgetCategory.findMany({
         where: { projectId: project.id },
         select: { id: true, name: true },
       });
       const byName = new Map(cats.map((c) => [c.name, c.id]));
-      for (const item of plan.budget) {
-        const categoryId = byName.get(item.categoryName);
-        if (!categoryId) continue;
-        await tx.budgetItem.create({
-          data: {
+      const itemsToCreate = plan.budget
+        .map((item) => {
+          const categoryId = byName.get(item.categoryName);
+          if (!categoryId) return null;
+          return {
             categoryId,
             description: "建議預算（依性格卡計算）",
             plannedAmount: item.suggestedTwd,
             actualAmount: 0,
             notes: `占總預算 ${item.percent}%`,
-          },
-        });
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+
+      if (itemsToCreate.length > 0) {
+        await tx.budgetItem.createMany({ data: itemsToCreate });
       }
     }
 
     return project;
+  },
+  {
+    // Default 5 s is too tight for the wizard path on Neon over the pooler:
+    // we create project + ~30 checklist items + ~12 budget cats + 8 events +
+    // 12 timeline rows + 6 menu courses + 4 website pages + 1 note +
+    // ~12 budget items, ~10–15 round-trips total. Give it more headroom.
+    maxWait: 10_000,
+    timeout: 25_000,
   });
 }
 
