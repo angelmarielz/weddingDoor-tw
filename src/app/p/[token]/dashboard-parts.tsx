@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Countdown } from "@/components/website/countdown";
 import { cn } from "@/lib/utils";
+import { getLunarInfo, weddingVerdict } from "@/lib/lunar";
 
 type Tone = "rouge" | "plum" | "gold" | "jade";
 
@@ -107,11 +108,36 @@ export function DashHero({
                 </span>
               </div>
               <Countdown target={weddingDate} accent="#a23a4a" />
+              <LunarSubLine date={weddingDate} />
             </div>
           </div>
         )}
       </div>
     </section>
+  );
+}
+
+function LunarSubLine({ date }: { date: Date }) {
+  const info = getLunarInfo(date);
+  const v = weddingVerdict(info);
+  return (
+    <div className="mt-2.5 pt-2 border-t border-line-soft text-[10.5px] flex items-center justify-between gap-2 flex-wrap">
+      <span className="text-ink-soft">
+        農曆 {info.lunarShort}{info.chongAnimal ? ` · 沖${info.chongAnimal}` : ""}
+      </span>
+      <span
+        className={cn(
+          "px-1.5 py-0.5 rounded-full font-medium",
+          v.tone === "jade"
+            ? "bg-jade-soft/70 text-jade"
+            : v.tone === "rouge"
+              ? "bg-rouge-soft text-rouge-deep"
+              : "bg-paper-deep text-ink-soft",
+        )}
+      >
+        {v.text}
+      </span>
+    </div>
   );
 }
 

@@ -40,6 +40,8 @@ export function SiteFooter() {
           <ul className="space-y-2 text-ink-soft">
             <li><Link href="/vendors" className="hover:text-rouge transition-colors">廠商目錄</Link></li>
             <li><Link href="/customs" className="hover:text-rouge transition-colors">{t.nav.customs}</Link></li>
+            <li><Link href="/reference/wedding-dates" className="hover:text-rouge transition-colors">✦ 農民曆好日子</Link></li>
+            <li><Link href="/reference/red-envelope" className="hover:text-rouge transition-colors">🧧 紅包行情表</Link></li>
             <li><Link href="/business" className="hover:text-rouge transition-colors">{t.nav.business}</Link></li>
             <li><Link href="/install" className="hover:text-rouge transition-colors">📱 加入主畫面</Link></li>
             <li><Link href="/privacy" className="hover:text-rouge transition-colors">{t.footer.privacy}</Link></li>

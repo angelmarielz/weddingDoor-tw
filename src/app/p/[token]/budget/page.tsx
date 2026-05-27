@@ -38,6 +38,18 @@ export default async function BudgetPage({ params }: PageProps) {
         <p className="text-ink-soft text-sm">
           每一筆都可以填預估、訂金、實際支出與付款日期。實際數字會自動加總。
         </p>
+        <div className="mt-3 inline-flex items-center gap-1.5 text-[12px]">
+          <a
+            href="/reference/red-envelope"
+            target="_blank"
+            rel="noreferrer"
+            className="text-rouge hover:underline"
+          >
+            ✦ 紅包 / 聘金 / 嫁妝 行情參考表
+          </a>
+          <span className="text-ink-mute">·</span>
+          <span className="text-ink-soft">台 / 港 / 星馬 / 北美</span>
+        </div>
       </header>
 
       <section className="grid sm:grid-cols-4 gap-3">
