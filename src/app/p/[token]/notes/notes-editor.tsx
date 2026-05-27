@@ -7,10 +7,23 @@ import { Input, Textarea } from "@/components/ui/input";
 import { cn, formatDateTW } from "@/lib/utils";
 import { getPersonality, type PersonalityKey } from "@/lib/wizard";
 import {
+  MOODS,
+  RANT_CATEGORIES,
+  moodOf,
+  daysSinceCreated,
+  rantRetrospective,
+  shouldCollapseRant,
+  type MoodKey,
+} from "@/lib/mood";
+import {
   addNoteAction,
   deleteNoteAction,
+  setNoteMoodAction,
+  setNotePrivacyAction,
   updateNoteAction,
 } from "./actions";
+
+type Filter = "all" | "rant" | "plan" | "mood";
 
 export function NotesEditor({
   token,
@@ -29,40 +42,108 @@ export function NotesEditor({
     notes[0]?.id ?? null,
   );
   const [pending, start] = useTransition();
+  const [filter, setFilter] = useState<Filter>("all");
 
-  function createBlank() {
+  function createBlank(mood: MoodKey | null = null) {
     start(async () => {
       const fd = new FormData();
-      fd.set("title", "新筆記");
+      fd.set(
+        "title",
+        mood === "rant" ? "🌶️ 新吐槽" : "新筆記",
+      );
       fd.set("content", "");
+      if (mood) fd.set("mood", mood);
+      if (mood === "rant") fd.set("isPrivate", "true"); // rants default private
       const newId = await addNoteAction(token, fd);
-      if (typeof newId === "string") setActiveId(newId);
+      if (typeof newId === "string") {
+        setActiveId(newId);
+        if (mood === "rant") setFilter("rant");
+      }
     });
   }
 
-  const active = notes.find((n) => n.id === activeId) ?? notes[0] ?? null;
+  const filtered = useMemo(() => {
+    if (filter === "all") return notes;
+    if (filter === "rant") return notes.filter((n) => n.mood === "rant");
+    if (filter === "plan")
+      return notes.filter((n) => !n.mood || n.mood === "plan");
+    // "mood" = everything with mood except rant
+    return notes.filter((n) => n.mood && n.mood !== "rant");
+  }, [notes, filter]);
+
+  const active = notes.find((n) => n.id === activeId) ?? filtered[0] ?? null;
+
+  const counts = useMemo(() => {
+    const rant = notes.filter((n) => n.mood === "rant").length;
+    const mood = notes.filter((n) => n.mood && n.mood !== "rant").length;
+    const plan = notes.filter((n) => !n.mood || n.mood === "plan").length;
+    return { all: notes.length, rant, mood, plan };
+  }, [notes]);
 
   return (
     <div className="grid lg:grid-cols-[18rem,1fr] gap-4">
       {/* Sidebar list */}
       <aside className="space-y-2">
-        <button
-          type="button"
-          onClick={createBlank}
-          disabled={pending}
-          className="w-full card-soft p-3 text-sm text-rouge hover:bg-rouge-tint/40 transition-colors"
-        >
-          + 新增筆記
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => createBlank(null)}
+            disabled={pending}
+            className="card-soft p-3 text-sm text-rouge hover:bg-rouge-tint/40 transition-colors"
+          >
+            + 新筆記
+          </button>
+          <button
+            type="button"
+            onClick={() => createBlank("rant")}
+            disabled={pending}
+            title="私密、半隱藏。一年後變成超好笑的回憶。"
+            className="rounded-md border border-dashed border-rouge/30 p-3 text-sm text-rouge-deep bg-rouge-tint/30 hover:bg-rouge-tint/60 transition-colors"
+          >
+            🌶️ 寫吐槽
+          </button>
+        </div>
 
-        {notes.length === 0 ? (
+        {/* Filter chips */}
+        {notes.length > 0 && (
+          <div className="flex flex-wrap gap-1 px-1 pt-1">
+            <FilterChip
+              label={`全部 ${counts.all}`}
+              active={filter === "all"}
+              onClick={() => setFilter("all")}
+            />
+            <FilterChip
+              label={`📝 ${counts.plan}`}
+              title="一般筆記 + 性格卡"
+              active={filter === "plan"}
+              onClick={() => setFilter("plan")}
+            />
+            <FilterChip
+              label={`💗 ${counts.mood}`}
+              title="開心 / 焦慮 / 想想"
+              active={filter === "mood"}
+              onClick={() => setFilter("mood")}
+            />
+            <FilterChip
+              label={`🌶️ ${counts.rant}`}
+              title="吐槽日記（半隱藏）"
+              active={filter === "rant"}
+              onClick={() => setFilter("rant")}
+            />
+          </div>
+        )}
+
+        {filtered.length === 0 ? (
           <div className="text-center text-ink-soft text-sm py-6">
-            還沒有任何筆記
+            {notes.length === 0
+              ? "還沒有任何筆記"
+              : "這個分類目前是空的"}
           </div>
         ) : (
           <ul className="space-y-1.5">
-            {notes.map((n) => {
+            {filtered.map((n) => {
               const isPersonality = isPersonalityNote(n.title);
+              const mm = moodOf(n);
               return (
                 <li key={n.id}>
                   <button
@@ -73,12 +154,23 @@ export function NotesEditor({
                       active?.id === n.id
                         ? "bg-rouge-tint/60 border-rouge/40"
                         : "bg-white border-line-soft hover:border-rouge/30",
+                      n.mood === "rant" && active?.id !== n.id && "bg-rouge-tint/15 border-rouge/15",
                     )}
                   >
                     <div className="font-medium text-sm truncate flex items-center gap-1.5">
+                      {mm && (
+                        <span className="text-[13px] leading-none" aria-hidden>
+                          {mm.emoji}
+                        </span>
+                      )}
                       {isPersonality && (
                         <span className="text-[10px] uppercase tracking-wider text-plum-deep font-medium">
                           ✦ 卡片
+                        </span>
+                      )}
+                      {n.isPrivate && (
+                        <span className="text-[10px] text-ink-mute" title="私密">
+                          🔒
                         </span>
                       )}
                       <span className="truncate">{n.title}</span>
@@ -110,11 +202,39 @@ export function NotesEditor({
           />
         ) : (
           <div className="card-soft p-16 text-center text-ink-soft">
-            點左側「+ 新增筆記」開始記錄。
+            點左側「+ 新筆記」或「🌶️ 寫吐槽」開始記錄。
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+function FilterChip({
+  label,
+  title,
+  active,
+  onClick,
+}: {
+  label: string;
+  title?: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={cn(
+        "text-[11px] px-2 py-0.5 rounded-full border transition-colors",
+        active
+          ? "bg-rouge text-white border-rouge"
+          : "bg-white border-line-soft text-ink-soft hover:border-rouge/30",
+      )}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -137,10 +257,16 @@ function NoteEditor({
   const [saved, setSaved] = useState(false);
 
   const isPersonality = isPersonalityNote(note.title);
+  const mm = moodOf(note);
+  const isRant = note.mood === "rant";
+  const collapseByDefault = shouldCollapseRant(note);
+  const [rantRevealed, setRantRevealed] = useState(!collapseByDefault);
+  const retroText = isRant ? rantRetrospective(daysSinceCreated(note)) : null;
+
   // Default mode: always preview unless the user explicitly created a blank note
   // (title === "新筆記" && content is empty). Personality notes are always preview.
   const isBlankUserNote =
-    !isPersonality && note.title === "新筆記" && note.content.trim() === "";
+    !isPersonality && (note.title === "新筆記" || note.title === "🌶️ 新吐槽") && note.content.trim() === "";
   const [mode, setMode] = useState<"preview" | "edit">(
     isBlankUserNote ? "edit" : "preview",
   );
@@ -167,24 +293,55 @@ function NoteEditor({
     });
   }
 
+  function setMood(key: string | null) {
+    start(async () => {
+      await setNoteMoodAction(token, note.id, key, key === "rant" ? note.rantCategory : null);
+    });
+  }
+  function setRantCat(key: string) {
+    start(async () => {
+      await setNoteMoodAction(token, note.id, "rant", key);
+    });
+  }
+  function togglePrivacy() {
+    start(async () => {
+      await setNotePrivacyAction(token, note.id, !note.isPrivate);
+    });
+  }
+
   return (
-    <div className="card-soft p-5 sm:p-6 flex flex-col gap-3 h-full">
-      {/* Title row — read-only in preview, editable in edit */}
+    <div
+      className={cn(
+        "card-soft p-5 sm:p-6 flex flex-col gap-3 h-full transition-colors",
+        isRant && "bg-gradient-to-br from-rouge-tint/30 via-paper to-paper border-rouge/20",
+      )}
+    >
+      {/* Title row */}
       {mode === "edit" ? (
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={save}
-          placeholder="筆記標題…"
+          placeholder={isRant ? "今天的雷點是…" : "筆記標題…"}
           maxLength={120}
           className="!text-lg !font-semibold !border-0 !shadow-none focus:!ring-0 px-0"
         />
       ) : (
-        <h2 className="font-serif text-xl sm:text-2xl text-ink leading-tight">
-          {title}
+        <h2 className="font-serif text-xl sm:text-2xl text-ink leading-tight flex items-center gap-2 flex-wrap">
+          {mm && <span aria-hidden>{mm.emoji}</span>}
+          <span>{title}</span>
+          {note.isPrivate && (
+            <span
+              className="text-[11px] px-1.5 py-0.5 rounded-full bg-ink/8 text-ink-soft border border-line-soft"
+              title="只有持有編輯連結的人看得到"
+            >
+              🔒 私密
+            </span>
+          )}
         </h2>
       )}
 
+      {/* Meta row */}
       <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-ink-soft border-b border-line-soft pb-2">
         <div>
           最後更新：{formatDateTW(note.updatedAt)}
@@ -210,13 +367,91 @@ function NoteEditor({
         </div>
       </div>
 
+      {/* Mood + privacy controls (hide for the auto-generated personality card) */}
+      {!isPersonality && (
+        <div className="flex items-start justify-between gap-3 flex-wrap pt-1">
+          <div className="flex items-center gap-1 flex-wrap">
+            <span className="text-[10.5px] uppercase tracking-[0.18em] text-ink-mute mr-1">心情</span>
+            {MOODS.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() =>
+                  setMood(note.mood === m.key ? null : m.key)
+                }
+                title={m.label}
+                disabled={pending}
+                className={cn(
+                  "text-[14px] w-7 h-7 rounded-full border transition-all flex items-center justify-center",
+                  note.mood === m.key
+                    ? "border-rouge bg-rouge-tint ring-1 ring-rouge-soft scale-110"
+                    : "border-line-soft bg-white hover:border-rouge/30",
+                )}
+              >
+                {m.emoji}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={togglePrivacy}
+            disabled={pending}
+            className={cn(
+              "text-[11px] px-2 py-1 rounded-full border transition-colors",
+              note.isPrivate
+                ? "bg-ink/8 border-ink-soft/20 text-ink"
+                : "bg-white border-line-soft text-ink-soft hover:border-rouge/30",
+            )}
+            title="私密筆記不會出現在分享連結中"
+          >
+            {note.isPrivate ? "🔒 私密" : "🌐 共享"}
+          </button>
+        </div>
+      )}
+
+      {/* Rant sub-category picker */}
+      {isRant && (
+        <div className="flex items-center gap-1.5 flex-wrap pt-1">
+          <span className="text-[10.5px] uppercase tracking-[0.18em] text-ink-mute mr-1">對象</span>
+          {RANT_CATEGORIES.map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              onClick={() => setRantCat(c.key)}
+              disabled={pending}
+              className={cn(
+                "text-[11px] px-2 py-1 rounded-full border transition-colors flex items-center gap-1",
+                note.rantCategory === c.key
+                  ? "bg-rouge text-white border-rouge"
+                  : "bg-white border-line-soft text-ink-soft hover:border-rouge/30",
+              )}
+            >
+              <span>{c.emoji}</span>
+              <span>{c.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Retrospective banner for old rants */}
+      {retroText && (
+        <div className="rounded-lg border border-rouge/30 bg-gradient-to-r from-rouge-tint/40 to-gold-soft/30 px-3 py-2 text-[12.5px] text-ink leading-snug">
+          <span className="mr-2">📜</span>
+          <span className="font-medium">{retroText}</span>
+        </div>
+      )}
+
       {/* Content area */}
       {mode === "edit" ? (
         <Textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onBlur={save}
-          placeholder="支援簡易 Markdown：**粗體**、列表「1. 」、空行=段落…"
+          placeholder={
+            isRant
+              ? "今天的世界末日是什麼？罵完一年後再回來看…"
+              : "支援簡易 Markdown：**粗體**、列表「1. 」、空行=段落…"
+          }
           className="flex-1 min-h-[24rem] !border-0 !shadow-none focus:!ring-0 px-0 text-[15px] leading-[1.85] font-mono"
         />
       ) : isPersonality && personalityKey ? (
@@ -225,6 +460,19 @@ function NoteEditor({
           projectBudgetTwd={projectBudgetTwd ?? null}
           projectGuests={projectGuests ?? null}
         />
+      ) : isRant && !rantRevealed ? (
+        <button
+          type="button"
+          onClick={() => setRantRevealed(true)}
+          className="flex-1 min-h-[14rem] flex flex-col items-center justify-center gap-3 text-center bg-rouge-tint/20 border border-dashed border-rouge/30 rounded-xl px-6 py-10 hover:bg-rouge-tint/30 transition-colors"
+        >
+          <span className="text-5xl" aria-hidden>📜</span>
+          <p className="text-[14px] text-ink-soft leading-relaxed max-w-xs">
+            這則吐槽已經過了一年。<br />
+            <span className="font-medium text-ink">確定要打開回憶嗎？</span>
+          </p>
+          <span className="text-[11px] text-rouge-deep">點我打開 →</span>
+        </button>
       ) : (
         <div className="flex-1 min-h-[24rem]">
           <MarkdownPreview text={content} />

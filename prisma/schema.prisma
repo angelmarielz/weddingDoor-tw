@@ -591,6 +591,13 @@ model Note {
   projectId   String
   title       String
   content     String   @default("")
+  /** Tone of the note. null = plain note. "rant" = 吐槽日記 (黑色喜劇), "joy" /
+   *  "anxious" / "ponder" are mood tags. Drives icon + retrospective behaviour. */
+  mood        String?
+  /** Only used when mood == "rant". 「吐槽長輩 / 廠商 / 自己 / 對方 / 其他」. */
+  rantCategory String?
+  /** When true, hidden from the read-only viewToken share. */
+  isPrivate   Boolean  @default(false)
   updatedAt   DateTime @updatedAt
   createdAt   DateTime @default(now())
 
