@@ -16,7 +16,7 @@ export default async function FlowPage({ params }: PageProps) {
   const project = await findProjectByEditToken(token);
   if (!project) notFound();
 
-  const [events, checklist, budgetCats, members, timeline, positions] =
+  const [events, checklist, budgetCats, members, timeline, positions, customEdges] =
     await Promise.all([
       prisma.weddingEvent.findMany({
         where: { projectId: project.id },
@@ -40,6 +40,9 @@ export default async function FlowPage({ params }: PageProps) {
       prisma.flowNodePosition.findMany({
         where: { projectId: project.id },
       }),
+      prisma.flowEdge.findMany({
+        where: { projectId: project.id },
+      }),
     ]);
 
   const flow = buildFlow({
@@ -56,6 +59,12 @@ export default async function FlowPage({ params }: PageProps) {
       x: p.x,
       y: p.y,
       pinned: p.pinned,
+    })),
+    customEdges: customEdges.map((e) => ({
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      label: e.label,
     })),
   });
 

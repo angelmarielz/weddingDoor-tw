@@ -58,7 +58,7 @@ export type WdFlowEdge = {
   source: string;
   target: string;
   label?: string;
-  kind?: "depends" | "relates";
+  kind?: "depends" | "relates" | "custom";
 };
 
 export type WdFlow = {
@@ -76,6 +76,8 @@ type Sources = {
   positions: { nodeKey: string; x: number; y: number; pinned: boolean }[];
   /** 結婚日 — used to bucket checklist tasks into 遠期 / 中期 / 近期 phases. */
   weddingDate?: Date | null;
+  /** User-drawn edges from the FlowEdge table. */
+  customEdges?: { id: string; source: string; target: string; label?: string | null }[];
 };
 
 /** Build the full flow from project sources. Pure function. */
@@ -260,6 +262,23 @@ export function buildFlow(s: Sources): WdFlow {
       target: id,
       kind: "relates",
     });
+  }
+
+  // ─── User-drawn custom edges from FlowEdge table ───
+  // Only render if both endpoints exist as nodes. This keeps the graph
+  // resilient to stale edges pointing at deleted items.
+  if (s.customEdges) {
+    const nodeIds = new Set(nodes.map((n) => n.id));
+    for (const e of s.customEdges) {
+      if (!nodeIds.has(e.source) || !nodeIds.has(e.target)) continue;
+      edges.push({
+        id: `custom:${e.id}`,
+        source: e.source,
+        target: e.target,
+        label: e.label ?? undefined,
+        kind: "custom",
+      });
+    }
   }
 
   return { nodes, edges };

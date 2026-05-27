@@ -1,8 +1,10 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import { Handle, Position, type NodeProps } from "reactflow";
 import { cn } from "@/lib/utils";
 import type { WdFlowNode } from "@/lib/flow-builder";
+import { useFlowEdit } from "../edit-context";
 
 const TONE_CLS: Record<
   WdFlowNode["tone"],
@@ -88,21 +90,55 @@ export function MilestoneNode(props: NodeProps<WdFlowNode>) {
 export function TaskNode(props: NodeProps<WdFlowNode>) {
   const t = TONE_CLS[props.data.tone];
   const done = props.data.done;
+  const { onToggleTask, onDeleteNode, editable } = useFlowEdit();
+  const [pending, start] = useTransition();
+  const [showActions, setShowActions] = useState(false);
+  const isChecklistNode = props.data.source.type === "checklist";
+  const interactive = editable && isChecklistNode && onToggleTask;
+
+  function toggle(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!interactive) return;
+    start(async () => {
+      await onToggleTask!(props.id, !done);
+    });
+  }
+  function remove(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!confirm(`刪除「${props.data.label}」？`)) return;
+    start(async () => {
+      await onDeleteNode?.(props.id);
+    });
+  }
+
   return (
-    <div className="group relative">
+    <div
+      className="group relative"
+      onMouseEnter={() => setShowActions(true)}
+      onMouseLeave={() => setShowActions(false)}
+    >
       <Handle type="target" position={Position.Left} style={HANDLE_STYLE} />
       <div
         className={cn(
           "w-[220px] rounded-xl border-2 bg-paper p-3 shadow-sm transition-all",
           "group-hover:shadow-md",
           done ? "opacity-60 border-jade-soft" : t.border,
+          pending && "opacity-50",
         )}
       >
         <div className="flex items-start gap-2">
-          <div
+          <button
+            type="button"
+            onClick={toggle}
+            disabled={!interactive || pending}
+            aria-label={done ? "標記為未完成" : "標記為完成"}
             className={cn(
-              "flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center mt-0.5",
-              done ? "bg-jade border-jade" : "border-line",
+              "flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center mt-0.5 transition-all",
+              done
+                ? "bg-jade border-jade"
+                : "border-line",
+              interactive && "cursor-pointer hover:border-rouge hover:scale-110",
+              !interactive && "cursor-default",
             )}
           >
             {done && (
@@ -116,7 +152,7 @@ export function TaskNode(props: NodeProps<WdFlowNode>) {
                 />
               </svg>
             )}
-          </div>
+          </button>
           <div className="flex-1 min-w-0">
             <div
               className={cn(
@@ -132,6 +168,18 @@ export function TaskNode(props: NodeProps<WdFlowNode>) {
               </div>
             )}
           </div>
+          {interactive && (showActions || pending) && (
+            <button
+              type="button"
+              onClick={remove}
+              disabled={pending}
+              aria-label="刪除"
+              title="刪除任務"
+              className="flex-shrink-0 text-[12px] text-ink-mute hover:text-rouge transition-colors"
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
       <Handle type="source" position={Position.Right} style={HANDLE_STYLE} />

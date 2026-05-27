@@ -69,6 +69,7 @@ model Project {
   websitePages WebsitePage[]
   guestbookEntries GuestbookEntry[]
   flowNodes    FlowNodePosition[]
+  flowEdges    FlowEdge[]
   capsuleEntries CapsuleEntry[]
   milestoneCards MilestoneCard[]
 
@@ -104,6 +105,30 @@ model FlowNodePosition {
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, nodeKey])
+  @@index([projectId])
+}
+
+// =====================================================
+// Flow chart — user-drawn edges
+// =====================================================
+// Auto-derived edges (e.g. ENGAGEMENT → WEDDING → RETURN) live in
+// buildFlow() and are NOT persisted. When the user drags a connection
+// from one node handle to another, we persist it here so it survives
+// reloads + can be edited / deleted independently.
+
+model FlowEdge {
+  id        String   @id @default(cuid())
+  projectId String
+  /** Node id like "checklist:cmpXXX" or "event:WEDDING" */
+  source    String
+  target    String
+  /** Optional label shown on the edge (currently unused). */
+  label     String?
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, source, target])
   @@index([projectId])
 }
 
