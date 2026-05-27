@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { listNotes } from "@/lib/notes";
 import { NotesEditor } from "./notes-editor";
+import type { PersonalityKey } from "@/lib/wizard";
 
 export const metadata = { title: "筆記" };
 
@@ -29,7 +30,11 @@ export default async function NotesPage({ params }: PageProps) {
         </p>
       </header>
 
-      <NotesEditor token={token} notes={notes} />
+      <NotesEditor
+        token={token}
+        notes={notes}
+        personalityKey={(project.weddingPersonalityKey ?? null) as PersonalityKey | null}
+      />
     </div>
   );
 }
