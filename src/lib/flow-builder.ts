@@ -18,6 +18,7 @@ import type {
   Member,
   TimelineEvent,
 } from "@prisma/client";
+import { classifyItem, type PhaseKey } from "./checklist-phase";
 
 export type FlowNodeKind =
   | "milestone"  // hexagonal: major events
@@ -73,6 +74,8 @@ type Sources = {
   members: Member[];
   timeline: TimelineEvent[];
   positions: { nodeKey: string; x: number; y: number; pinned: boolean }[];
+  /** 結婚日 — used to bucket checklist tasks into 遠期 / 中期 / 近期 phases. */
+  weddingDate?: Date | null;
 };
 
 /** Build the full flow from project sources. Pure function. */
@@ -146,6 +149,8 @@ export function buildFlow(s: Sources): WdFlow {
   // ─── Tasks: checklist items grouped by category ───
   // Each checklist item becomes a "task" node. Edges within the same
   // category connect items in sortOrder so the flow looks coherent.
+  const weddingDate =
+    s.weddingDate ?? s.events.find((e) => e.type === "WEDDING")?.date ?? null;
   const byCategory = new Map<string, ChecklistItem[]>();
   for (const it of s.checklist) {
     const cat = it.category ?? "其他";
@@ -157,15 +162,25 @@ export function buildFlow(s: Sources): WdFlow {
     let prevId: string | null = null;
     for (const it of items) {
       const id = `checklist:${it.id}`;
+      const phaseInfo = classifyItem(it, weddingDate);
+      const phaseTone = it.done ? "jade" : phaseToTone(phaseInfo.phase);
+      const phaseLabel = phaseShortLabel(phaseInfo.phase);
+      const subParts = [cat];
+      if (!it.done && phaseLabel) subParts.push(phaseLabel);
       nodes.push(
         attachPos({
           id,
           kind: "task",
           label: it.title,
-          sub: cat,
+          sub: subParts.join(" · "),
           done: it.done,
-          status: it.done ? "done" : it.dueDate && new Date(it.dueDate) < new Date() ? "doing" : "todo",
-          tone: it.done ? "jade" : categoryTone(cat),
+          status:
+            it.done
+              ? "done"
+              : phaseInfo.phase === "overdue" || phaseInfo.phase === "imminent"
+                ? "doing"
+                : "todo",
+          tone: phaseTone,
           source: { type: "checklist", id: it.id },
         }),
       );
@@ -280,12 +295,44 @@ function eventTone(t: string): WdFlowNode["tone"] {
   )[t] || "rouge";
 }
 
-function categoryTone(cat: string): WdFlowNode["tone"] {
-  if (cat.includes("場地") || cat.includes("婚宴")) return "rouge";
-  if (cat.includes("婚紗") || cat.includes("攝影")) return "plum";
-  if (cat.includes("預算") || cat.includes("禮金") || cat.includes("聘金")) return "gold";
-  if (cat.includes("賓客") || cat.includes("家族")) return "jade";
-  return "ink";
+/** Mirror the checklist phase tone so flow ↔ list 前後呼應. */
+function phaseToTone(phase: PhaseKey): WdFlowNode["tone"] {
+  switch (phase) {
+    case "overdue":
+    case "imminent":
+      return "rouge";
+    case "near":
+      return "gold";
+    case "mid":
+      return "plum";
+    case "far":
+      return "jade";
+    case "done":
+      return "jade";
+    case "unscheduled":
+    default:
+      return "ink";
+  }
+}
+
+function phaseShortLabel(phase: PhaseKey): string {
+  switch (phase) {
+    case "overdue":
+      return "逾期";
+    case "imminent":
+      return "這週";
+    case "near":
+      return "近期";
+    case "mid":
+      return "中期";
+    case "far":
+      return "遠期";
+    case "done":
+      return "";
+    case "unscheduled":
+      return "未排程";
+  }
+  return "";
 }
 
 function roleLabel(role: string): string {

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { listChecklist } from "@/lib/schedule";
+import { prisma } from "@/lib/db";
 import { ChecklistView } from "./checklist-view";
 import { AddChecklistForm } from "./add-form";
 import { ViewSwitcher } from "../view-switcher";
@@ -16,7 +17,14 @@ export default async function ChecklistPage({ params }: PageProps) {
   const project = await findProjectByEditToken(token);
   if (!project) notFound();
 
-  const items = await listChecklist(project.id);
+  const [items, weddingEvent] = await Promise.all([
+    listChecklist(project.id),
+    prisma.weddingEvent.findFirst({
+      where: { projectId: project.id, type: "WEDDING" },
+      select: { date: true },
+    }),
+  ]);
+  const weddingDate = weddingEvent?.date ?? project.weddingDate ?? null;
   const done = items.filter((i) => i.done).length;
   const total = items.length;
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -36,7 +44,10 @@ export default async function ChecklistPage({ params }: PageProps) {
             />
           </div>
           <p className="text-ink-soft text-sm">
-            內建台灣婚禮 30 多項任務，照順序勾掉就好。也可以新增自己的項目。
+            內建台灣婚禮 30 多項任務，
+            {weddingDate
+              ? "系統依結婚日自動分成遠期 / 中期 / 近期，照建議的時間軸完成就好。"
+              : "等你在「重要日子」設定結婚日後，會自動分成遠期 / 中期 / 近期。"}
           </p>
         </div>
         <ViewSwitcher token={token} current="list" />
@@ -44,7 +55,7 @@ export default async function ChecklistPage({ params }: PageProps) {
 
       <AddChecklistForm token={token} />
 
-      <ChecklistView token={token} items={items} />
+      <ChecklistView token={token} items={items} weddingDate={weddingDate} />
     </div>
   );
 }

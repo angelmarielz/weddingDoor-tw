@@ -49,6 +49,8 @@ export default async function FlowPage({ params }: PageProps) {
     budgetCats,
     members,
     timeline,
+    weddingDate:
+      events.find((e) => e.type === "WEDDING")?.date ?? project.weddingDate ?? null,
     positions: positions.map((p) => ({
       nodeKey: p.nodeKey,
       x: p.x,
