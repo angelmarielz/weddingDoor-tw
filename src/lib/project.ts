@@ -5,6 +5,9 @@ import {
   newSlug,
   newMemberToken,
 } from "@/lib/tokens";
+import type { Prisma } from "@prisma/client";
+import type { PrefillPlan, WizardAnswers } from "@/lib/wizard";
+import { buildPrefillPlan } from "@/lib/wizard";
 
 /**
  * Default Taiwan wedding planning data — seeded into every new project so the
@@ -140,6 +143,12 @@ export interface CreateProjectInput {
   ownerName?: string;
   region?: string;
   ownerId?: string | null;
+  /**
+   * Optional answers from the wedding personality wizard. When provided,
+   * we generate a personality-aware pre-fill plan and merge it on top of
+   * the base defaults (overriding events / replacing budget categories etc).
+   */
+  wizardAnswers?: WizardAnswers;
 }
 
 export async function createProject(input: CreateProjectInput) {
@@ -154,6 +163,54 @@ export async function createProject(input: CreateProjectInput) {
     slug = newSlug();
   }
 
+  const plan: PrefillPlan | null = input.wizardAnswers
+    ? buildPrefillPlan(input.wizardAnswers)
+    : null;
+
+  // Wizard answers override default events / budget; otherwise we use the
+  // generic seeds so the experience for users who skip the wizard is unchanged.
+  const eventsCreate = plan
+    ? plan.events.map((e) => ({
+        type: e.type,
+        title: e.title,
+        date:
+          plan.weddingDate && typeof e.daysOffset === "number"
+            ? new Date(
+                plan.weddingDate.getTime() + e.daysOffset * 24 * 60 * 60 * 1000,
+              )
+            : null,
+      }))
+    : [
+        { type: "ENGAGEMENT" as const, title: "訂婚" },
+        { type: "WEDDING" as const, title: "結婚 / 喜宴" },
+      ];
+
+  const budgetCreate = plan
+    ? plan.budget.map((b) => ({
+        name: b.categoryName,
+        sortOrder: b.sortOrder,
+      }))
+    : DEFAULT_BUDGET_CATEGORIES.map((c) => ({
+        name: c.name,
+        sortOrder: c.sortOrder,
+      }));
+
+  // Always include the base checklist; append personality-specific addons.
+  const checklistCreate = [
+    ...DEFAULT_CHECKLIST.map((c) => ({
+      title: c.title,
+      category: c.category,
+      description: c.description,
+      sortOrder: c.sortOrder,
+    })),
+    ...(plan?.checklist ?? []).map((c) => ({
+      title: c.title,
+      category: c.category,
+      description: c.description,
+      sortOrder: c.sortOrder,
+    })),
+  ];
+
   return prisma.$transaction(async (tx) => {
     const project = await tx.project.create({
       data: {
@@ -164,12 +221,15 @@ export async function createProject(input: CreateProjectInput) {
         partnerAName: input.partnerAName?.trim() || null,
         partnerBName: input.partnerBName?.trim() || null,
         region: input.region || null,
-        events: {
-          create: [
-            { type: "ENGAGEMENT", title: "訂婚" },
-            { type: "WEDDING", title: "結婚 / 喜宴" },
-          ],
-        },
+        // Persist wizard signals
+        ...(plan && {
+          wizardData: input.wizardAnswers as Prisma.InputJsonValue,
+          weddingPersonalityKey: plan.personality.key,
+          estimatedGuests: plan.estimatedGuests,
+          estimatedBudgetTwd: plan.budgetTotalTwd,
+          weddingDate: plan.weddingDate ?? null,
+        }),
+        events: { create: eventsCreate },
         members: {
           create: [
             {
@@ -179,20 +239,8 @@ export async function createProject(input: CreateProjectInput) {
             },
           ],
         },
-        budgetCats: {
-          create: DEFAULT_BUDGET_CATEGORIES.map((c) => ({
-            name: c.name,
-            sortOrder: c.sortOrder,
-          })),
-        },
-        checklist: {
-          create: DEFAULT_CHECKLIST.map((c) => ({
-            title: c.title,
-            category: c.category,
-            description: c.description,
-            sortOrder: c.sortOrder,
-          })),
-        },
+        budgetCats: { create: budgetCreate },
+        checklist: { create: checklistCreate },
         timeline: {
           create: DEFAULT_DAY_OF_TIMELINE.map((c) => ({
             scope: "DAY_OF" as const,
@@ -220,8 +268,43 @@ export async function createProject(input: CreateProjectInput) {
             isPublic: true,
           })),
         },
+        // Personality card note (only when wizard was used)
+        ...(plan && plan.notes.length > 0 && {
+          notes: {
+            create: plan.notes.map((n) => ({
+              title: n.title,
+              content: n.body,
+            })),
+          },
+        }),
+        // Personality-aware budget item suggestions
+        // (separate from category creation because BudgetItem needs categoryId)
+        // We populate it in a follow-up step inside the transaction.
       },
     });
+
+    // After project + budget categories exist, attach a suggested
+    // BudgetItem to each category so users see realistic numbers.
+    if (plan) {
+      const cats = await tx.budgetCategory.findMany({
+        where: { projectId: project.id },
+        select: { id: true, name: true },
+      });
+      const byName = new Map(cats.map((c) => [c.name, c.id]));
+      for (const item of plan.budget) {
+        const categoryId = byName.get(item.categoryName);
+        if (!categoryId) continue;
+        await tx.budgetItem.create({
+          data: {
+            categoryId,
+            description: "建議預算（依性格卡計算）",
+            plannedAmount: item.suggestedTwd,
+            actualAmount: 0,
+            notes: `占總預算 ${item.percent}%`,
+          },
+        });
+      }
+    }
 
     return project;
   });

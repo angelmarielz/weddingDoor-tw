@@ -14,8 +14,23 @@ export default function CreateProjectPage() {
       <SiteHeader />
       <main className="flex-1">
         <section className="mx-auto max-w-2xl px-4 sm:px-6 py-16 sm:py-20">
+          <div className="card-soft p-4 mb-8 bg-rouge-tint/30 border-rouge-soft/50 flex items-start gap-3">
+            <span className="text-rouge text-xl flex-shrink-0" aria-hidden>✦</span>
+            <div className="flex-1 text-sm">
+              <div className="font-medium text-ink mb-0.5">
+                先做 3 分鐘婚禮性格測驗？
+              </div>
+              <p className="text-[12.5px] text-ink-soft leading-relaxed">
+                測完會幫你**自動預填整個空間**（事件、預算、針對性提醒），比這裡的空白表單更省事。
+                <a href="/project/wizard" className="text-rouge hover:underline ml-1">
+                  去測驗 →
+                </a>
+              </p>
+            </div>
+          </div>
+
           <p className="text-rouge text-sm tracking-widest mb-3">
-            STEP 1 — 建立你們的婚禮空間
+            建立空白專案（跳過測驗）
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl mb-4">
             為這場婚禮，開一個專屬網址

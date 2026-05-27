@@ -46,6 +46,14 @@ model Project {
   ownerId      String?
   owner        User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
 
+  // Wizard result — what the couple told us before they built the project.
+  // Stored as JSON so we can evolve the question set without migrations.
+  wizardData      Json?
+  weddingPersonalityKey String?
+  estimatedGuests Int?
+  estimatedBudgetTwd Int?
+  weddingDate     DateTime?
+
   members      Member[]
   events       WeddingEvent[]
   families     Family[]

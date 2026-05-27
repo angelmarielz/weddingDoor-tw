@@ -54,7 +54,7 @@ export function Countdown({
 
   return (
     <div
-      className="inline-flex items-center justify-center gap-3 sm:gap-5 px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl bg-white/75 backdrop-blur border border-line-soft shadow-[var(--shadow-soft)]"
+      className="w-full flex items-center justify-between gap-1.5 sm:gap-3 px-3 sm:px-5 py-2.5 sm:py-3.5 rounded-2xl bg-white/75 backdrop-blur border border-line-soft shadow-[var(--shadow-soft)]"
     >
       <Cell value={parts.days} label="Days" sub="天" accent={accent} mounted={mounted} />
       <Sep accent={accent} />
@@ -90,22 +90,20 @@ function Cell({
   mounted?: boolean;
 }) {
   return (
-    <div className="text-center min-w-[44px] sm:min-w-[54px]">
+    <div className="flex-1 min-w-0 text-center">
       <div
-        // Only key by value once mounted, so animation only triggers on real changes
-        // and SSR vs client first render produce identical DOM.
         key={mounted && animateOnChange ? value : undefined}
-        className={`font-serif text-[1.8rem] sm:text-[2.2rem] tabular-nums leading-none ${
+        className={`font-serif text-[1.4rem] sm:text-[1.9rem] tabular-nums leading-none ${
           mounted && animateOnChange ? "wd-countdown-tick" : ""
         }`}
         style={{ color: accent }}
       >
         {String(value).padStart(2, "0")}
       </div>
-      <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] text-ink-soft mt-2">
+      <div className="text-[8.5px] sm:text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-ink-soft mt-1.5 sm:mt-2 truncate">
         {label}
-        <span className="opacity-40 mx-1">·</span>
-        {sub}
+        <span className="opacity-40 mx-1 hidden sm:inline">·</span>
+        <span className="hidden sm:inline">{sub}</span>
       </div>
     </div>
   );
@@ -114,7 +112,7 @@ function Cell({
 function Sep({ accent }: { accent: string }) {
   return (
     <span
-      className="text-xl sm:text-2xl font-serif self-start mt-1 opacity-30"
+      className="text-base sm:text-xl font-serif self-start mt-0.5 sm:mt-1 opacity-30 flex-shrink-0"
       style={{ color: accent }}
       aria-hidden
     >

@@ -52,3 +52,4 @@ public/swe-worker-*.js
 .env*
 .env.production
 deploy-log.txt
+devlog.txt

@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { prisma } from "@/lib/db";
 import { formatTWD } from "@/lib/utils";
+import { getPersonality, type PersonalityKey } from "@/lib/wizard";
 import { WelcomePanel } from "./welcome-panel";
+import { PersonalityBanner } from "./personality-banner";
 import {
   DashHero,
   ModuleSection,
@@ -13,7 +15,7 @@ import {
 
 interface PageProps {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ welcome?: string }>;
+  searchParams: Promise<{ welcome?: string; personality?: string }>;
 }
 
 export default async function ProjectDashboardPage({ params, searchParams }: PageProps) {
@@ -223,9 +225,18 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
     },
   ];
 
+  // Personality banner — show on every load if project has wizardData,
+  // not just on the welcome redirect (so the couple sees it later too).
+  const personalityKey = (sp.personality ??
+    project.weddingPersonalityKey ??
+    null) as PersonalityKey | null;
+  const personality = personalityKey ? getPersonality(personalityKey) : null;
+
   return (
     <div className="space-y-8">
       {sp.welcome ? <WelcomePanel editToken={project.editToken} viewToken={project.viewToken} /> : null}
+
+      {personality && <PersonalityBanner personality={personality} fresh={!!sp.welcome} />}
 
       <DashHero
         couple={coupleLabel}

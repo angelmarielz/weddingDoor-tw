@@ -35,7 +35,7 @@ export default function HomePage() {
             </ul>
 
             <div className="flex flex-wrap gap-3 items-center justify-center">
-              <Button href="/project/create" size="lg">
+              <Button href="/project/wizard" size="lg">
                 {t.cta.start}
               </Button>
               <Button href="/tools" variant="outline" size="lg">
@@ -162,7 +162,7 @@ export default function HomePage() {
             建立後會得到兩個專屬連結：一個能編輯、一個只能瀏覽。
             把編輯連結傳給另一半和爸媽，把瀏覽連結傳給賓客就可以了。
           </p>
-          <Button href="/project/create" size="lg">
+          <Button href="/project/wizard" size="lg">
             {t.cta.start}
           </Button>
         </div>

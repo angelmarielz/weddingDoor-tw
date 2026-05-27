@@ -55,7 +55,7 @@ export async function SiteHeader() {
                 <span className="hidden lg:inline">我的專案</span>
               </Link>
               <Link
-                href="/project/create"
+                href="/project/wizard"
                 className="btn-primary inline-flex items-center px-3 sm:px-4 py-2 rounded-lg text-sm font-medium"
               >
                 {t.nav.start}
@@ -70,7 +70,7 @@ export async function SiteHeader() {
                 登入
               </Link>
               <Link
-                href="/project/create"
+                href="/project/wizard"
                 className="btn-primary inline-flex items-center px-3 sm:px-4 py-2 rounded-lg text-sm font-medium"
               >
                 {t.nav.start}

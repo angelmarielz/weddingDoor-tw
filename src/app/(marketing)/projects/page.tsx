@@ -69,9 +69,15 @@ export default async function ProjectsPage({
             <p className="text-sm text-ink-soft mb-5 max-w-md mx-auto">
               建立你的第一個婚禮專案。免費、不收訂金、隨時可以刪除。
             </p>
-            <Button href="/project/create" size="md">
-              建立婚禮專案
+            <Button href="/project/wizard" size="md">
+              開始性格測驗
             </Button>
+            <a
+              href="/project/create"
+              className="block text-xs text-ink-soft hover:text-rouge mt-3"
+            >
+              或直接建立空白專案 →
+            </a>
           </div>
         ) : (
           <section>
@@ -79,7 +85,7 @@ export default async function ProjectsPage({
               <h2 className="font-serif text-xl">
                 {projects.length} 個婚禮專案
               </h2>
-              <Button href="/project/create" size="sm" variant="outline">
+              <Button href="/project/wizard" size="sm" variant="outline">
                 + 新增專案
               </Button>
             </div>
