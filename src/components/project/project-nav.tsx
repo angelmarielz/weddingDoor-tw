@@ -57,6 +57,7 @@ const GROUPS: NavGroup[] = [
   {
     label: "其他",
     items: [
+      { href: "/capsule",  label: "膠囊",     icon: "💗" },
       { href: "/notes",    label: "筆記",     icon: "📝" },
       { href: "/share",    label: "分享",     icon: "🔗" },
       { href: "/settings", label: "設定",     icon: "⚙️" },

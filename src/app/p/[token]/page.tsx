@@ -5,6 +5,7 @@ import { formatTWD } from "@/lib/utils";
 import { getPersonality, type PersonalityKey } from "@/lib/wizard";
 import { WelcomePanel } from "./welcome-panel";
 import { PersonalityBanner } from "./personality-banner";
+import { MilestoneBanner, WeddingDayOverlay } from "./milestone-banner";
 import {
   DashHero,
   ModuleSection,
@@ -236,6 +237,13 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
     <div className="space-y-8">
       {sp.welcome ? <WelcomePanel editToken={project.editToken} viewToken={project.viewToken} /> : null}
 
+      {weddingDate && (
+        <MilestoneBanner
+          weddingDate={weddingDate}
+          capsuleHref={`/p/${token}/capsule?new=1`}
+        />
+      )}
+
       {personality && <PersonalityBanner personality={personality} fresh={!!sp.welcome} />}
 
       <DashHero
@@ -245,6 +253,15 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
         region={project.region ?? null}
         venue={venue}
       />
+
+      {weddingDate && (
+        <WeddingDayOverlay
+          weddingDate={weddingDate}
+          partnerA={project.partnerAName ?? null}
+          partnerB={project.partnerBName ?? null}
+          capsuleHref={`/p/${token}/capsule?new=1&kind=memo&milestone=event:WEDDING`}
+        />
+      )}
 
       <QuickActions token={token} />
 

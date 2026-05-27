@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { milestoneTier, milestoneLabel, daysSinceWedding } from "@/lib/wedding-day";
 
 interface Parts {
   days: number;
@@ -43,18 +44,43 @@ export function Countdown({
     return () => clearInterval(tick);
   }, [date]);
 
-  // Only check past after mount to avoid SSR/client divergence.
+  // After the wedding date: switch to a "新婚 X 天" forward counter.
   if (mounted && date.getTime() < Date.now()) {
+    const since = daysSinceWedding(date);
     return (
-      <p className="font-serif text-base sm:text-lg" style={{ color: accent }}>
-        婚禮已圓滿完成 ❤
-      </p>
+      <div className="w-full rounded-2xl bg-white/75 backdrop-blur border border-line-soft shadow-[var(--shadow-soft)] px-4 py-3.5 text-center">
+        <div className="text-[10px] uppercase tracking-[0.25em] text-ink-mute mb-1.5">
+          Newlywed · 新婚
+        </div>
+        <div className="flex items-baseline justify-center gap-2">
+          <span
+            className="font-serif text-[2.2rem] tabular-nums leading-none"
+            style={{ color: accent }}
+          >
+            {since}
+          </span>
+          <span className="text-sm text-ink-soft">天</span>
+        </div>
+        <div className="text-[11px] text-ink-soft mt-1.5">
+          婚禮已圓滿完成 ❤
+        </div>
+      </div>
     );
   }
 
+  // Milestone-aware accent on the parent capsule
+  const tier = mounted ? milestoneTier(date) : null;
+  const milestone = tier ? milestoneLabel(tier) : null;
+  // Days <= 7 → highlight ring; specific milestone hits → also highlight
+  const highlight = milestone !== null;
+
   return (
     <div
-      className="w-full flex items-center justify-between gap-1.5 sm:gap-3 px-3 sm:px-5 py-2.5 sm:py-3.5 rounded-2xl bg-white/75 backdrop-blur border border-line-soft shadow-[var(--shadow-soft)]"
+      className={`w-full flex items-center justify-between gap-1.5 sm:gap-3 px-3 sm:px-5 py-2.5 sm:py-3.5 rounded-2xl bg-white/75 backdrop-blur border shadow-[var(--shadow-soft)] transition-colors ${
+        highlight
+          ? "border-rouge/40 ring-2 ring-rouge-soft/50"
+          : "border-line-soft"
+      }`}
     >
       <Cell value={parts.days} label="Days" sub="天" accent={accent} mounted={mounted} />
       <Sep accent={accent} />

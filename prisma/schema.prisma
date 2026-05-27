@@ -69,6 +69,7 @@ model Project {
   websitePages WebsitePage[]
   guestbookEntries GuestbookEntry[]
   flowNodes    FlowNodePosition[]
+  capsuleEntries CapsuleEntry[]
 
   /** Preferred view mode for the project home (flow / list / kanban / calendar). */
   preferredView String? @default("flow")
@@ -98,6 +99,38 @@ model FlowNodePosition {
 
   @@unique([projectId, nodeKey])
   @@index([projectId])
+}
+
+// =====================================================
+// Wedding Capsule (婚禮膠囊) — memory entries
+// =====================================================
+// Each entry is a piece of memory from the journey:
+//  - "memo"      — a short text + optional photo, attached to a milestone or freeform
+//  - "letter"    — a future letter that's locked until openAt
+//  - "milestone" — system-generated marker when a milestone is reached
+//                  (so the timeline view stays visually anchored)
+
+model CapsuleEntry {
+  id            String   @id @default(cuid())
+  projectId     String
+  kind          String   @default("memo")  // memo | letter | milestone
+  title         String?
+  body          String   @default("")
+  photoUrl      String?
+  /** When this entry relates to a known milestone, copy its identifier here.
+   *  e.g. "event:WEDDING", "event:ENGAGEMENT", "checklist:cmp123" */
+  milestoneKey  String?
+  /** Optional tag for who wrote it. "partnerA" | "partnerB" | "both" | "self" */
+  authorTag     String?
+  /** Future letters: locked until openAt is in the past. null = no lock. */
+  openAt        DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([projectId, createdAt])
 }
 
 // =====================================================

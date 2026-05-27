@@ -229,6 +229,17 @@ body {
 .wd-bot-dot:nth-child(2) { animation-delay: 0.15s; }
 .wd-bot-dot:nth-child(3) { animation-delay: 0.3s; }
 
+/* Wedding-day confetti — falling hearts in the overlay */
+@keyframes wd-confetti-heart {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.9; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+.wd-confetti-heart {
+  animation: wd-confetti-heart linear infinite;
+  will-change: transform, opacity;
+}
+
 
 /* Hero stagger — applied directly via animation-delay inline */
 .wd-stagger > * {
