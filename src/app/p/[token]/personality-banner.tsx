@@ -1,5 +1,6 @@
 import type { Personality } from "@/lib/wizard";
 import { cn } from "@/lib/utils";
+import { PersonalityShareButton } from "./personality-share-button";
 
 /**
  * Slim banner shown at the top of the project dashboard when the project
@@ -9,9 +10,11 @@ import { cn } from "@/lib/utils";
 export function PersonalityBanner({
   personality,
   fresh,
+  viewToken,
 }: {
   personality: Personality;
   fresh: boolean;
+  viewToken: string | null;
 }) {
   const accent = personality.accent;
   const toneBg = {
@@ -70,6 +73,7 @@ export function PersonalityBanner({
             </span>
           ))}
         </div>
+        {viewToken && <PersonalityShareButton viewToken={viewToken} />}
       </div>
     </section>
   );

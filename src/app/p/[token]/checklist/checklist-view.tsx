@@ -14,6 +14,7 @@ import {
 } from "@/lib/checklist-phase";
 import {
   addChecklistAction,
+  assignChecklistAction,
   deleteChecklistAction,
   toggleChecklistAction,
 } from "./actions";
@@ -40,10 +41,14 @@ export function ChecklistView({
   token,
   items,
   weddingDate,
+  partnerA,
+  partnerB,
 }: {
   token: string;
   items: Item[];
   weddingDate: Date | null;
+  partnerA: string | null;
+  partnerB: string | null;
 }) {
   const grouped = useMemo(
     () => groupByPhase(items, weddingDate ?? null),
@@ -72,6 +77,8 @@ export function ChecklistView({
           items={list}
           weddingDate={weddingDate}
           token={token}
+          partnerA={partnerA}
+          partnerB={partnerB}
         />
       ))}
       {grouped.length === 0 && (
@@ -154,11 +161,15 @@ function PhaseSection({
   items,
   weddingDate,
   token,
+  partnerA,
+  partnerB,
 }: {
   phase: PhaseMeta;
   items: (Item & { _phase: Classified })[];
   weddingDate: Date | null;
   token: string;
+  partnerA: string | null;
+  partnerB: string | null;
 }) {
   // Inside a phase, sub-group by category, preserving first-seen order
   const byCategory = new Map<string, (Item & { _phase: Classified })[]>();
@@ -204,6 +215,8 @@ function PhaseSection({
                   token={token}
                   item={it}
                   weddingDate={weddingDate}
+                  partnerA={partnerA}
+                  partnerB={partnerB}
                 />
               ))}
             </ul>
@@ -219,10 +232,14 @@ function ItemRow({
   token,
   item,
   weddingDate,
+  partnerA,
+  partnerB,
 }: {
   token: string;
   item: Item & { _phase?: Classified };
   weddingDate: Date | null;
+  partnerA: string | null;
+  partnerB: string | null;
 }) {
   const [pending, start] = useTransition();
 
@@ -238,6 +255,11 @@ function ItemRow({
     if (!confirm(`刪除「${item.title}」？`)) return;
     start(async () => {
       await deleteChecklistAction(token, item.id);
+    });
+  }
+  function assign(value: string | null) {
+    start(async () => {
+      await assignChecklistAction(token, item.id, value);
     });
   }
 
@@ -297,6 +319,49 @@ function ItemRow({
             )}
           </div>
         )}
+        {/* 雙人挑戰 assign chips — appear on hover or when assigned */}
+        <div
+          className={cn(
+            "mt-1 flex items-center gap-1 flex-wrap",
+            item.assignedTo
+              ? "opacity-100"
+              : "opacity-0 group-hover:opacity-100 transition-opacity",
+          )}
+        >
+          <AssignChip
+            label="我"
+            value="partnerA"
+            current={item.assignedTo}
+            disabled={pending}
+            onClick={() => assign(item.assignedTo === "partnerA" ? null : "partnerA")}
+            shortLabel={partnerA ?? "新娘"}
+          />
+          <AssignChip
+            label="對方"
+            value="partnerB"
+            current={item.assignedTo}
+            disabled={pending}
+            onClick={() => assign(item.assignedTo === "partnerB" ? null : "partnerB")}
+            shortLabel={partnerB ?? "新郎"}
+          />
+          <AssignChip
+            label="兩人一起"
+            value="both"
+            current={item.assignedTo}
+            disabled={pending}
+            onClick={() => assign(item.assignedTo === "both" ? null : "both")}
+            shortLabel="兩人一起"
+          />
+          {item.isMilestone && (
+            <span
+              title="完成時會自動解鎖里程碑成就卡"
+              className="text-[10px] text-gold ml-1"
+              aria-label="里程碑任務"
+            >
+              ✦ 里程碑
+            </span>
+          )}
+        </div>
       </div>
       <button
         type="button"
@@ -401,5 +466,47 @@ function QuickAdd({ token, category }: { token: string; category: string }) {
         取消
       </button>
     </form>
+  );
+}
+
+/* ─── Couple-mode assign chip ────────────────────────────── */
+
+function AssignChip({
+  label,
+  shortLabel,
+  value,
+  current,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  shortLabel: string;
+  value: "partnerA" | "partnerB" | "both";
+  current: string | null;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const active = current === value;
+  const toneClass =
+    value === "both"
+      ? "bg-rouge-tint border-rouge/40 text-rouge-deep"
+      : value === "partnerA"
+        ? "bg-plum-soft/70 border-plum/40 text-plum-deep"
+        : "bg-jade-soft/70 border-jade/40 text-jade";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={shortLabel + (active ? "（已指派）" : "")}
+      className={
+        "text-[10.5px] px-1.5 py-0.5 rounded-full border transition-all " +
+        (active
+          ? toneClass + " ring-1 ring-current/30"
+          : "border-line-soft text-ink-mute bg-white/60 hover:border-rouge/30 hover:text-rouge-deep")
+      }
+    >
+      {active ? shortLabel : label}
+    </button>
   );
 }

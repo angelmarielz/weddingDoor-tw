@@ -45,6 +45,18 @@ export async function toggleChecklist(
   });
 }
 
+/** Set the partner tag on a checklist item ("partnerA" | "partnerB" | "both" | null). */
+export async function assignChecklistItem(
+  projectId: string,
+  itemId: string,
+  assignedTo: string | null,
+) {
+  return prisma.checklistItem.update({
+    where: { id: itemId, projectId },
+    data: { assignedTo },
+  });
+}
+
 export async function updateChecklistItem(
   projectId: string,
   itemId: string,

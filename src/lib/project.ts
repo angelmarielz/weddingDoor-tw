@@ -38,23 +38,24 @@ const DEFAULT_CHECKLIST: Array<{
   category: string;
   description?: string;
   sortOrder: number;
+  isMilestone?: boolean;
 }> = [
   // 12 個月前
   { sortOrder: 10, category: "前置", title: "和雙方家長討論婚禮形式與規模" },
-  { sortOrder: 20, category: "前置", title: "排訂婚與結婚日期（含農曆吉日）" },
+  { sortOrder: 20, category: "前置", title: "排訂婚與結婚日期（含農曆吉日）", isMilestone: true },
   { sortOrder: 30, category: "前置", title: "決定主婚人、介紹人 / 媒人" },
   { sortOrder: 40, category: "預算", title: "擬訂總預算與分項預算" },
   // 6-9 個月前
-  { sortOrder: 50, category: "場地", title: "預訂婚宴會館 / 餐廳並付訂金" },
+  { sortOrder: 50, category: "場地", title: "預訂婚宴會館 / 餐廳並付訂金", isMilestone: true },
   { sortOrder: 60, category: "婚紗", title: "選定婚紗公司、簽約並安排試紗" },
-  { sortOrder: 70, category: "婚紗", title: "拍攝婚紗照" },
+  { sortOrder: 70, category: "婚紗", title: "拍攝婚紗照", isMilestone: true },
   { sortOrder: 80, category: "賓客", title: "建立完整賓客名單（含家族分組）" },
   // 3-6 個月前
   { sortOrder: 90, category: "喜餅", title: "選定喜餅口味與數量，安排試吃" },
   { sortOrder: 100, category: "婚紗", title: "預訂新祕與當天造型細節" },
-  { sortOrder: 110, category: "場地", title: "和會館確認菜單、試菜" },
+  { sortOrder: 110, category: "場地", title: "和會館確認菜單、試菜", isMilestone: true },
   { sortOrder: 120, category: "場地", title: "決定婚禮主題與佈置風格" },
-  { sortOrder: 130, category: "賓客", title: "寄送 / 發送喜帖（紙本與電子）" },
+  { sortOrder: 130, category: "賓客", title: "寄送 / 發送喜帖（紙本與電子）", isMilestone: true },
   // 1-2 個月前
   { sortOrder: 140, category: "賓客", title: "追 RSVP，敲定最終出席名單" },
   { sortOrder: 150, category: "場地", title: "完成桌位圖、桌卡與座位卡" },
@@ -68,8 +69,8 @@ const DEFAULT_CHECKLIST: Array<{
   { sortOrder: 220, category: "禮俗", title: "確認迎娶路線、禮車安排" },
   // 婚禮當週
   { sortOrder: 230, category: "前一日", title: "彩排 / 走一次流程" },
-  { sortOrder: 240, category: "當日", title: "新娘秘書化妝、迎娶、進場" },
-  { sortOrder: 250, category: "當日", title: "宴客、敬酒、二進、送客" },
+  { sortOrder: 240, category: "當日", title: "新娘秘書化妝、迎娶、進場", isMilestone: true },
+  { sortOrder: 250, category: "當日", title: "宴客、敬酒、二進、送客", isMilestone: true },
   // 婚禮後
   { sortOrder: 260, category: "後續", title: "歸寧（依習俗）" },
   { sortOrder: 270, category: "後續", title: "紅包對帳、感謝親友" },
@@ -202,6 +203,7 @@ export async function createProject(input: CreateProjectInput) {
       category: c.category,
       description: c.description,
       sortOrder: c.sortOrder,
+      isMilestone: c.isMilestone ?? false,
     })),
     ...(plan?.checklist ?? []).map((c) => ({
       title: c.title,

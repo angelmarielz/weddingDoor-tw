@@ -70,9 +70,15 @@ model Project {
   guestbookEntries GuestbookEntry[]
   flowNodes    FlowNodePosition[]
   capsuleEntries CapsuleEntry[]
+  milestoneCards MilestoneCard[]
 
   /** Preferred view mode for the project home (flow / list / kanban / calendar). */
   preferredView String? @default("flow")
+
+  /** When did the couple first meet? Drives the 「認識第 X 天」 badge on dashboard. */
+  metKnownAt    DateTime?
+  /** Sweet-question answers — stored as flexible JSON so we can evolve the question set. */
+  funFactsData  Json?
 
   @@index([ownerId])
 }
@@ -131,6 +137,44 @@ model CapsuleEntry {
 
   @@index([projectId])
   @@index([projectId, createdAt])
+}
+
+// =====================================================
+// MilestoneCard (里程碑成就卡) — auto-unlocked collectible cards
+// =====================================================
+// Generated automatically when:
+//  - A WeddingEvent date passes (one card per event)
+//  - A ChecklistItem with isMilestone=true is marked done
+//  - System achievements: first done, every 10th, full category complete
+//
+// One card per source — sourceKey is unique per project for idempotency.
+
+model MilestoneCard {
+  id          String   @id @default(cuid())
+  projectId   String
+  /** Stable source key, e.g. "event:WEDDING", "checklist:cmpxxx", "achievement:first_done" */
+  sourceKey   String
+  /** Card type: event | checklist | achievement */
+  kind        String   @default("event")
+  /** Visual emoji on the card front */
+  emoji       String   @default("✨")
+  title       String
+  subtitle    String?
+  /** Who completed it: "partnerA" | "partnerB" | "both" | "system" */
+  completedBy String   @default("system")
+  /** Accent colour: rouge | plum | gold | jade */
+  tone        String   @default("rouge")
+  /** When the card was unlocked (visible to user) */
+  unlockedAt  DateTime @default(now())
+  /** When the underlying milestone actually happened (event date or checklist doneAt) */
+  occurredAt  DateTime?
+  /** Optional short note the user attached after the card was unlocked */
+  noteFromCouple String?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, sourceKey])
+  @@index([projectId])
 }
 
 // =====================================================
@@ -402,6 +446,10 @@ model ChecklistItem {
   done         Boolean  @default(false)
   doneAt       DateTime?
   assigneeId   String?
+  /** Couple-mode partner tag: "partnerA" | "partnerB" | "both" | null = unassigned. */
+  assignedTo   String?
+  /** Whether finishing this item unlocks a milestone card in the album. */
+  isMilestone  Boolean  @default(false)
   sortOrder    Int      @default(0)
 
   project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)

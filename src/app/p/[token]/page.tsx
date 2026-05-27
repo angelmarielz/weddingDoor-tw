@@ -6,6 +6,8 @@ import { getPersonality, type PersonalityKey } from "@/lib/wizard";
 import { WelcomePanel } from "./welcome-panel";
 import { PersonalityBanner } from "./personality-banner";
 import { MilestoneBanner, WeddingDayOverlay } from "./milestone-banner";
+import { DaysSinceMetBadge } from "./days-met-badge";
+import { FunFactsModal, FunFactsRibbon } from "./fun-facts";
 import {
   DashHero,
   ModuleSection,
@@ -42,6 +44,9 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
     noteCount,
     menuCount,
     events,
+    checklistAssignedCount,
+    checklistAssignedBothCount,
+    cardCount,
   ] = await Promise.all([
     prisma.guest.count({ where: { projectId: project.id } }),
     prisma.guest.count({
@@ -85,6 +90,13 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
       where: { projectId: project.id, type: { in: ["WEDDING", "ENGAGEMENT"] } },
       orderBy: { date: "asc" },
     }),
+    prisma.checklistItem.count({
+      where: { projectId: project.id, assignedTo: { not: null } },
+    }),
+    prisma.checklistItem.count({
+      where: { projectId: project.id, assignedTo: "both" },
+    }),
+    prisma.milestoneCard.count({ where: { projectId: project.id } }),
   ]);
 
   const weddingDate = events.find((e) => e.type === "WEDDING")?.date ?? null;
@@ -97,11 +109,27 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
   const checklistPercent =
     checklistTotal > 0 ? Math.round((checklistDone / checklistTotal) * 100) : 0;
   const rsvpPercent = guestCount > 0 ? Math.round((rsvpYes / guestCount) * 100) : 0;
-  const netGift = (giftInAgg._sum.amount ?? 0) - (giftOutAgg._sum.amount ?? 0);
 
   const coupleLabel =
     [project.partnerAName, project.partnerBName].filter(Boolean).join(" & ") ||
     "新人姓名待設定";
+
+  // 神隊友指數：what % of checklist items are assigned to someone
+  // (single partner or both). 100% = fully divided up, 0% = nobody owns anything.
+  const teammateIndex =
+    checklistTotal > 0
+      ? Math.round((checklistAssignedCount / checklistTotal) * 100)
+      : 0;
+  const bothPercent =
+    checklistTotal > 0
+      ? Math.round((checklistAssignedBothCount / checklistTotal) * 100)
+      : 0;
+
+  const funFactsRaw = project.funFactsData as Record<string, string> | null;
+  const showFunFactsModal =
+    funFactsRaw === null || funFactsRaw === undefined;
+  const funFactsForRibbon =
+    funFactsRaw && !("_dismissed" in funFactsRaw) ? funFactsRaw : null;
 
   /* ── Module cards with live data ──────────────────────────── */
 
@@ -244,15 +272,31 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
         />
       )}
 
-      {personality && <PersonalityBanner personality={personality} fresh={!!sp.welcome} />}
+      {personality && (
+        <PersonalityBanner
+          personality={personality}
+          fresh={!!sp.welcome}
+          viewToken={project.viewToken}
+        />
+      )}
 
-      <DashHero
-        couple={coupleLabel}
-        weddingDate={weddingDate}
-        engagementDate={engagementDate}
-        region={project.region ?? null}
-        venue={venue}
-      />
+      <div className="relative">
+        <DashHero
+          couple={coupleLabel}
+          weddingDate={weddingDate}
+          engagementDate={engagementDate}
+          region={project.region ?? null}
+          venue={venue}
+        />
+        <DaysSinceMetBadge
+          token={token}
+          metKnownAt={project.metKnownAt ? project.metKnownAt.toISOString() : null}
+        />
+      </div>
+
+      {funFactsForRibbon && <FunFactsRibbon answers={funFactsForRibbon} />}
+
+      <FunFactsModal token={token} open={showFunFactsModal} />
 
       {weddingDate && (
         <WeddingDayOverlay
@@ -265,7 +309,7 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
 
       <QuickActions token={token} />
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <section className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <VisualStat
           label="賓客 RSVP"
           icon="💌"
@@ -297,15 +341,25 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
           percent={budgetPercent}
         />
         <VisualStat
-          label="紅包淨額"
-          icon="🧧"
-          tone="plum"
-          value={netGift !== 0 ? formatTWD(netGift) : "—"}
+          label="神隊友指數"
+          icon="💑"
+          tone="rouge"
+          value={checklistTotal > 0 ? `${teammateIndex}%` : "—"}
           sub={
-            giftInAgg._count > 0
-              ? `收 ${giftInAgg._count} 筆 ・ 出 ${giftOutAgg._count} 筆`
-              : "尚未紀錄"
+            checklistTotal > 0
+              ? bothPercent > 0
+                ? `兩人共擔 ${bothPercent}% · 已分工 ${teammateIndex}%`
+                : "任務未分工 — 試試在清單上指派"
+              : "尚未列待辦"
           }
+          percent={teammateIndex}
+        />
+        <VisualStat
+          label="成就卡"
+          icon="🎴"
+          tone="plum"
+          value={cardCount > 0 ? `${cardCount} 張` : "—"}
+          sub={cardCount > 0 ? "完成里程碑會自動解鎖" : "勾完里程碑任務就會發卡"}
         />
       </section>
 

@@ -55,7 +55,13 @@ export default async function ChecklistPage({ params }: PageProps) {
 
       <AddChecklistForm token={token} />
 
-      <ChecklistView token={token} items={items} weddingDate={weddingDate} />
+      <ChecklistView
+        token={token}
+        items={items}
+        weddingDate={weddingDate}
+        partnerA={project.partnerAName ?? null}
+        partnerB={project.partnerBName ?? null}
+      />
     </div>
   );
 }
