@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_TC, Noto_Serif_TC, Fira_Sans, Cormorant_Garamond } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { t } from "@/messages/zh-TW";
 import { WeddingBot } from "@/components/site/wedding-bot";
@@ -96,6 +98,8 @@ export default function RootLayout({
         {children}
         <WeddingBot />
         <InstallPrompt />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
