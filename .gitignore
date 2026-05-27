@@ -47,6 +47,7 @@ public/uploads/
 public/sw.js
 public/sw.js.map
 public/swe-worker-*.js
+public/swe-worker-*.js.map
 
 .vercel
 .env*

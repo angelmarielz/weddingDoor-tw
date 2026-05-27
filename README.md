@@ -281,6 +281,69 @@ src/
 
 ## Changelog（依工作階段）
 
+### 第十六批 · 拖曳式婚禮流程圖 + 多視圖切換（P1）
+
+把整個婚禮籌備變成一張可以拖、可以連、可以縮放的「節點圖」，並提供另外兩種視圖（看板 / 日曆）讓不同習慣的人都能用同一份資料。
+
+新增：
+- `src/lib/flow-builder.ts` — 純函式 `buildFlow(sources)`，從現有的 events / checklist / budgetCats / members / timeline + 已存的節點位置，自動派生 React Flow 用的 `nodes[]` + `edges[]`。
+  - 節點型別：milestone（六邊形里程碑）、task（矩形任務）、decision（菱形決策）、budget（金額圓圈）、person（頭像）、reminder（虛線提醒）。
+  - 邊自動連線：訂婚 → 結婚 → 歸寧 主鏈、同分類 checklist 串連、各分類最後一項回連結婚日。
+- `src/lib/flow-layout.ts` — 用 `dagre` 算 LR 排版，回傳 `Map<id, {x,y}>`。
+- `src/app/p/[token]/flow/` — 流程圖主頁
+  - `nodes/index.tsx` — 6 個節點 React 元件，依 `data.tone` 上色（rouge/plum/gold/jade/ink）
+  - `flow-canvas.tsx` — React Flow 畫布，含 MiniMap、Controls、拖曳即存（80ms debounce）、「整理畫面」一鍵自動排版、「重設位置」清空儲存
+  - `actions.ts` — `saveNodePositionAction` / `saveLayoutAction` / `resetLayoutAction` / `setPreferredViewAction`
+- `src/app/p/[token]/kanban/` — 三欄看板（未開始 / 進行中 / 已完成），自動把逾期項目歸到「進行中」
+- `src/app/p/[token]/calendar/` — 月曆視圖，prev/next 月份切換，event + checklist 雙來源
+- `src/app/p/[token]/view-switcher.tsx` — 4 種視圖切換 pill（流程圖 / 清單 / 看板 / 日曆）
+
+Schema 變更：
+- 新增 `FlowNodePosition` model（per-project 儲存使用者拖曳後的節點位置）
+- `Project.preferredView` 欄位（記住使用者偏好的視圖）
+
+→ 同一份資料 4 種看法：愛圖形的人用流程圖、習慣 todo 的用看板、長輩用清單、行事曆派用日曆。
+
+→ 流程圖支援拖曳/縮放/MiniMap/連線/自動排版/位置永久儲存，不需登入即可協作（拖完隔天回來位置還在）。
+
+→ 看板自動把「已過 due 但未完成」的歸到進行中欄，符合人類「過期就是還在做」的直覺。
+
+→ 因為流程圖節點是從現有 events / checklist / budget / members **派生**的（不是另外存一份），原本的清單頁、預算頁、賓客頁改了東西，回流程圖就會自動反映，不會資料分裂。
+
+---
+
+### 第十五批 · 婚禮性格測驗 Wizard + 自動預填（Phase A）
+
+在建立婚禮專案前，先讓使用者跑一個 14 題、3 分鐘的「婚禮性格測驗」，結束時產出「婚禮性格卡」（6 種原型：經典傳統派 / 極簡現代派 / 戶外輕奢派對型 / 海外婚禮型 / 公證+補請型 / 純儀式無宴客型），然後依答案自動預填整個專案。
+
+新增：
+- `src/lib/wizard.ts` — 14 題分 4 大類（基本資訊 / 結構性決策 / 風格偏好 / 資源條件），含 branching `skip` 邏輯。
+  - `calculatePersonality(answers)` 依答案決定性格原型
+  - `buildPrefillPlan(answers)` 純函式，回傳要塞進 createProject 的 events / budget / checklist / 估計人數 / 婚期
+- `src/app/project/wizard/` — Wizard 路由
+  - `wizard-client.tsx` — intro → asking → result 三段式狀態機
+  - 進度條 + 預期剩餘時間（「剩 X 分鐘」比「剩 X 題」更有感）
+  - localStorage `wd_wizard_answers_v1` 中斷可續填
+  - 每題附「為什麼問這個？」提示
+  - 結束產出可分享的「婚禮性格卡」
+- `src/app/p/[token]/personality-banner.tsx` — 專案主頁的性格 banner，4 種色調對應不同原型
+
+Schema 變更：
+- `Project.wizardData JSON` — 完整保存 wizard 答案
+- `Project.weddingPersonalityKey` — 性格原型 key
+- `Project.estimatedGuests` / `estimatedBudgetTwd` / `weddingDate` — 從 wizard 萃取的關鍵欄位
+
+行為變更：
+- 首頁 hero / header / `/projects` 的「建立婚禮專案」按鈕全部 default 指向 `/project/wizard`
+- 「直接建立空白專案」連結保留在 wizard intro 頁面，沒人被強迫填問卷
+- `createProject` 收到 `wizardAnswers` 時：自動依性格替換 default events / budget split / 加上對應 checklist addon、建立性格 note
+
+→ 6 種性格原型 + 預算分配建議 + 提醒項目，幫你少踩雷。
+
+→ 完整保留「不填問卷直接建專案」的入口，舊使用者體驗不受影響。
+
+---
+
 ### 第十四批 · 法務 + SEO 補洞
 
 把 footer 一直連著的 404 連結補齊，順便加上 SEO 基本盤與 OG 社群分享卡。

@@ -68,8 +68,36 @@ model Project {
   notes        Note[]
   websitePages WebsitePage[]
   guestbookEntries GuestbookEntry[]
+  flowNodes    FlowNodePosition[]
+
+  /** Preferred view mode for the project home (flow / list / kanban / calendar). */
+  preferredView String? @default("flow")
 
   @@index([ownerId])
+}
+
+// =====================================================
+// Flow chart — saved positions per node
+// =====================================================
+// Nodes themselves are derived on-the-fly from existing data
+// (events, checklist, budget, vendors, members). Only the x/y
+// position is persisted, keyed by a stable string id.
+
+model FlowNodePosition {
+  id        String   @id @default(cuid())
+  projectId String
+  /** Stable id constructed from source type + DB id, e.g. "checklist:cmp123" */
+  nodeKey   String
+  x         Float
+  y         Float
+  /** Whether the user pinned this node (otherwise auto-layout can move it). */
+  pinned    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, nodeKey])
+  @@index([projectId])
 }
 
 // =====================================================

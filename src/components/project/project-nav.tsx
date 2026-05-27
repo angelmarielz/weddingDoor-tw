@@ -18,7 +18,10 @@ type NavGroup = {
 const GROUPS: NavGroup[] = [
   {
     label: "",
-    items: [{ href: "", label: "總覽", icon: "🏡" }],
+    items: [
+      { href: "",      label: "總覽",    icon: "🏡" },
+      { href: "/flow", label: "流程圖",  icon: "🌐" },
+    ],
   },
   {
     label: "籌備",
@@ -27,6 +30,13 @@ const GROUPS: NavGroup[] = [
       { href: "/budget",    label: "預算",     icon: "💰" },
       { href: "/gifts",     label: "紅包",     icon: "🧧" },
       { href: "/checklist", label: "清單",     icon: "✅" },
+    ],
+  },
+  {
+    label: "視圖",
+    items: [
+      { href: "/kanban",   label: "看板",   icon: "📑" },
+      { href: "/calendar", label: "日曆",   icon: "📅" },
     ],
   },
   {
