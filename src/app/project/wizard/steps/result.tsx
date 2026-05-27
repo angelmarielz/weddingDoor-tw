@@ -7,8 +7,19 @@ import { cn } from "@/lib/utils";
 import {
   calculatePersonality,
   buildPrefillPlan,
+  type PersonalityKey,
   type WizardAnswers,
 } from "@/lib/wizard";
+
+/** Stable display order — used to render「No. 02 / 06」style archetype index. */
+const PERSONALITY_ORDER: PersonalityKey[] = [
+  "classic_traditional",
+  "minimal_modern",
+  "outdoor_party",
+  "destination",
+  "civil_intimate",
+  "small_ceremony",
+];
 
 export function ResultStep({
   answers,
@@ -44,22 +55,55 @@ export function ResultStep({
   const [ownerName, setOwnerName] = useState("");
 
   const accent = personality.accent;
-  const toneRing = {
-    rouge: "ring-rouge-soft/60",
-    plum: "ring-plum-soft/60",
-    gold: "ring-gold/30",
-    jade: "ring-jade/30",
+  const archetypeIndex = PERSONALITY_ORDER.indexOf(personality.key) + 1;
+  const archetypeNo = String(archetypeIndex).padStart(2, "0");
+
+  // Tone palettes for the card
+  const tone = {
+    rouge: {
+      ring: "ring-rouge-soft/70",
+      bg: "from-rouge-tint/85 via-paper to-plum-soft/35",
+      band: "from-rouge via-rouge-deep to-plum",
+      halo: "from-rouge-tint via-rouge-soft to-rouge-tint",
+      stamp: "border-rouge/30 text-rouge-deep",
+      accent: "text-rouge-deep",
+      pill: "bg-rouge/8 text-rouge-deep border-rouge/20",
+    },
+    plum: {
+      ring: "ring-plum-soft/70",
+      bg: "from-plum-soft/55 via-paper to-rouge-tint/55",
+      band: "from-plum via-plum-deep to-rouge",
+      halo: "from-plum-soft via-rouge-tint to-plum-soft",
+      stamp: "border-plum/30 text-plum-deep",
+      accent: "text-plum-deep",
+      pill: "bg-plum/8 text-plum-deep border-plum/20",
+    },
+    gold: {
+      ring: "ring-gold/35",
+      bg: "from-gold-soft/55 via-paper to-rouge-tint/40",
+      band: "from-gold via-rouge to-plum",
+      halo: "from-gold-soft via-paper-deep to-gold-soft",
+      stamp: "border-gold/35 text-gold",
+      accent: "text-gold",
+      pill: "bg-gold/10 text-gold border-gold/25",
+    },
+    jade: {
+      ring: "ring-jade/35",
+      bg: "from-jade-soft/55 via-paper to-plum-soft/35",
+      band: "from-jade via-gold to-rouge",
+      halo: "from-jade-soft via-paper-deep to-jade-soft",
+      stamp: "border-jade/35 text-jade",
+      accent: "text-jade",
+      pill: "bg-jade/10 text-jade border-jade/25",
+    },
   }[accent];
-  const toneBg = {
-    rouge: "from-rouge-tint via-paper-deep/40 to-plum-soft/40",
-    plum: "from-plum-soft/40 via-paper-deep/40 to-rouge-tint",
-    gold: "from-gold-soft/50 via-paper-deep/40 to-rouge-tint",
-    jade: "from-jade-soft/50 via-paper-deep/40 to-plum-soft/40",
-  }[accent];
+
+  const today = new Date();
+  const dateStamp = `${today.getFullYear()} · ${String(today.getMonth() + 1).padStart(2, "0")} · ${String(today.getDate()).padStart(2, "0")}`;
 
   return (
     <div className="animate-fade-in">
-      <div className="text-center mb-6">
+      <div className="text-center mb-7">
         <span className="text-[10.5px] uppercase tracking-[0.22em] text-ink-mute">
           測驗結果 · Wedding Personality
         </span>
@@ -68,81 +112,188 @@ export function ResultStep({
         </h2>
       </div>
 
-      {/* Personality Card */}
-      <div
+      {/* ─── Personality Card ─── */}
+      <article
         className={cn(
-          "relative rounded-3xl border border-line ring-4 p-7 sm:p-9 overflow-hidden",
-          toneRing,
+          "relative rounded-[28px] border border-line/80 ring-[6px] overflow-hidden",
+          "shadow-[0_24px_48px_-24px_rgba(42,35,41,0.18),0_2px_4px_rgba(42,35,41,0.04)]",
+          tone.ring,
         )}
       >
+        {/* Top accent band */}
         <div
           className={cn(
-            "absolute inset-0 bg-gradient-to-br opacity-80 pointer-events-none",
-            toneBg,
+            "absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r",
+            tone.band,
           )}
         />
-        <div className="relative text-center">
-          <div className="text-6xl mb-3 leading-none" aria-hidden>
-            {personality.emoji}
-          </div>
-          <h3 className="font-serif text-[1.8rem] sm:text-[2.2rem] leading-tight text-ink mb-3">
-            {personality.title}
-          </h3>
-          <p className="text-[14px] text-ink-soft leading-relaxed max-w-md mx-auto mb-5">
-            {personality.blurb}
-          </p>
+        {/* Bottom accent band */}
+        <div
+          className={cn(
+            "absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r",
+            tone.band,
+          )}
+        />
+        {/* Soft tonal background */}
+        <div
+          className={cn(
+            "absolute inset-0 bg-gradient-to-br opacity-90 pointer-events-none",
+            tone.bg,
+          )}
+        />
+        {/* Paper texture wash (extremely subtle) */}
+        <div
+          className="absolute inset-0 opacity-[0.04] pointer-events-none mix-blend-multiply"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 30% 20%, rgba(42,35,41,0.6) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(42,35,41,0.4) 0%, transparent 45%)",
+          }}
+        />
 
-          <div className="grid grid-cols-3 gap-3 max-w-md mx-auto mb-5">
-            <div className="bg-white/60 backdrop-blur rounded-xl px-2.5 py-2.5 border border-line-soft">
-              <div className="text-[10px] uppercase tracking-wider text-ink-mute mb-1">
-                建議籌備
-              </div>
-              <div className="text-[14px] font-medium text-ink leading-tight">
-                {personality.prepMonths.min}-{personality.prepMonths.max}{" "}
-                <span className="text-[11px] text-ink-soft">個月</span>
-              </div>
+        {/* Corner ornaments */}
+        <CornerOrnament className={cn("top-4 left-4", tone.accent)} />
+        <CornerOrnament
+          className={cn("top-4 right-4 rotate-90", tone.accent)}
+        />
+        <CornerOrnament
+          className={cn("bottom-4 left-4 -rotate-90", tone.accent)}
+        />
+        <CornerOrnament
+          className={cn("bottom-4 right-4 rotate-180", tone.accent)}
+        />
+
+        <div className="relative px-6 sm:px-10 pt-9 pb-7 sm:pt-12 sm:pb-9">
+          {/* ─ Header row: archetype number + label ─ */}
+          <div className="flex items-center justify-between mb-7">
+            <div
+              className={cn(
+                "inline-flex items-center gap-2 px-2.5 py-1 rounded-full border bg-white/60 backdrop-blur",
+                tone.stamp,
+              )}
+            >
+              <span className="text-[9px] uppercase tracking-[0.2em] font-medium">
+                Archetype
+              </span>
+              <span className="text-[11px] font-serif tabular-nums">
+                № {archetypeNo} / 06
+              </span>
             </div>
-            <div className="bg-white/60 backdrop-blur rounded-xl px-2.5 py-2.5 border border-line-soft">
-              <div className="text-[10px] uppercase tracking-wider text-ink-mute mb-1">
-                預算區間
-              </div>
-              <div className="text-[14px] font-medium text-ink leading-tight tabular-nums">
-                {(personality.budgetTwd.min / 10000).toFixed(0)}-
-                {(personality.budgetTwd.max / 10000).toFixed(0)}
-                <span className="text-[11px] text-ink-soft">萬</span>
-              </div>
-            </div>
-            <div className="bg-white/60 backdrop-blur rounded-xl px-2.5 py-2.5 border border-line-soft">
-              <div className="text-[10px] uppercase tracking-wider text-ink-mute mb-1">
-                預估賓客
-              </div>
-              <div className="text-[14px] font-medium text-ink leading-tight tabular-nums">
-                {guestEstimate}{" "}
-                <span className="text-[11px] text-ink-soft">人</span>
-              </div>
+            <div className="text-[9px] uppercase tracking-[0.22em] text-ink-mute font-medium">
+              WeddingDoor
             </div>
           </div>
 
-          <div className="text-left bg-white/55 backdrop-blur rounded-xl px-4 py-3 border border-line-soft">
-            <div className="text-[10.5px] uppercase tracking-wider text-ink-mute mb-2">
-              ⚠ Top 3 容易踩雷的事
+          {/* ─ Emoji halo + Title ─ */}
+          <div className="text-center mb-6">
+            <div className="relative inline-flex items-center justify-center mb-4">
+              <div
+                className={cn(
+                  "absolute inset-0 -m-2 rounded-full blur-xl opacity-70 bg-gradient-to-br",
+                  tone.halo,
+                )}
+                aria-hidden
+              />
+              <div
+                className={cn(
+                  "relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/75 backdrop-blur",
+                  "ring-1 ring-line border border-white/80 shadow-[var(--shadow-soft)]",
+                  "flex items-center justify-center text-[3.6rem] sm:text-[4rem] leading-none",
+                )}
+              >
+                <span aria-hidden>{personality.emoji}</span>
+              </div>
             </div>
-            <ol className="space-y-1.5">
+            <h3 className="font-serif text-[2rem] sm:text-[2.4rem] leading-[1.1] text-ink tracking-tight">
+              {personality.title}
+            </h3>
+            <FloralDivider className={tone.accent} />
+            <p className="text-[13.5px] sm:text-[14px] text-ink-soft leading-[1.7] max-w-md mx-auto">
+              {personality.blurb}
+            </p>
+          </div>
+
+          {/* ─ Stats row (no boxes — clean editorial layout) ─ */}
+          <div className="relative bg-white/55 backdrop-blur rounded-2xl border border-line-soft px-3 sm:px-5 py-4 mb-5">
+            <div className="grid grid-cols-3 divide-x divide-line/70">
+              <StatCol
+                label="建議籌備"
+                value={`${personality.prepMonths.min}–${personality.prepMonths.max}`}
+                unit="個月"
+                tone={tone.accent}
+              />
+              <StatCol
+                label="預算區間"
+                value={`${Math.round(personality.budgetTwd.min / 10000)}–${Math.round(personality.budgetTwd.max / 10000)}`}
+                unit="萬"
+                tone={tone.accent}
+              />
+              <StatCol
+                label="預估賓客"
+                value={String(guestEstimate)}
+                unit="人"
+                tone={tone.accent}
+              />
+            </div>
+          </div>
+
+          {/* ─ Top 3 watchouts ─ */}
+          <div
+            className={cn(
+              "relative rounded-2xl border bg-white/55 backdrop-blur px-5 py-4",
+              "border-line-soft",
+            )}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <div
+                className={cn(
+                  "inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.18em] font-medium",
+                  tone.accent,
+                )}
+              >
+                <span aria-hidden>⚠</span>
+                <span>Top 3 容易踩雷</span>
+              </div>
+              <span className="text-[9.5px] uppercase tracking-[0.2em] text-ink-mute">
+                先看這些
+              </span>
+            </div>
+            <ol className="space-y-2">
               {personality.watchouts.map((w, i) => (
                 <li
                   key={w}
-                  className="text-[12.5px] text-ink leading-relaxed flex items-start gap-2"
+                  className="text-[13px] text-ink leading-snug flex items-start gap-3"
                 >
-                  <span className="text-rouge font-medium tabular-nums">
-                    {String(i + 1).padStart(2, "0")}
+                  <span
+                    className={cn(
+                      "flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-serif tabular-nums font-semibold mt-0.5",
+                      "bg-white border",
+                      tone.stamp,
+                    )}
+                  >
+                    {i + 1}
                   </span>
-                  <span>{w}</span>
+                  <span className="pt-px">{w}</span>
                 </li>
               ))}
             </ol>
           </div>
+
+          {/* ─ Footer signature ─ */}
+          <div className="mt-6 pt-4 border-t border-line/60 flex items-center justify-between flex-wrap gap-2">
+            <span className="text-[10px] uppercase tracking-[0.22em] text-ink-mute font-medium">
+              Issued · {dateStamp}
+            </span>
+            <span
+              className={cn(
+                "text-[10px] uppercase tracking-[0.18em] font-medium",
+                tone.accent,
+              )}
+            >
+              ✦ WeddingDoor.tw ✦
+            </span>
+          </div>
         </div>
-      </div>
+      </article>
 
       {/* What we'll prefill */}
       <div className="mt-6 mb-7 card-soft p-4 sm:p-5">
@@ -252,5 +403,74 @@ export function ResultStep({
         匿名建立，連結就是憑證
       </p>
     </div>
+  );
+}
+
+/* ─── Decorative sub-components ────────────────────────────── */
+
+function StatCol({
+  label,
+  value,
+  unit,
+  tone,
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  tone: string;
+}) {
+  return (
+    <div className="text-center px-2">
+      <div className="text-[9.5px] uppercase tracking-[0.18em] text-ink-mute mb-1.5 font-medium">
+        {label}
+      </div>
+      <div className="flex items-baseline justify-center gap-1">
+        <span
+          className={cn(
+            "font-serif text-[1.5rem] sm:text-[1.7rem] leading-none tabular-nums tracking-tight",
+            tone,
+          )}
+        >
+          {value}
+        </span>
+        <span className="text-[10.5px] text-ink-soft">{unit}</span>
+      </div>
+    </div>
+  );
+}
+
+function FloralDivider({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center gap-3 my-4 opacity-70",
+        className,
+      )}
+      aria-hidden
+    >
+      <span className="h-px w-12 bg-current" />
+      <span className="text-[10px]">✦</span>
+      <span className="h-px w-12 bg-current" />
+    </div>
+  );
+}
+
+function CornerOrnament({ className }: { className?: string }) {
+  // Small L-shaped corner bracket, evokes a printed card frame.
+  return (
+    <svg
+      className={cn("absolute w-5 h-5 opacity-50", className)}
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M2 8V2H8"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <circle cx="2" cy="2" r="1" fill="currentColor" />
+    </svg>
   );
 }
