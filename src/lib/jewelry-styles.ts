@@ -213,6 +213,8 @@ export function calculateStyle(
 /* ─── 品牌推薦 ─── */
 
 export interface Brand {
+  /** URL-safe slug, lowercase, hyphen-separated. Stable across renames. */
+  slug: string;
   name: string;
   /** Country / heritage */
   origin: string;
@@ -228,11 +230,18 @@ export interface Brand {
   signature: string;
   /** Whether they have Taiwan boutique */
   twPresence: "boutique" | "department" | "online" | "none";
+  /** Optional extended editorial fields (rendered on detail page) */
+  legacy?: string;
+  /** 3-5 short bullet points about distinctive features */
+  whyChoose?: string[];
+  /** Notable historical / cultural references — public info only, no endorsements */
+  notable?: string;
 }
 
 export const BRANDS: Brand[] = [
   /* CLASSIC */
   {
+    slug: "tiffany",
     name: "Tiffany & Co.",
     origin: "美國",
     since: 1837,
@@ -241,8 +250,19 @@ export const BRANDS: Brand[] = [
     tier: 4,
     signature: "Tiffany Setting / Tiffany True",
     twPresence: "boutique",
+    legacy:
+      "1837 年由 Charles Lewis Tiffany 創立於紐約。1886 年發明的「Tiffany Setting」 (六爪鑲) 把鑽石高高托起讓光線最大化，定義了現代訂婚戒的視覺語言。1961 年電影《第凡內早餐》讓品牌名聲達到流行文化高峰。2021 年被 LVMH 收購。",
+    whyChoose: [
+      "六爪鑲的發明者，最經典的訂婚戒視覺",
+      "Tiffany Blue 包裝本身就是符號",
+      "保證 buy-back 政策，未來可加值更換",
+      "全球 300+ 門市，台灣 6 間專櫃",
+    ],
+    notable:
+      "1961 年電影《第凡內早餐》讓 Tiffany 成為流行文化符號。2021 年被 LVMH 集團以 158 億美元收購。",
   },
   {
+    slug: "cartier",
     name: "Cartier",
     origin: "法國",
     since: 1847,
@@ -253,6 +273,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "harry-winston",
     name: "Harry Winston",
     origin: "美國",
     since: 1932,
@@ -263,6 +284,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "mikimoto",
     name: "Mikimoto",
     origin: "日本",
     since: 1893,
@@ -275,6 +297,7 @@ export const BRANDS: Brand[] = [
 
   /* MODERN */
   {
+    slug: "forevermark",
     name: "De Beers Forevermark",
     origin: "英國",
     since: 1888,
@@ -285,6 +308,7 @@ export const BRANDS: Brand[] = [
     twPresence: "department",
   },
   {
+    slug: "bvlgari",
     name: "Bvlgari",
     origin: "義大利",
     since: 1884,
@@ -295,6 +319,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "niessing",
     name: "Niessing",
     origin: "德國",
     since: 1873,
@@ -305,6 +330,7 @@ export const BRANDS: Brand[] = [
     twPresence: "online",
   },
   {
+    slug: "lin-shiao-tung",
     name: "林曉同 Lin Shiao-Tung",
     origin: "台灣",
     since: 2002,
@@ -317,6 +343,7 @@ export const BRANDS: Brand[] = [
 
   /* VINTAGE */
   {
+    slug: "buccellati",
     name: "Buccellati",
     origin: "義大利",
     since: 1919,
@@ -327,6 +354,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "chaumet",
     name: "Chaumet",
     origin: "法國",
     since: 1780,
@@ -337,6 +365,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "chaumet-liens",
     name: "Chaumet Liens",
     origin: "法國",
     since: 1780,
@@ -347,6 +376,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "boucheron",
     name: "Boucheron",
     origin: "法國",
     since: 1858,
@@ -359,6 +389,7 @@ export const BRANDS: Brand[] = [
 
   /* LUXE */
   {
+    slug: "graff",
     name: "Graff",
     origin: "英國",
     since: 1953,
@@ -369,6 +400,7 @@ export const BRANDS: Brand[] = [
     twPresence: "online",
   },
   {
+    slug: "vca",
     name: "Van Cleef & Arpels",
     origin: "法國",
     since: 1906,
@@ -379,6 +411,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "chopard",
     name: "Chopard",
     origin: "瑞士",
     since: 1860,
@@ -391,6 +424,7 @@ export const BRANDS: Brand[] = [
 
   /* INDIVIDUAL */
   {
+    slug: "repossi",
     name: "Repossi",
     origin: "義大利 → 法國",
     since: 1920,
@@ -401,6 +435,7 @@ export const BRANDS: Brand[] = [
     twPresence: "online",
   },
   {
+    slug: "vania-leles",
     name: "Vania Leles",
     origin: "英國",
     since: 2011,
@@ -411,6 +446,7 @@ export const BRANDS: Brand[] = [
     twPresence: "online",
   },
   {
+    slug: "hum",
     name: "Hum",
     origin: "韓國",
     since: 2013,
@@ -421,6 +457,7 @@ export const BRANDS: Brand[] = [
     twPresence: "online",
   },
   {
+    slug: "jing-hua-wen-wan",
     name: "鏡花文翫",
     origin: "台灣",
     since: 2014,
@@ -433,6 +470,7 @@ export const BRANDS: Brand[] = [
 
   /* ORIENTAL */
   {
+    slug: "tasaki",
     name: "Tasaki",
     origin: "日本",
     since: 1954,
@@ -443,6 +481,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "chow-tai-fook",
     name: "周大福 Chow Tai Fook",
     origin: "香港",
     since: 1929,
@@ -453,6 +492,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "chow-sang-sang",
     name: "點睛品 Chow Sang Sang",
     origin: "香港",
     since: 1934,
@@ -463,6 +503,7 @@ export const BRANDS: Brand[] = [
     twPresence: "boutique",
   },
   {
+    slug: "tasaki-ginza",
     name: "銀座田崎 Tasaki Ginza",
     origin: "日本",
     since: 1954,

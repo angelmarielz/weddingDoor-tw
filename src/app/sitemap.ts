@@ -56,6 +56,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: s.priority,
   }));
 
+  // Diamond shape detail pages
+  const { DIAMOND_SHAPES } = await import("@/lib/diamond");
+  const shapeEntries: MetadataRoute.Sitemap = DIAMOND_SHAPES.map((sh) => ({
+    url: `${base}/learn/diamond/shape/${sh.key}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  // Brand detail pages — both jewelry and bridal
+  const { getAllBrandRecords } = await import("@/lib/brand-detail");
+  const brandEntries: MetadataRoute.Sitemap = getAllBrandRecords().map((b) => ({
+    url: `${base}/learn/brand/${b.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+
+  // Dress style result pages
+  const { DRESS_ARCHETYPES } = await import("@/lib/dress-styles");
+  const dressEntries: MetadataRoute.Sitemap = [
+    { url: `${base}/dress-style`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 },
+    ...Object.keys(DRESS_ARCHETYPES).map((k) => ({
+      url: `${base}/dress-style/result/${k}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+  ];
+
   // Vendor detail pages — publicly accessible
   let vendorEntries: MetadataRoute.Sitemap = [];
   try {
@@ -74,5 +104,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // DB unreachable during build — fall back to just static
   }
 
-  return [...staticEntries, ...vendorEntries];
+  return [...staticEntries, ...shapeEntries, ...brandEntries, ...dressEntries, ...vendorEntries];
 }

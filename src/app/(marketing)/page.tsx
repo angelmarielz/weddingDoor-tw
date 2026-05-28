@@ -4,7 +4,9 @@ import { Countdown } from "@/components/website/countdown";
 import { t } from "@/messages/zh-TW";
 import { FOUR_C, DIAMOND_TRIVIA } from "@/lib/diamond";
 import { STYLE_ARCHETYPES } from "@/lib/jewelry-styles";
+import { DRESS_ARCHETYPES } from "@/lib/dress-styles";
 import { getRandomTerms, categoryEmoji, categoryLabel } from "@/lib/glossary";
+import { SCENARIOS } from "@/lib/scenarios";
 
 // Hardcoded demo wedding date for the marketing dashboard mock
 const DEMO_WEDDING_DATE = new Date("2027-04-18T11:30:00+08:00");
@@ -137,8 +139,14 @@ export default function HomePage() {
       {/* ============================ Style Quiz ============================ */}
       <JewelryStyleSection />
 
+      {/* ============================ Dress Style Quiz ============================ */}
+      <DressStyleSection />
+
       {/* ============================ Glossary + Trivia ============================ */}
       <GlossarySection />
+
+      {/* ============================ Scenarios ============================ */}
+      <ScenariosSection />
 
       {/* ============================ Trust ============================ */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
@@ -748,6 +756,107 @@ function GlossarySection() {
         >
           逛完整術語百科 →
         </Link>
+      </div>
+    </section>
+  );
+}
+
+function DressStyleSection() {
+  const styles = Object.values(DRESS_ARCHETYPES);
+  return (
+    <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
+      <div className="text-center mb-12">
+        <span className="pill pill-plum mb-4">👗 Bridal Style</span>
+        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+          找到你的婚紗風格
+        </h2>
+        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+          公主夢幻、簡約現代、復古浪漫、東方韻味 — 6 題 90 秒，找到適合你的婚紗品牌。
+        </p>
+      </div>
+
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 max-w-4xl mx-auto mb-10">
+        {styles.map((a) => (
+          <div
+            key={a.key}
+            className="text-center bg-paper border border-line-soft rounded-xl p-3 hover:border-rouge/40 transition-colors"
+          >
+            <div className={`text-3xl mb-1.5 ${TONE_TEXT_SUB[a.tone]}`}>
+              {a.emoji}
+            </div>
+            <div className="text-[11.5px] font-medium text-ink leading-tight">
+              {a.title.replace("派", "")}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="text-center">
+        <Link
+          href="/dress-style"
+          className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
+        >
+          開始測驗 →
+        </Link>
+        <p className="mt-3 text-[11.5px] text-ink-mute">
+          22 個婚紗品牌資料庫，從台灣本土到國際高訂線
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function ScenariosSection() {
+  return (
+    <section className="relative py-20 sm:py-24">
+      <div className="absolute inset-0 bg-paper-cool/70 pointer-events-none" />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="text-center mb-12">
+          <span className="pill pill-jade mb-4">✦ 情境範例</span>
+          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+            別人的婚禮這樣安排
+          </h2>
+          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+            4 對新人各有不同的需求與顧慮。這些故事呈現的是「如果你跟他們情況相似，可能會怎麼用」。
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-5">
+          {SCENARIOS.map((s) => (
+            <article
+              key={s.couple}
+              className={`relative rounded-2xl border border-line ring-2 overflow-hidden p-5 bg-gradient-to-br ${TONE_BG_SUB[s.tone]} ${
+                s.tone === "rouge" ? "ring-rouge-soft/40" :
+                s.tone === "plum"  ? "ring-plum-soft/40" :
+                s.tone === "gold"  ? "ring-gold/25" : "ring-jade/25"
+              }`}
+            >
+              <div className="flex items-start gap-3 mb-3">
+                <div className={`text-3xl ${TONE_TEXT_SUB[s.tone]}`}>{s.emoji}</div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-serif text-lg text-ink leading-tight">{s.couple}</h3>
+                  <p className="text-[11.5px] text-ink-soft mt-0.5">
+                    {s.region} · {s.weddingMonth}
+                  </p>
+                </div>
+              </div>
+              <p className="text-[13.5px] text-ink leading-[1.85] italic mb-3 font-serif">
+                「{s.story}」
+              </p>
+              <div className="space-y-1.5 pt-3 border-t border-line/50">
+                <div className="text-[10.5px] text-ink-mute uppercase tracking-wider">使用功能</div>
+                <div className="text-[12px] text-ink">{s.featureHighlight}</div>
+              </div>
+              <div className="mt-2 text-[11.5px] text-ink-soft italic leading-relaxed">
+                💡 {s.takeaway}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p className="text-[10.5px] text-ink-mute text-center mt-6 italic">
+          ※ 上述為情境範例，非真實使用者見證。新人姓名、地區、月份皆為虛構。
+        </p>
       </div>
     </section>
   );
