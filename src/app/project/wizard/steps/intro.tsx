@@ -74,8 +74,15 @@ export function IntroStep({
         開始測驗
       </Button>
 
-      <div className="mt-5 flex items-center justify-center gap-3 text-[11px] text-ink-mute">
+      <div className="mt-5 flex items-center justify-center gap-3 flex-wrap text-[11px] text-ink-mute">
         <span>3 分鐘 ・ 12-14 題</span>
+        <span>・</span>
+        <a
+          href="/project/wizard/dual"
+          className="hover:text-plum-deep transition-colors text-plum-deep"
+        >
+          👫 想和另一半一起做？開啟雙人模式 →
+        </a>
         <span>・</span>
         <a href="/project/create" className="hover:text-rouge transition-colors">
           跳過測驗，直接建立空白專案 →

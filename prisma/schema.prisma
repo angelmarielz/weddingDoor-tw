@@ -742,3 +742,40 @@ model Testimonial {
 
   @@index([isApproved, createdAt])
 }
+
+// =====================================================
+// WizardSession — D6 雙人 wizard
+// =====================================================
+// Two partners can fill the project-creation wizard independently via
+// a shareable link, then resolve conflicts before the project is created.
+//
+// Lifecycle:
+//   1. Inviter starts at /project/wizard/dual → creates session
+//   2. Shareable link /project/wizard/dual/{id}?role=A (for inviter)
+//      and /project/wizard/dual/{id}?role=B (for partner) is generated
+//   3. Each fills the same QUESTIONS — answers autosave per role
+//   4. When both clicked done, /merge shows conflicts side-by-side
+//   5. Final merged answers create a Project (projectId is then set
+//      so subsequent visits to /merge land on the project dashboard)
+
+model WizardSession {
+  id              String    @id @default(cuid())
+  /** Inviter (role A) display name — shown so each side knows whose answers they're seeing */
+  inviterName     String?
+  /** Partner (role B) display name */
+  partnerName     String?
+  /** Inviter's answers as accumulated. JSON shape = WizardAnswers (Record<questionId, string | string[]>) */
+  inviterAnswers  Json      @default("{}")
+  /** Partner's answers (same shape) */
+  partnerAnswers  Json      @default("{}")
+  /** When inviter clicked「我填好了」 */
+  inviterDoneAt   DateTime?
+  /** When partner clicked「我填好了」 */
+  partnerDoneAt   DateTime?
+  /** Project created from this session — set on final merge submit. After this, /merge redirects to dashboard. */
+  projectId       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([createdAt])
+}
