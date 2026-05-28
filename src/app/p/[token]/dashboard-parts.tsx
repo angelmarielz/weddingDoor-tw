@@ -1,11 +1,21 @@
-"use client";
-
 import Link from "next/link";
 import { Countdown } from "@/components/website/countdown";
 import { cn } from "@/lib/utils";
-import { getLunarInfo, weddingVerdict } from "@/lib/lunar";
 
 type Tone = "rouge" | "plum" | "gold" | "jade";
+
+/**
+ * Subset of `LunarInfo` we actually render on the hero. Receiving a plain
+ * object lets the dashboard remain a server component — without this prop,
+ * the file would need `"use client"` to call `getLunarInfo`, which would
+ * static-pull the ~150 KB lunar-typescript library into the client bundle.
+ */
+export type HeroLunarInfo = {
+  lunarShort: string;
+  chongAnimal: string | null;
+  verdictText: string;
+  verdictTone: "jade" | "rouge" | "gold" | "ink";
+};
 
 const TONE: Record<
   Tone,
@@ -49,12 +59,14 @@ export function DashHero({
   engagementDate,
   region,
   venue,
+  lunarInfo,
 }: {
   couple: string;
   weddingDate: Date | null;
   engagementDate: Date | null;
   region: string | null;
   venue: string | null;
+  lunarInfo: HeroLunarInfo | null;
 }) {
   return (
     <section className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-rouge-tint via-paper to-plum-soft/40 px-6 sm:px-10 py-8 sm:py-10">
@@ -108,7 +120,7 @@ export function DashHero({
                 </span>
               </div>
               <Countdown target={weddingDate} accent="#a23a4a" />
-              <LunarSubLine date={weddingDate} />
+              {lunarInfo && <LunarSubLine info={lunarInfo} />}
             </div>
           </div>
         )}
@@ -117,9 +129,7 @@ export function DashHero({
   );
 }
 
-function LunarSubLine({ date }: { date: Date }) {
-  const info = getLunarInfo(date);
-  const v = weddingVerdict(info);
+function LunarSubLine({ info }: { info: HeroLunarInfo }) {
   return (
     <div className="mt-2.5 pt-2 border-t border-line-soft text-[10.5px] flex items-center justify-between gap-2 flex-wrap">
       <span className="text-ink-soft">
@@ -128,14 +138,14 @@ function LunarSubLine({ date }: { date: Date }) {
       <span
         className={cn(
           "px-1.5 py-0.5 rounded-full font-medium",
-          v.tone === "jade"
+          info.verdictTone === "jade"
             ? "bg-jade-soft/70 text-jade"
-            : v.tone === "rouge"
+            : info.verdictTone === "rouge"
               ? "bg-rouge-soft text-rouge-deep"
               : "bg-paper-deep text-ink-soft",
         )}
       >
-        {v.text}
+        {info.verdictText}
       </span>
     </div>
   );

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { requireProjectByEditToken as req } from "@/lib/project";
-import { notifyProject } from "@/lib/realtime";
 import {
   assignSeat,
   autoLayoutTables,
@@ -37,7 +36,6 @@ export async function addTableAction(
     capacity: parseCap(fd.get("capacity")),
   });
   revalidatePath(`/p/${token}/seating`);
-  notifyProject(p.id, "seating");
 }
 
 export async function deleteTableAction(
@@ -48,7 +46,6 @@ export async function deleteTableAction(
   const p = await req(token);
   await deleteTable(p.id, chartId, tableId);
   revalidatePath(`/p/${token}/seating`);
-  notifyProject(p.id, "seating");
 }
 
 export async function updateTableAction(
@@ -63,7 +60,6 @@ export async function updateTableAction(
     ...(fd.has("shape") && { shape: parseShape(fd.get("shape")) }),
   });
   revalidatePath(`/p/${token}/seating`);
-  notifyProject(p.id, "seating");
 }
 
 export async function assignSeatAction(
@@ -74,7 +70,6 @@ export async function assignSeatAction(
   const p = await req(token);
   await assignSeat(p.id, seatId, guestId);
   revalidatePath(`/p/${token}/seating`);
-  notifyProject(p.id, "seating");
 }
 
 export async function moveTableAction(
@@ -86,7 +81,6 @@ export async function moveTableAction(
   const p = await req(token);
   await moveTable(p.id, tableId, x, y);
   // Don't revalidate on every drag step — only notify so other clients can poll
-  notifyProject(p.id, "seating");
   return { ok: true };
 }
 
@@ -94,5 +88,4 @@ export async function autoLayoutAction(token: string, chartId: string) {
   const p = await req(token);
   await autoLayoutTables(p.id, chartId);
   revalidatePath(`/p/${token}/seating`);
-  notifyProject(p.id, "seating");
 }

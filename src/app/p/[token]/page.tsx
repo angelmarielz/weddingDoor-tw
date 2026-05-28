@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { prisma } from "@/lib/db";
 import { formatTWD } from "@/lib/utils";
+import { getLunarInfo, weddingVerdict } from "@/lib/lunar";
 import { getPersonality, type PersonalityKey } from "@/lib/wizard";
 import { WelcomePanel } from "./welcome-panel";
 import { PersonalityBanner } from "./personality-banner";
@@ -13,6 +14,7 @@ import {
   ModuleSection,
   QuickActions,
   VisualStat,
+  type HeroLunarInfo,
   type ModuleCardProps,
 } from "./dashboard-parts";
 
@@ -121,6 +123,20 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
   const weddingDate = events.find((e) => e.type === "WEDDING")?.date ?? null;
   const engagementDate = events.find((e) => e.type === "ENGAGEMENT")?.date ?? null;
   const venue = events.find((e) => e.type === "WEDDING")?.venueName ?? null;
+
+  // Server-compute the hero's lunar sub-line so that dashboard-parts.tsx
+  // stays a server component and lunar-typescript never ships to the client.
+  let heroLunarInfo: HeroLunarInfo | null = null;
+  if (weddingDate) {
+    const info = getLunarInfo(weddingDate);
+    const v = weddingVerdict(info);
+    heroLunarInfo = {
+      lunarShort: info.lunarShort,
+      chongAnimal: info.chongAnimal,
+      verdictText: v.text,
+      verdictTone: v.tone,
+    };
+  }
 
   const planned = budgetPlanned._sum.plannedAmount ?? 0;
   const actual = budgetActual._sum.actualAmount ?? 0;
@@ -306,6 +322,7 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
           engagementDate={engagementDate}
           region={project.region ?? null}
           venue={venue}
+          lunarInfo={heroLunarInfo}
         />
         <DaysSinceMetBadge
           token={token}

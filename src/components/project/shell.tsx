@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Project } from "@prisma/client";
-import { RealtimeSync } from "@/components/project/realtime-sync";
 import { ProjectTopNav } from "@/components/project/project-nav";
 import { WorkspaceBody } from "@/components/project/workspace-body";
 import { getCurrentUser } from "@/lib/auth";
@@ -24,7 +23,6 @@ export async function ProjectShell({
 
   return (
     <div className="min-h-screen flex flex-col bg-paper-deep/30">
-      <RealtimeSync token={token} />
 
       {/* Thin top bar — workspace chrome */}
       <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-line">
