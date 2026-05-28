@@ -452,3 +452,95 @@ html { scroll-behavior: smooth; }
   }
   html { scroll-behavior: auto; }
 }
+
+/* ─────────────────────────────────────────────────────────────────
+   P-Eld 長輩友善檢視模式 (Elder-friendly view)
+
+   Activated on a per-page basis by setting `data-elder="true"` on the
+   page root. Only used on public-facing pages (`/w/[slug]`,
+   `/invite/[rsvpToken]`, `/r/[rsvpToken]`).
+
+   Goal: easier reading for older relatives — bump base font ~15%,
+   raise contrast on muted text, ensure all tap targets ≥ 44px,
+   slightly enlarge form controls.
+   ───────────────────────────────────────────────────────────────── */
+html:has([data-elder="true"]) {
+  /* Bump rem base so all Tailwind rem-based sizes scale up ~15% */
+  font-size: 18.4px;
+}
+
+[data-elder="true"] .text-ink-soft {
+  color: var(--color-ink) !important;
+  opacity: 0.95;
+}
+[data-elder="true"] .text-ink-mute {
+  color: var(--color-ink-soft) !important;
+}
+
+/* Bump the smallest arbitrary px sizes so chips / labels stay readable */
+[data-elder="true"] [class*="text-[10px]"],
+[data-elder="true"] [class*="text-[10.5px]"],
+[data-elder="true"] [class*="text-[11px]"],
+[data-elder="true"] [class*="text-[11.5px]"] {
+  font-size: 0.85rem !important;
+  letter-spacing: 0 !important;
+}
+[data-elder="true"] [class*="text-[12px]"],
+[data-elder="true"] [class*="text-[12.5px]"] {
+  font-size: 0.95rem !important;
+}
+
+/* Tap targets — pills, buttons, links inside the elder region */
+[data-elder="true"] button,
+[data-elder="true"] a.pill,
+[data-elder="true"] .pill,
+[data-elder="true"] input[type="submit"] {
+  min-height: 44px;
+}
+
+/* Form controls */
+[data-elder="true"] input,
+[data-elder="true"] select,
+[data-elder="true"] textarea {
+  font-size: 1.05rem;
+  min-height: 44px;
+}
+
+/* Increase line height for paragraphs and main copy */
+[data-elder="true"] p,
+[data-elder="true"] li,
+[data-elder="true"] dd,
+[data-elder="true"] figcaption {
+  line-height: 1.8;
+}
+
+/* Floating toggle button — pinned bottom-right, doesn't shrink in elder mode */
+.wd-elder-toggle {
+  position: fixed;
+  right: clamp(0.75rem, 3vw, 1.5rem);
+  bottom: clamp(0.75rem, 3vw, 1.5rem);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--color-line, #e8e0d8);
+  color: var(--color-ink, #1f1416);
+  font-size: 0.9rem;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.wd-elder-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.2);
+}
+[data-elder="true"] .wd-elder-toggle {
+  background: #1f1416;
+  color: #fdf9f5;
+  font-size: 1rem;
+  min-height: 48px;
+}

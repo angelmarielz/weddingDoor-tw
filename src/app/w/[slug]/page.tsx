@@ -22,6 +22,8 @@ import {
   SectionHeading,
   SectionDivider,
 } from "@/components/website/section-heading";
+import { ElderModeToggle } from "@/components/website/elder-mode-toggle";
+import { getElderMode } from "@/lib/elder-mode";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -56,6 +58,8 @@ export default async function PublicWeddingSite({ params }: PageProps) {
   const { slug } = await params;
   const data = await getPublicWebsite(slug);
   if (!data) notFound();
+
+  const elderMode = await getElderMode();
 
   const { project, pages } = data;
   const themeColor = project.themeColor ?? "#d3577a";
@@ -102,6 +106,7 @@ export default async function PublicWeddingSite({ params }: PageProps) {
 
   return (
     <div
+      data-elder={elderMode ? "true" : undefined}
       className={`min-h-screen bg-paper wd-theme-${themeStyle}`}
       style={
         {
@@ -111,6 +116,7 @@ export default async function PublicWeddingSite({ params }: PageProps) {
         } as React.CSSProperties
       }
     >
+      <ElderModeToggle active={elderMode} />
       <PublicNav
         coupleLabel={coupleLabel}
         accent={themeColor}

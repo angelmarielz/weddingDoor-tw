@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { Countdown } from "@/components/website/countdown";
+import { ElderModeToggle } from "@/components/website/elder-mode-toggle";
+import { getElderMode } from "@/lib/elder-mode";
 
 export const metadata = {
   title: "婚禮邀請",
@@ -21,6 +23,7 @@ const EVENT_LABEL: Record<string, string> = {
 
 export default async function InvitePage({ params }: PageProps) {
   const { rsvpToken } = await params;
+  const elderMode = await getElderMode();
   const guest = await prisma.guest.findUnique({
     where: { rsvpToken },
     include: {
@@ -51,6 +54,7 @@ export default async function InvitePage({ params }: PageProps) {
 
   return (
     <div
+      data-elder={elderMode ? "true" : undefined}
       className="min-h-screen flex items-center justify-center px-4 py-10 sm:py-16"
       style={{
         background: project.coverPhoto
@@ -58,6 +62,7 @@ export default async function InvitePage({ params }: PageProps) {
           : `radial-gradient(at 30% 20%, ${themeColor}22, transparent 55%), radial-gradient(at 70% 80%, ${themeColor}1a, transparent 60%), #fbf8f4`,
       }}
     >
+      <ElderModeToggle active={elderMode} />
       <article className="w-full max-w-[520px]">
         <div
           className="relative rounded-[20px] bg-white shadow-[0_40px_80px_-20px_rgba(31,26,22,0.25)] overflow-hidden"

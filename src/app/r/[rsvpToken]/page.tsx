@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { findGuestByRsvpToken } from "@/lib/rsvp";
 import { formatDateTW } from "@/lib/utils";
 import { RsvpForm } from "./rsvp-form";
+import { ElderModeToggle } from "@/components/website/elder-mode-toggle";
+import { getElderMode } from "@/lib/elder-mode";
 
 interface PageProps {
   params: Promise<{ rsvpToken: string }>;
@@ -14,6 +16,7 @@ export const metadata = {
 
 export default async function RsvpPage({ params }: PageProps) {
   const { rsvpToken } = await params;
+  const elderMode = await getElderMode();
   const guest = await findGuestByRsvpToken(rsvpToken);
   if (!guest) notFound();
 
@@ -29,7 +32,11 @@ export default async function RsvpPage({ params }: PageProps) {
   const submitted = !!guest.rsvpAt;
 
   return (
-    <main className="min-h-screen bg-paper-grain py-12 sm:py-16">
+    <main
+      data-elder={elderMode ? "true" : undefined}
+      className="min-h-screen bg-paper-grain py-12 sm:py-16"
+    >
+      <ElderModeToggle active={elderMode} />
       <div className="mx-auto max-w-xl px-4 sm:px-6">
         <div className="text-center mb-10">
           <div className="font-serif text-4xl text-rouge mb-3">囍</div>
