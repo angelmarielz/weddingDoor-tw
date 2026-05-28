@@ -1,20 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import {
   createTimelineEvent,
   deleteTimelineEvent,
   insertTimelineAfter,
   updateTimelineEvent,
 } from "@/lib/schedule";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function numOrNull(v: FormDataEntryValue | null) {
   if (v == null || v === "") return null;

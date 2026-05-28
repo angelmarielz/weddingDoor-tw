@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import {
   newEditToken,
@@ -328,10 +330,28 @@ export async function createProject(input: CreateProjectInput) {
   });
 }
 
-export async function findProjectByEditToken(token: string) {
+/**
+ * Look up a project by its edit token. Wrapped in `React.cache` so that
+ * every server component (layout + page + nested helpers) within a single
+ * request shares one Neon round-trip instead of N. Server actions can call
+ * this freely; `cache()` is per-request so different tokens don't collide.
+ */
+export const findProjectByEditToken = cache(async (token: string) => {
   return prisma.project.findUnique({ where: { editToken: token } });
-}
+});
 
-export async function findProjectByViewToken(token: string) {
+export const findProjectByViewToken = cache(async (token: string) => {
   return prisma.project.findUnique({ where: { viewToken: token } });
+});
+
+/**
+ * Shared helper used by every server action under `/p/[token]/*`. Returns
+ * the project or redirects to `/` (preserving the prior per-file `req()`
+ * behaviour exactly — we intentionally do NOT change to `notFound()` here
+ * because that's a UX decision still pending review).
+ */
+export async function requireProjectByEditToken(token: string) {
+  const project = await findProjectByEditToken(token);
+  if (!project) redirect("/");
+  return project;
 }

@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as requireEdit } from "@/lib/project";
 import {
   createCategory,
   createItem,
@@ -12,12 +11,6 @@ import {
   updateItem,
 } from "@/lib/budget";
 import type { PaymentStatus } from "@prisma/client";
-
-async function requireEdit(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function num(v: FormDataEntryValue | null) {
   if (v == null || v === "") return 0;
@@ -41,12 +34,14 @@ export async function addCategoryAction(token: string, fd: FormData) {
   if (!name) return;
   await createCategory(p.id, name);
   revalidatePath(`/p/${token}/budget`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function deleteCategoryAction(token: string, categoryId: string) {
   const p = await requireEdit(token);
   await deleteCategory(p.id, categoryId);
   revalidatePath(`/p/${token}/budget`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function renameCategoryAction(
@@ -59,6 +54,7 @@ export async function renameCategoryAction(
     name: String(fd.get("name") ?? ""),
   });
   revalidatePath(`/p/${token}/budget`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function addItemAction(
@@ -79,6 +75,7 @@ export async function addItemAction(
     notes: String(fd.get("notes") ?? ""),
   });
   revalidatePath(`/p/${token}/budget`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function updateItemAction(
@@ -103,10 +100,12 @@ export async function updateItemAction(
   if (fd.has("notes")) patch.notes = String(fd.get("notes"));
   await updateItem(p.id, itemId, patch);
   revalidatePath(`/p/${token}/budget`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function deleteItemAction(token: string, itemId: string) {
   const p = await requireEdit(token);
   await deleteItem(p.id, itemId);
   revalidatePath(`/p/${token}/budget`);
+  revalidatePath(`/p/${token}`);
 }

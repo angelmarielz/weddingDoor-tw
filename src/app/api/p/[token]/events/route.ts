@@ -1,4 +1,4 @@
-import { findProjectByEditToken, findProjectByViewToken } from "@/lib/project";
+import { prisma } from "@/lib/db";
 import { subscribeProject } from "@/lib/realtime";
 
 export const runtime = "nodejs";
@@ -16,8 +16,12 @@ export async function GET(
 ) {
   const { token } = await params;
 
-  let project = await findProjectByEditToken(token);
-  if (!project) project = await findProjectByViewToken(token);
+  // Single query that accepts either token shape — view-token holders
+  // previously paid for two findUniques (edit lookup miss → view lookup hit).
+  const project = await prisma.project.findFirst({
+    where: { OR: [{ editToken: token }, { viewToken: token }] },
+    select: { id: true },
+  });
   if (!project) {
     return new Response("not_found", { status: 404 });
   }

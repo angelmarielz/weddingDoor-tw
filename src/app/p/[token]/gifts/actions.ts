@@ -1,20 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import {
   createGift,
   deleteGift,
   updateGift,
 } from "@/lib/gifts";
 import type { EventType, GiftDirection } from "@prisma/client";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function parseEventType(v: FormDataEntryValue | null): EventType | null {
   const s = String(v ?? "").trim();
@@ -48,6 +41,7 @@ export async function addGiftAction(token: string, fd: FormData) {
     receivedAt: parseDate(fd.get("receivedAt")) ?? new Date(),
   });
   revalidatePath(`/p/${token}/gifts`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function updateGiftAction(
@@ -62,10 +56,12 @@ export async function updateGiftAction(
   if (fd.has("guestId")) patch.guestId = String(fd.get("guestId")) || null;
   await updateGift(p.id, giftId, patch);
   revalidatePath(`/p/${token}/gifts`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function deleteGiftAction(token: string, giftId: string) {
   const p = await req(token);
   await deleteGift(p.id, giftId);
   revalidatePath(`/p/${token}/gifts`);
+  revalidatePath(`/p/${token}`);
 }

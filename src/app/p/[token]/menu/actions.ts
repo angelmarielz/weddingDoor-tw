@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import {
   createMenuCourse,
   deleteMenuCourse,
@@ -10,12 +9,6 @@ import {
   updateMenuCourse,
 } from "@/lib/menu";
 import type { EventType } from "@prisma/client";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function parseEventType(v: FormDataEntryValue | null): EventType {
   const s = String(v ?? "WEDDING") as EventType;
@@ -37,6 +30,7 @@ export async function addMenuCourseAction(token: string, fd: FormData) {
     eventType: parseEventType(fd.get("eventType")),
   });
   revalidatePath(`/p/${token}/menu`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function updateMenuCourseAction(
@@ -52,12 +46,14 @@ export async function updateMenuCourseAction(
     containsAllergen: String(fd.get("containsAllergen") ?? ""),
   });
   revalidatePath(`/p/${token}/menu`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function deleteMenuCourseAction(token: string, courseId: string) {
   const p = await req(token);
   await deleteMenuCourse(p.id, courseId);
   revalidatePath(`/p/${token}/menu`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function moveMenuCourseAction(
@@ -68,4 +64,5 @@ export async function moveMenuCourseAction(
   const p = await req(token);
   await reorderMenuCourse(p.id, courseId, direction);
   revalidatePath(`/p/${token}/menu`);
+  revalidatePath(`/p/${token}`);
 }

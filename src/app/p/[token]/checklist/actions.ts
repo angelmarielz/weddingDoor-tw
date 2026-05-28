@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import { prisma } from "@/lib/db";
 import {
   assignChecklistItem,
@@ -13,6 +12,7 @@ import {
 } from "@/lib/schedule";
 import {
   buildSnapshot,
+  applyToggle,
   detectNewlyUnlocked,
   achievementToCardData,
 } from "@/lib/achievements";
@@ -20,12 +20,6 @@ import {
   checklistItemToCard,
   unlockCard,
 } from "@/lib/milestone-card";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function dateOrNull(v: FormDataEntryValue | null) {
   const s = String(v ?? "").trim();
@@ -79,12 +73,10 @@ export async function toggleChecklistAction(
     );
   }
 
-  // Snapshot AFTER
-  const itemsAfter = await prisma.checklistItem.findMany({
-    where: { projectId: p.id },
-    select: { done: true, category: true },
-  });
-  const after = buildSnapshot(itemsAfter);
+  // Compute the AFTER snapshot from the BEFORE snapshot + the toggle delta —
+  // saves a second 「SELECT done, category FROM ChecklistItem」 round-trip
+  // (potentially hundreds of rows on a mature project).
+  const after = applyToggle(before, updated.category ?? null, done);
 
   // Detect newly-unlocked achievement cards + mint them
   const unlocked = detectNewlyUnlocked(

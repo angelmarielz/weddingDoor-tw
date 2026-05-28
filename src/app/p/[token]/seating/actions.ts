@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import { notifyProject } from "@/lib/realtime";
 import {
   assignSeat,
@@ -13,12 +12,6 @@ import {
   renameTable,
 } from "@/lib/seating";
 import type { TableShape } from "@prisma/client";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function parseShape(v: FormDataEntryValue | null): TableShape {
   const s = String(v ?? "ROUND") as TableShape;

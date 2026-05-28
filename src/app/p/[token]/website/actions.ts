@@ -1,17 +1,10 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import { prisma } from "@/lib/db";
 import { upsertWebsitePage, type PageKey } from "@/lib/website";
 import type { Prisma } from "@prisma/client";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function rev(token: string, slug: string) {
   revalidatePath(`/p/${token}/website`);

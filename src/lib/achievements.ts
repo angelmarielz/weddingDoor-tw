@@ -52,6 +52,29 @@ export function buildSnapshot(items: Pick<ChecklistItem, "done" | "category">[])
 }
 
 /**
+ * Apply a single toggle to an existing snapshot — pure local update so we
+ * don't have to re-query the entire checklist twice per click. The category
+ * is the *previous* category of the toggled item (the toggle itself never
+ * changes the category, only `done`).
+ */
+export function applyToggle(
+  before: ChecklistSnapshot,
+  category: string | null,
+  toggledTo: boolean,
+): ChecklistSnapshot {
+  const cat = category ?? "其他";
+  const delta = toggledTo ? 1 : -1;
+  const byCategory = new Map(before.byCategory);
+  const prev = byCategory.get(cat) ?? { total: 0, done: 0 };
+  byCategory.set(cat, { total: prev.total, done: prev.done + delta });
+  return {
+    total: before.total,
+    done: before.done + delta,
+    byCategory,
+  };
+}
+
+/**
  * Detect which achievements just transitioned from "not achieved" to "achieved".
  * @param toggledCategory the category of the item that was just toggled (so we
  *                       can check category_complete)

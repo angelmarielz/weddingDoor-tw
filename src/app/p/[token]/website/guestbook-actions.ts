@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import { prisma } from "@/lib/db";
 import {
   createGuestbookEntry,
@@ -10,12 +9,6 @@ import {
   setGuestbookEntryApproval,
   findGuestsByName,
 } from "@/lib/guestbook";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 /* ---------------- Admin (editor) actions ---------------- */
 

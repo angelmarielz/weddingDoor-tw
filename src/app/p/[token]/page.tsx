@@ -31,12 +31,10 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
     guestCount,
     rsvpYes,
     rsvpPending,
-    budgetPlanned,
-    budgetActual,
-    giftInAgg,
-    giftOutAgg,
-    checklistDone,
-    checklistTotal,
+    budgetSums,
+    giftAggsByDirection,
+    checklistDoneAggs,
+    checklistAssignedAggs,
     timelineCount,
     tableCount,
     seatedCount,
@@ -44,8 +42,6 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
     noteCount,
     menuCount,
     events,
-    checklistAssignedCount,
-    checklistAssignedBothCount,
     cardCount,
   ] = await Promise.all([
     prisma.guest.count({ where: { projectId: project.id } }),
@@ -58,26 +54,30 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
     prisma.guest.count({
       where: { projectId: project.id, rsvpWedding: "PENDING" },
     }),
+    // Combined budget sums: 1 aggregate replaces 2.
     prisma.budgetItem.aggregate({
       where: { category: { projectId: project.id } },
-      _sum: { plannedAmount: true },
+      _sum: { plannedAmount: true, actualAmount: true },
     }),
-    prisma.budgetItem.aggregate({
-      where: { category: { projectId: project.id } },
-      _sum: { actualAmount: true },
-    }),
-    prisma.gift.aggregate({
-      where: { projectId: project.id, direction: "IN" },
+    // Both IN + OUT gift aggregates in one groupBy.
+    prisma.gift.groupBy({
+      by: ["direction"],
+      where: { projectId: project.id },
       _sum: { amount: true },
       _count: true,
     }),
-    prisma.gift.aggregate({
-      where: { projectId: project.id, direction: "OUT" },
-      _sum: { amount: true },
-      _count: true,
+    // total + done count via one groupBy on `done`.
+    prisma.checklistItem.groupBy({
+      by: ["done"],
+      where: { projectId: project.id },
+      _count: { _all: true },
     }),
-    prisma.checklistItem.count({ where: { projectId: project.id, done: true } }),
-    prisma.checklistItem.count({ where: { projectId: project.id } }),
+    // assigned non-null + assigned "both" via one groupBy on assignedTo.
+    prisma.checklistItem.groupBy({
+      by: ["assignedTo"],
+      where: { projectId: project.id },
+      _count: { _all: true },
+    }),
     prisma.timelineEvent.count({ where: { projectId: project.id, scope: "DAY_OF" } }),
     prisma.seatingTable.count({ where: { chart: { projectId: project.id } } }),
     prisma.seat.count({
@@ -90,14 +90,33 @@ export default async function ProjectDashboardPage({ params, searchParams }: Pag
       where: { projectId: project.id, type: { in: ["WEDDING", "ENGAGEMENT"] } },
       orderBy: { date: "asc" },
     }),
-    prisma.checklistItem.count({
-      where: { projectId: project.id, assignedTo: { not: null } },
-    }),
-    prisma.checklistItem.count({
-      where: { projectId: project.id, assignedTo: "both" },
-    }),
     prisma.milestoneCard.count({ where: { projectId: project.id } }),
   ]);
+
+  // ── Reshape collapsed aggregates back into the variables the JSX expects ──
+  const budgetPlanned = { _sum: { plannedAmount: budgetSums._sum.plannedAmount } };
+  const budgetActual = { _sum: { actualAmount: budgetSums._sum.actualAmount } };
+  const giftIn = giftAggsByDirection.find((g) => g.direction === "IN");
+  const giftOut = giftAggsByDirection.find((g) => g.direction === "OUT");
+  const giftInAgg = {
+    _sum: { amount: giftIn?._sum.amount ?? 0 },
+    _count: giftIn?._count ?? 0,
+  };
+  const giftOutAgg = {
+    _sum: { amount: giftOut?._sum.amount ?? 0 },
+    _count: giftOut?._count ?? 0,
+  };
+  const checklistDone =
+    checklistDoneAggs.find((c) => c.done === true)?._count._all ?? 0;
+  const checklistTotal = checklistDoneAggs.reduce(
+    (acc, c) => acc + c._count._all,
+    0,
+  );
+  const checklistAssignedCount = checklistAssignedAggs
+    .filter((c) => c.assignedTo !== null)
+    .reduce((acc, c) => acc + c._count._all, 0);
+  const checklistAssignedBothCount =
+    checklistAssignedAggs.find((c) => c.assignedTo === "both")?._count._all ?? 0;
 
   const weddingDate = events.find((e) => e.type === "WEDDING")?.date ?? null;
   const engagementDate = events.find((e) => e.type === "ENGAGEMENT")?.date ?? null;

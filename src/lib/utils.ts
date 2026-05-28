@@ -24,16 +24,3 @@ export function formatDateTW(date: Date | string | null | undefined): string {
     weekday: "long",
   }).format(d);
 }
-
-export function formatLunarDate(date: Date | string | null | undefined): string {
-  if (!date) return "";
-  try {
-    const d = typeof date === "string" ? new Date(date) : date;
-    const { Solar } = require("lunar-typescript");
-    const solar = Solar.fromDate(d);
-    const lunar = solar.getLunar();
-    return `農曆 ${lunar.getYearInGanZhi()}年 ${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
-  } catch {
-    return "";
-  }
-}

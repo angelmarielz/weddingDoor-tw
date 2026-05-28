@@ -1,15 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import {
   createChecklistItem,
   toggleChecklist,
 } from "@/lib/schedule";
 import {
   buildSnapshot,
+  applyToggle,
   detectNewlyUnlocked,
   achievementToCardData,
 } from "@/lib/achievements";
@@ -17,12 +17,6 @@ import {
   checklistItemToCard,
   unlockCard,
 } from "@/lib/milestone-card";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 /**
  * Save a single node's position. Called on drag-end. Marks the node as pinned
@@ -46,6 +40,12 @@ export async function saveNodePositionAction(
 /**
  * Save many positions in one call (used when applying auto-layout).
  * Doesn't set pinned (so we can re-run auto-layout cleanly).
+ *
+ * Bumps the same maxWait/timeout shield as `createProject` because on Neon
+ * over the pooler each upsert is ~150-400 ms and large projects (~30+ nodes)
+ * would otherwise blow the default 5 s interactive transaction window.
+ * (`maxWait`/`timeout` are only honoured by the function form, not the
+ * batched-array form — hence the closure wrapper here.)
  */
 export async function saveLayoutAction(
   token: string,
@@ -53,19 +53,22 @@ export async function saveLayoutAction(
 ) {
   const p = await req(token);
   await prisma.$transaction(
-    positions.map((pos) =>
-      prisma.flowNodePosition.upsert({
-        where: { projectId_nodeKey: { projectId: p.id, nodeKey: pos.nodeKey } },
-        create: {
-          projectId: p.id,
-          nodeKey: pos.nodeKey,
-          x: pos.x,
-          y: pos.y,
-          pinned: false,
-        },
-        update: { x: pos.x, y: pos.y },
-      }),
-    ),
+    async (tx) => {
+      for (const pos of positions) {
+        await tx.flowNodePosition.upsert({
+          where: { projectId_nodeKey: { projectId: p.id, nodeKey: pos.nodeKey } },
+          create: {
+            projectId: p.id,
+            nodeKey: pos.nodeKey,
+            x: pos.x,
+            y: pos.y,
+            pinned: false,
+          },
+          update: { x: pos.x, y: pos.y },
+        });
+      }
+    },
+    { maxWait: 10_000, timeout: 25_000 },
   );
   revalidatePath(`/p/${token}/flow`);
 }
@@ -78,19 +81,6 @@ export async function resetLayoutAction(token: string) {
   const p = await req(token);
   await prisma.flowNodePosition.deleteMany({ where: { projectId: p.id } });
   revalidatePath(`/p/${token}/flow`);
-}
-
-/** Set the user's preferred home view (flow / list / kanban / calendar). */
-export async function setPreferredViewAction(
-  token: string,
-  view: "flow" | "list" | "kanban" | "calendar",
-) {
-  const p = await req(token);
-  await prisma.project.update({
-    where: { id: p.id },
-    data: { preferredView: view },
-  });
-  revalidatePath(`/p/${token}`);
 }
 
 /* ─── Direct task editing from inside the flow chart ───────────────── */
@@ -138,11 +128,8 @@ export async function toggleFlowTaskAction(
     );
   }
 
-  const itemsAfter = await prisma.checklistItem.findMany({
-    where: { projectId: p.id },
-    select: { done: true, category: true },
-  });
-  const after = buildSnapshot(itemsAfter);
+  // Pure-local delta — saves a second findMany round-trip.
+  const after = applyToggle(before, updated.category ?? null, done);
 
   const unlocked = detectNewlyUnlocked(
     before,

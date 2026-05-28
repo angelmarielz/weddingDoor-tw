@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { findProjectByEditToken } from "@/lib/project";
+import { requireProjectByEditToken as req } from "@/lib/project";
 import {
   createPhoto,
   createPhotosBatch,
@@ -10,12 +9,6 @@ import {
   updatePhoto,
 } from "@/lib/photos";
 import type { EventType } from "@prisma/client";
-
-async function req(token: string) {
-  const p = await findProjectByEditToken(token);
-  if (!p) redirect("/");
-  return p;
-}
 
 function parseEventType(
   v: FormDataEntryValue | null,
@@ -37,6 +30,7 @@ export async function addPhotoAction(token: string, fd: FormData) {
     isPublic: parseBool(fd.get("isPublic")),
   });
   revalidatePath(`/p/${token}/photos`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function addPhotosBatchAction(token: string, fd: FormData) {
@@ -51,6 +45,7 @@ export async function addPhotosBatchAction(token: string, fd: FormData) {
     isPublic: parseBool(fd.get("isPublic")),
   });
   revalidatePath(`/p/${token}/photos`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function updatePhotoAction(
@@ -63,6 +58,7 @@ export async function updatePhotoAction(
     caption: String(fd.get("caption") ?? ""),
   });
   revalidatePath(`/p/${token}/photos`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function togglePhotoPublicAction(
@@ -73,10 +69,12 @@ export async function togglePhotoPublicAction(
   const p = await req(token);
   await updatePhoto(p.id, photoId, { isPublic });
   revalidatePath(`/p/${token}/photos`);
+  revalidatePath(`/p/${token}`);
 }
 
 export async function deletePhotoAction(token: string, photoId: string) {
   const p = await req(token);
   await deletePhoto(p.id, photoId);
   revalidatePath(`/p/${token}/photos`);
+  revalidatePath(`/p/${token}`);
 }
