@@ -148,6 +148,9 @@ export default async function HomePage() {
       {/* ============================ Glossary + Trivia ============================ */}
       <GlossarySection />
 
+      {/* ============================ Wedding Day Toolkit ============================ */}
+      <WeddingDayToolkitSection />
+
       {/* ============================ Scenarios ============================ */}
       <ScenariosSection stories={stories} hasReal={hasRealTestimonials} />
 
@@ -804,6 +807,66 @@ function DressStyleSection() {
         <p className="mt-3 text-[11.5px] text-ink-mute">
           22 個婚紗品牌資料庫，從台灣本土到國際高訂線
         </p>
+      </div>
+    </section>
+  );
+}
+
+function WeddingDayToolkitSection() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
+      <div className="text-center mb-12">
+        <span className="pill pill-rouge mb-4">🎉 Wedding Day Toolkit</span>
+        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+          婚禮當天，三件最有趣的事
+        </h2>
+        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+          不只是準備清單 — 我們也幫你把現場互動的細節想好。
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-5">
+        <Link
+          href="/learn/wedding-day-games"
+          className="card-soft p-6 hover:border-rouge/40 transition-all group bg-gradient-to-br from-rouge-tint/40 to-plum-soft/20"
+        >
+          <div className="text-4xl mb-3" aria-hidden>🚪</div>
+          <h3 className="font-serif text-xl text-ink mb-2 group-hover:text-rouge transition-colors">
+            闖關婚禮包
+          </h3>
+          <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
+            17 個遊戲腳本：迎娶闖關、儀式加分、敬酒互動、捧花替代版。
+            每個都有完整流程和道具清單。
+          </p>
+          <span className="text-[12px] text-rouge font-medium">看完整腳本 →</span>
+        </Link>
+
+        <Link
+          href="/learn/guest-bingo"
+          className="card-soft p-6 hover:border-plum/40 transition-all group bg-gradient-to-br from-plum-soft/40 to-gold-soft/20"
+        >
+          <div className="text-4xl mb-3" aria-hidden>🎯</div>
+          <h3 className="font-serif text-xl text-ink mb-2 group-hover:text-plum-deep transition-colors">
+            賓客 Bingo 卡
+          </h3>
+          <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
+            5x5 隨機 Bingo 卡 — 賓客在婚宴間完成任務、連線後找新人領小禮物。
+            可印出、隨機重抽。
+          </p>
+          <span className="text-[12px] text-plum-deep font-medium">試抽一張 →</span>
+        </Link>
+
+        <div className="card-soft p-6 bg-gradient-to-br from-gold-soft/40 to-rouge-tint/20">
+          <div className="text-4xl mb-3" aria-hidden>📸</div>
+          <h3 className="font-serif text-xl text-ink mb-2">即時照片牆</h3>
+          <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
+            賓客掃 QR Code 上傳照片 → 會場大螢幕即時顯示。
+            在你的後台「相簿」開啟賓客上傳後就能用。
+          </p>
+          <span className="text-[12px] text-ink-mute">
+            開新專案 → 相簿 → 啟用賓客上傳
+          </span>
+        </div>
       </div>
     </section>
   );

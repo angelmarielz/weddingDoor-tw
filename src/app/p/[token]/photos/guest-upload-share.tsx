@@ -124,14 +124,25 @@ export function GuestUploadShare({
             <p className="text-xs text-ink-soft">
               用法：印在桌牌（QR）、貼到 LINE 群組、附在喜帖。
             </p>
-            <button
-              type="button"
-              onClick={regenerate}
-              disabled={pending}
-              className="text-xs text-ink-soft hover:text-rouge"
-            >
-              重新產生連結（舊連結失效）
-            </button>
+            <div className="flex flex-wrap gap-2 items-center">
+              <a
+                href={`/wall/${uploadToken}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pill pill-plum hover:opacity-80 text-[11px]"
+                title="在會場大螢幕 / 投影上開啟，賓客上傳的照片即時顯示"
+              >
+                📺 開啟即時照片牆
+              </a>
+              <button
+                type="button"
+                onClick={regenerate}
+                disabled={pending}
+                className="text-xs text-ink-soft hover:text-rouge"
+              >
+                重新產生連結（舊連結失效）
+              </button>
+            </div>
           </div>
         </div>
       )}

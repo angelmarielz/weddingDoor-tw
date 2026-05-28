@@ -19,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/reference/red-envelope",  changeFrequency: "monthly", priority: 0.7 },
     { path: "/learn/diamond",    changeFrequency: "monthly", priority: 0.7 },
     { path: "/learn/glossary",   changeFrequency: "monthly", priority: 0.7 },
+    { path: "/learn/wedding-day-games", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/learn/guest-bingo",       changeFrequency: "monthly", priority: 0.7 },
     { path: "/jewelry-style",    changeFrequency: "monthly", priority: 0.7 },
     { path: "/jewelry-style/result/classic",    changeFrequency: "monthly", priority: 0.5 },
     { path: "/jewelry-style/result/modern",     changeFrequency: "monthly", priority: 0.5 },

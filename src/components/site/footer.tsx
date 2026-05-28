@@ -45,6 +45,8 @@ export function SiteFooter() {
             <li><Link href="/jewelry-style" className="hover:text-rouge transition-colors">✨ 婚戒風格測驗</Link></li>
             <li><Link href="/dress-style" className="hover:text-rouge transition-colors">👗 婚紗風格測驗</Link></li>
             <li><Link href="/floral-style" className="hover:text-rouge transition-colors">🌺 花藝風格測驗</Link></li>
+            <li><Link href="/learn/wedding-day-games" className="hover:text-rouge transition-colors">🎉 婚禮當天闖關包</Link></li>
+            <li><Link href="/learn/guest-bingo" className="hover:text-rouge transition-colors">🎯 賓客 Bingo 卡</Link></li>
             <li><Link href="/reference/wedding-dates" className="hover:text-rouge transition-colors">✦ 農民曆好日子</Link></li>
             <li><Link href="/reference/red-envelope" className="hover:text-rouge transition-colors">🧧 紅包行情表</Link></li>
             <li><Link href="/share-story" className="hover:text-rouge transition-colors">💗 分享你的故事</Link></li>
