@@ -2,10 +2,16 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Countdown } from "@/components/website/countdown";
 import { t } from "@/messages/zh-TW";
+import { FOUR_C, DIAMOND_TRIVIA } from "@/lib/diamond";
+import { STYLE_ARCHETYPES } from "@/lib/jewelry-styles";
+import { getRandomTerms, categoryEmoji, categoryLabel } from "@/lib/glossary";
 
 // Hardcoded demo wedding date for the marketing dashboard mock
 const DEMO_WEDDING_DATE = new Date("2027-04-18T11:30:00+08:00");
 const DEMO_ACCENT = "#d3577a";
+
+// Daily rotation on the home preview (terms + trivia) — revalidate once a day.
+export const revalidate = 86400;
 
 export default function HomePage() {
   return (
@@ -124,6 +130,15 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ============================ Diamond Primer ============================ */}
+      <DiamondSection />
+
+      {/* ============================ Style Quiz ============================ */}
+      <JewelryStyleSection />
+
+      {/* ============================ Glossary + Trivia ============================ */}
+      <GlossarySection />
 
       {/* ============================ Trust ============================ */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
@@ -560,5 +575,180 @@ function ActivityRow({
         {time}
       </span>
     </li>
+  );
+}
+
+/* ============================ New marketing sections ============================ */
+
+const TONE_BG_SUB: Record<string, string> = {
+  rouge: "from-rouge-tint/70 to-plum-soft/30",
+  plum:  "from-plum-soft/60 to-rouge-tint/30",
+  gold:  "from-gold-soft/60 to-rouge-tint/30",
+  jade:  "from-jade-soft/60 to-plum-soft/30",
+};
+const TONE_TEXT_SUB: Record<string, string> = {
+  rouge: "text-rouge-deep",
+  plum:  "text-plum-deep",
+  gold:  "text-gold",
+  jade:  "text-jade",
+};
+
+function DiamondSection() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
+      <div className="text-center mb-12">
+        <span className="pill pill-plum mb-4">💎 Diamond Primer</span>
+        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+          走進珠寶店前的三分鐘
+        </h2>
+        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+          4C、形狀、鑲嵌、預算 — 新手也看得懂的鑽石入門。看完店員就騙不到你。
+        </p>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {FOUR_C.map((c) => (
+          <article
+            key={c.key}
+            className={`relative rounded-2xl border border-line ring-2 overflow-hidden p-5 bg-gradient-to-br ${TONE_BG_SUB[c.tone]} ${
+              c.tone === "rouge" ? "ring-rouge-soft/50" :
+              c.tone === "plum"  ? "ring-plum-soft/50" :
+              c.tone === "gold"  ? "ring-gold/25" : "ring-jade/25"
+            }`}
+          >
+            <div className="text-[9.5px] uppercase tracking-[0.22em] text-ink-mute mb-2">
+              ✦ {c.key.toUpperCase()}
+            </div>
+            <div className="text-4xl mb-2.5 leading-none" aria-hidden>
+              {c.emoji}
+            </div>
+            <h3 className={`font-serif text-lg leading-tight ${TONE_TEXT_SUB[c.tone]}`}>
+              {c.title}
+            </h3>
+            <p className="text-[12.5px] text-ink-soft mt-2 leading-relaxed">
+              {c.tagline}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <div className="text-center">
+        <Link
+          href="/learn/diamond"
+          className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
+        >
+          看完整鑽石入門 →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function JewelryStyleSection() {
+  const styles = Object.values(STYLE_ARCHETYPES);
+  return (
+    <section className="relative py-20 sm:py-24">
+      <div className="absolute inset-0 bg-paper-cool/70 pointer-events-none" />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="text-center mb-12">
+          <span className="pill pill-rouge mb-4">✨ Style Quiz</span>
+          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+            找到你的婚戒風格
+          </h2>
+          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+            6 題、90 秒。結果會告訴你哪些品牌跟你「對眼」。
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 max-w-4xl mx-auto mb-10">
+          {styles.map((a) => (
+            <div
+              key={a.key}
+              className="text-center bg-paper border border-line-soft rounded-xl p-3 hover:border-rouge/40 transition-colors"
+            >
+              <div className={`text-3xl mb-1.5 ${TONE_TEXT_SUB[a.tone]}`}>
+                {a.emoji}
+              </div>
+              <div className="text-[11.5px] font-medium text-ink leading-tight">
+                {a.title.replace("派", "")}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center">
+          <Link
+            href="/jewelry-style"
+            className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
+          >
+            開始測驗 →
+          </Link>
+          <p className="mt-3 text-[11.5px] text-ink-mute">
+            不會跑掉，免登入，不收集個資
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GlossarySection() {
+  // SSR-stable rotation for today's preview terms + trivia
+  const dayOfYear = Math.floor(
+    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) /
+      86_400_000,
+  );
+  const todaysTerms = getRandomTerms(3, dayOfYear);
+  const trivia = DIAMOND_TRIVIA[dayOfYear % DIAMOND_TRIVIA.length];
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
+      <div className="text-center mb-12">
+        <span className="pill pill-gold mb-4">📚 Glossary</span>
+        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+          行話太多？我們翻給你看
+        </h2>
+        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+          70+ 個婚戒、婚紗、禮俗、花藝術語，一句話說清楚。
+        </p>
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-4 mb-8">
+        {todaysTerms.map((entry) => (
+          <article key={entry.slug} className="card-soft p-4">
+            <div className="text-[10.5px] uppercase tracking-wider text-ink-mute mb-1.5">
+              {categoryEmoji(entry.category)} {categoryLabel(entry.category)}
+            </div>
+            <h3 className="font-serif text-lg text-ink leading-tight">
+              {entry.term}
+            </h3>
+            {entry.en && (
+              <p className="text-[10.5px] text-ink-mute italic mt-0.5">
+                {entry.en}
+              </p>
+            )}
+            <p className="text-[12.5px] text-ink-soft mt-2 leading-relaxed line-clamp-3">
+              {entry.short}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <div className="card-soft p-6 bg-gradient-to-br from-rouge-tint/40 to-plum-soft/20 mb-8 max-w-3xl mx-auto">
+        <div className="text-[10.5px] uppercase tracking-[0.22em] text-rouge font-medium mb-2">
+          💡 你知道嗎？
+        </div>
+        <p className="font-serif text-lg text-ink leading-snug">{trivia}</p>
+      </div>
+
+      <div className="text-center">
+        <Link
+          href="/learn/glossary"
+          className="inline-block px-6 py-3 rounded-full bg-paper border-2 border-rouge text-rouge font-medium text-[14px] hover:bg-rouge hover:text-white transition-colors"
+        >
+          逛完整術語百科 →
+        </Link>
+      </div>
+    </section>
   );
 }
