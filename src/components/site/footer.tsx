@@ -44,8 +44,10 @@ export function SiteFooter() {
             <li><Link href="/learn/glossary" className="hover:text-rouge transition-colors">📚 術語百科</Link></li>
             <li><Link href="/jewelry-style" className="hover:text-rouge transition-colors">✨ 婚戒風格測驗</Link></li>
             <li><Link href="/dress-style" className="hover:text-rouge transition-colors">👗 婚紗風格測驗</Link></li>
+            <li><Link href="/floral-style" className="hover:text-rouge transition-colors">🌺 花藝風格測驗</Link></li>
             <li><Link href="/reference/wedding-dates" className="hover:text-rouge transition-colors">✦ 農民曆好日子</Link></li>
             <li><Link href="/reference/red-envelope" className="hover:text-rouge transition-colors">🧧 紅包行情表</Link></li>
+            <li><Link href="/share-story" className="hover:text-rouge transition-colors">💗 分享你的故事</Link></li>
             <li><Link href="/business" className="hover:text-rouge transition-colors">{t.nav.business}</Link></li>
             <li><Link href="/install" className="hover:text-rouge transition-colors">📱 加入主畫面</Link></li>
             <li><Link href="/privacy" className="hover:text-rouge transition-colors">{t.footer.privacy}</Link></li>

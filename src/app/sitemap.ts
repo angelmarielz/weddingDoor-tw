@@ -86,6 +86,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
+  // Floral style result pages
+  const { FLORAL_ARCHETYPES } = await import("@/lib/floral-styles");
+  const floralEntries: MetadataRoute.Sitemap = [
+    { url: `${base}/floral-style`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 },
+    ...Object.keys(FLORAL_ARCHETYPES).map((k) => ({
+      url: `${base}/floral-style/result/${k}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+  ];
+
+  // Share-story page (story submission form)
+  const shareStoryEntries: MetadataRoute.Sitemap = [
+    { url: `${base}/share-story`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.5 },
+  ];
+
   // Vendor detail pages — publicly accessible
   let vendorEntries: MetadataRoute.Sitemap = [];
   try {
@@ -104,5 +121,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // DB unreachable during build — fall back to just static
   }
 
-  return [...staticEntries, ...shapeEntries, ...brandEntries, ...dressEntries, ...vendorEntries];
+  return [...staticEntries, ...shapeEntries, ...brandEntries, ...dressEntries, ...floralEntries, ...shareStoryEntries, ...vendorEntries];
 }

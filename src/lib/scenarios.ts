@@ -1,12 +1,17 @@
 /**
- * Wedding planning「情境範例」 — NOT real user testimonials.
+ * Marketing display stories — shown on the homepage as "別人的婚禮這樣安排".
  *
- * Until we have actual customers, these are fictional "what your journey
- * could look like" stories tied to each personality archetype. They show
- * the product's value through narrative form. Marked clearly as 情境範例
- * (scenario examples), not testimonials.
+ * Two sources, switched automatically based on DB state:
+ *  - Real `Testimonial` rows (when 3+ approved exist)
+ *  - Fictional `SCENARIOS` fallback (always present so the page is never empty)
+ *
+ * Callers use `getDisplayStories()` and don't care which source.
+ *
+ * The fallback `SCENARIOS` are clearly labelled「情境範例」 with a disclaimer
+ * on the page so users never confuse them with real testimonials.
  */
 
+import { prisma } from "@/lib/db";
 import type { PersonalityKey } from "@/lib/wizard";
 
 export interface Scenario {
@@ -28,6 +33,8 @@ export interface Scenario {
   takeaway: string;
   /** Accent for visual variety */
   tone: "rouge" | "plum" | "gold" | "jade";
+  /** Whether this is a real user testimonial or a fictional scenario. */
+  isReal: boolean;
 }
 
 export const SCENARIOS: Scenario[] = [
@@ -42,6 +49,7 @@ export const SCENARIOS: Scenario[] = [
     featureHighlight: "流程圖 — 訂婚 / 結婚 / 歸寧 三場視覺化",
     takeaway: "禮俗事先攤開來討論比婚禮當天少踩 100 個地雷。",
     tone: "rouge",
+    isReal: false,
   },
   {
     couple: "怡君 & 子豪",
@@ -54,6 +62,7 @@ export const SCENARIOS: Scenario[] = [
     featureHighlight: "性格測驗自動預填 — 預算結構建議",
     takeaway: "預算這件事其實沒那麼難。重點是先想清楚優先順序。",
     tone: "plum",
+    isReal: false,
   },
   {
     couple: "佳穎 & 宇文",
@@ -66,6 +75,7 @@ export const SCENARIOS: Scenario[] = [
     featureHighlight: "性格卡踩雷提醒 + 流程圖自動建議節點",
     takeaway: "戶外婚禮真的不能只考慮浪漫，要考慮 100 種會出包的情況。",
     tone: "gold",
+    isReal: false,
   },
   {
     couple: "綺真 & 凱文",
@@ -78,9 +88,42 @@ export const SCENARIOS: Scenario[] = [
     featureHighlight: "雙場活動分軌規劃 — 賓客名單與預算獨立計算",
     takeaway: "海外婚禮要做雙倍計劃，但有對的工具就少一半的混亂。",
     tone: "jade",
+    isReal: false,
   },
 ];
 
 export function scenariosForArchetype(key: PersonalityKey): Scenario[] {
   return SCENARIOS.filter((s) => s.personalityKey === key);
+}
+
+/**
+ * Pick the display stories: real testimonials first (when 3+ approved exist),
+ * otherwise the fictional fallback. Cached for 1 hour via `revalidate` on the
+ * caller; this function itself just queries.
+ */
+export async function getDisplayStories(): Promise<Scenario[]> {
+  try {
+    const approved = await prisma.testimonial.findMany({
+      where: { isApproved: true },
+      orderBy: { approvedAt: "desc" },
+      take: 8,
+    });
+    if (approved.length >= 3) {
+      return approved.map((t) => ({
+        couple: t.coupleLabel,
+        personalityKey: (t.personalityKey ?? "minimal_modern") as PersonalityKey,
+        region: t.region ?? "",
+        weddingMonth: t.weddingMonth ?? "",
+        emoji: t.emoji,
+        story: t.story,
+        featureHighlight: t.featureHighlight,
+        takeaway: t.takeaway ?? "",
+        tone: (t.tone as Scenario["tone"]) ?? "rouge",
+        isReal: true,
+      }));
+    }
+  } catch {
+    // DB unreachable during build / migrations → fall back to scenarios.
+  }
+  return SCENARIOS;
 }

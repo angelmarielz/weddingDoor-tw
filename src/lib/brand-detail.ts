@@ -58,6 +58,9 @@ function bridalToRecord(b: BridalBrand): BrandRecord {
     twPresence: b.twPresence,
     category: "bridal",
     fitFor: b.fitFor.map(String),
+    legacy: b.legacy,
+    whyChoose: b.whyChoose,
+    notable: b.notable,
   };
 }
 

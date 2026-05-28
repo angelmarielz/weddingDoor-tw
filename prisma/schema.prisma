@@ -72,9 +72,7 @@ model Project {
   flowEdges    FlowEdge[]
   capsuleEntries CapsuleEntry[]
   milestoneCards MilestoneCard[]
-
-  /** Preferred view mode for the project home (flow / list / kanban / calendar). */
-  preferredView String? @default("flow")
+  testimonials Testimonial[]
 
   /** When did the couple first meet? Drives the 「認識第 X 天」 badge on dashboard. */
   metKnownAt    DateTime?
@@ -707,4 +705,40 @@ model GuestbookEntry {
   project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId])
+}
+
+// =====================================================
+// Testimonials — real user stories shown on the marketing site.
+// =====================================================
+// Until we have enough of these, the homepage falls back to the fictional
+// SCENARIOS in src/lib/scenarios.ts. As soon as we get the first 3+ APPROVED
+// rows here, the swap happens automatically via getTestimonialsOrScenarios().
+
+model Testimonial {
+  id              String   @id @default(cuid())
+  /** Optional link back to the project the couple used. */
+  projectId       String?
+  /** Display name (couple, fake or real) */
+  coupleLabel     String
+  region          String?
+  weddingMonth    String?
+  /** Their personality archetype if known (see PersonalityKey) */
+  personalityKey  String?
+  /** Emoji to display */
+  emoji           String   @default("✦")
+  story           String
+  featureHighlight String
+  takeaway        String?
+  /** Accent for visual variety */
+  tone            String   @default("rouge")
+  /** Must be true before it appears on the marketing site. */
+  isApproved      Boolean  @default(false)
+  /** Optional vendor contact email if they're happy to be referenced */
+  contactEmail    String?
+  createdAt       DateTime @default(now())
+  approvedAt      DateTime?
+
+  project         Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([isApproved, createdAt])
 }

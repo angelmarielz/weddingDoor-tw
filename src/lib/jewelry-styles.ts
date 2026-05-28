@@ -271,6 +271,16 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "Solitaire 1895 / Love Ring",
     twPresence: "boutique",
+    legacy:
+      "1847 年由 Louis-François Cartier 創立於巴黎。1899 年遷入凡登廣場 13 號至今。是英國皇室、各國王室與奧斯卡明星的珠寶供應商。Love Ring 1969 年問世以鑲嵌螺絲為符號，象徵「鎖住的愛情」 — 至今仍是品牌最暢銷的款式之一。",
+    whyChoose: [
+      "Solitaire 1895 是訂婚戒的歐式經典",
+      "Love 系列象徵性強，是結婚對戒的世界共通語彙",
+      "全球皇室御用，品牌歷史深厚",
+      "終身免費保養 + 改尺寸服務",
+    ],
+    notable:
+      "英國女王伊麗莎白二世、溫莎公爵夫人、Grace Kelly 的珠寶皆有 Cartier 蹤跡。LVMH 的競爭集團 Richemont 旗下品牌。",
   },
   {
     slug: "harry-winston",
@@ -282,6 +292,16 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "HW Logo Ring / Classic Winston",
     twPresence: "boutique",
+    legacy:
+      "1932 年由 Harry Winston 創立於紐約。50 年代起把好萊塢紅毯變成自家伸展台 — 是史上第一個出借鑽石給女星紅毯使用的品牌。經手過希望之鑽 (Hope Diamond) 等史上最著名的彩鑽。",
+    whyChoose: [
+      "頂級顏色淨度標準，3 克拉以上選擇豐富",
+      "好萊塢紅毯首選，存在感極強",
+      "高珠寶線 (Haute Joaillerie) 是博物館等級",
+      "保證 100% 衝突無關鑽石來源",
+    ],
+    notable:
+      "曾收藏過希望之鑽、Lesotho Diamond 等史上最著名彩鑽。歷年奧斯卡頒獎典禮上至少一半女星佩戴 Harry Winston。",
   },
   {
     slug: "mikimoto",
@@ -293,6 +313,16 @@ export const BRANDS: Brand[] = [
     tier: 4,
     signature: "Akoya 珍珠系列 / Diamond Heritage",
     twPresence: "boutique",
+    legacy:
+      "1893 年由 Mikimoto Kōkichi 在三重縣成功培育出史上第一顆養殖珍珠，徹底改變珠寶業。1899 年在東京銀座開設第一間專賣店。Mikimoto 至今仍是 Akoya 珍珠的全球標竿，鑽石線同樣以保守精準的工藝聞名。",
+    whyChoose: [
+      "Akoya 珍珠的代名詞",
+      "百年品牌信譽，保固服務完整",
+      "東方審美的代表品牌",
+      "鑽石線適合不愛張揚的新人",
+    ],
+    notable:
+      "1939 年紐約世博會中 Mikimoto 的「珍珠寶塔」轟動國際。在台灣有 6 家專櫃，包括台北 101 與信義新光三越。",
   },
 
   /* MODERN */
@@ -317,6 +347,16 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "B.zero1 / Serpenti",
     twPresence: "boutique",
+    legacy:
+      "1884 年 Sotirios Bvlgaris 從希臘移居羅馬創立。設計語言深受古羅馬建築啟發 — B.zero1 系列直接取材自羅馬競技場的迴廊結構。1934 年遷入西班牙廣場至今。2011 年被 LVMH 收購。",
+    whyChoose: [
+      "羅馬建築語彙 — 設計獨特而識別性強",
+      "B.zero1 是現代訂婚戒的新經典",
+      "義式工藝結合大膽彩色寶石組合",
+      "存在感強，適合不愛低調的新人",
+    ],
+    notable:
+      "1962 年 Elizabeth Taylor 在拍《埃及艷后》期間，Richard Burton 送她的 Bvlgari 翡翠項鍊估值 1100 萬美元。",
   },
   {
     slug: "niessing",
@@ -328,6 +368,14 @@ export const BRANDS: Brand[] = [
     tier: 3,
     signature: "Niessing Tension Ring",
     twPresence: "online",
+    legacy:
+      "1873 年創立於德國 Vreden。1979 年發明 Tension Setting (張力鑲) — 用兩端金屬的精密壓力固定鑽石，看起來像「鑽石浮在空中」。是工藝史上的突破，至今仍是該品牌的標誌。",
+    whyChoose: [
+      "張力鑲的發明者，獨家工藝",
+      "極簡現代美學的代表",
+      "鑽石看起來最大化（沒有爪子遮擋）",
+      "適合不愛傳統爪鑲的新人",
+    ],
   },
   {
     slug: "lin-shiao-tung",
@@ -339,6 +387,14 @@ export const BRANDS: Brand[] = [
     tier: 2,
     signature: "心相系列 / 水墨刻紋",
     twPresence: "boutique",
+    legacy:
+      "2002 年由設計師林曉同創立。融合東方水墨美學與當代設計，作品多次獲日本 Good Design Award 等國際設計獎。是台灣本土設計師品牌中影響力最大的之一。",
+    whyChoose: [
+      "台灣本土設計師品牌",
+      "東方意境 + 現代極簡",
+      "價格友善，入門 NT$ 3-5 萬可入手",
+      "客製化彈性高",
+    ],
   },
 
   /* VINTAGE */
@@ -352,6 +408,16 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "Rigato 米拉諾雕花 / Macri",
     twPresence: "boutique",
+    legacy:
+      "1919 年由 Mario Buccellati 創立於米蘭。其招牌的米拉諾雕花 (Rigato) 是手工蝕刻金屬的失傳工藝 — 每件作品都需數十小時雕琢。是 D'Annunzio、Pope John XXIII 等義大利文化名人偏好的品牌。",
+    whyChoose: [
+      "失傳的米拉諾手工雕花工藝",
+      "每件作品如文藝復興雕塑",
+      "極具收藏價值",
+      "復古愛好者的終極選擇",
+    ],
+    notable:
+      "義大利國家寶藏級工藝品牌。Andrea Bocelli 等義大利文化名人長期支持。",
   },
   {
     slug: "chaumet",
@@ -363,6 +429,16 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "Joséphine / Bee my Love",
     twPresence: "boutique",
+    legacy:
+      "1780 年由 Marie-Étienne Nitot 創立。1804 年為拿破崙與約瑟芬皇后製作加冕珠寶，從此成為法國皇室與歐洲貴族的御用品牌。1812 年正式更名為 Chaumet。Tiara (王冠) 系列至今仍是品牌符號。",
+    whyChoose: [
+      "拿破崙加冕的歷史品牌",
+      "Tiara 王冠工藝獨步全球",
+      "Joséphine 訂婚戒系列以皇后為靈感",
+      "LVMH 集團旗下，售後服務完整",
+    ],
+    notable:
+      "拿破崙、約瑟芬皇后、歐洲歷代皇室的御用珠寶商。在巴黎凡登廣場 12 號的本店是法國國家文化遺產。",
   },
   {
     slug: "chaumet-liens",
@@ -385,6 +461,14 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "Quatre / Serpent Bohème",
     twPresence: "boutique",
+    legacy:
+      "1858 年由 Frédéric Boucheron 創立。1893 年成為凡登廣場上第一家珠寶店 (26 號)，奠定該廣場成為「全球高級珠寶中心」的地位。Quatre 系列以 4 種不同金屬編織為一環，是當代裝飾藝術的代表作。",
+    whyChoose: [
+      "凡登廣場首家珠寶老店",
+      "Quatre 戒環極富裝飾藝術風格",
+      "獨家「金布」(Tissu d'Or) 工藝",
+      "Kering 集團旗下，售後服務完整",
+    ],
   },
 
   /* LUXE */
@@ -398,6 +482,16 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "Graff Pink / Promise",
     twPresence: "online",
+    legacy:
+      "1953 年 Laurence Graff 在倫敦哈頓花園學徒起家。專注大克拉與稀有彩鑽 — 經手過 Wittelsbach-Graff 鑽石、Graff Pink (24.78 克拉粉鑽) 等史上最著名鑽石。被稱為「現代版 Harry Winston」。",
+    whyChoose: [
+      "彩鑽（粉、藍、黃）的全球頂級收藏家",
+      "5 克拉以上選擇豐富",
+      "私人訂製為主，極致客製化",
+      "存在感極強，是收藏家標的",
+    ],
+    notable:
+      "經手過全球最頂級的鑽石，包括 24.78 克拉 Graff Pink (2010 年以 4600 萬美元售出)。",
   },
   {
     slug: "vca",
@@ -409,6 +503,16 @@ export const BRANDS: Brand[] = [
     tier: 5,
     signature: "Alhambra / Mystery Setting",
     twPresence: "boutique",
+    legacy:
+      "1906 年由 Alfred Van Cleef 與 Esther Arpels 兩家族聯姻創立。1933 年發明「神祕鑲嵌」(Mystery Setting) — 鑲嵌方式完全隱藏金屬，至今仍是該品牌專利。Alhambra 四葉幸運草系列 1968 年問世，是當代最受歡迎的設計之一。",
+    whyChoose: [
+      "Mystery Setting 是註冊專利工藝",
+      "Alhambra 系列是全球暢銷的「日常奢華」",
+      "高珠寶線屬於博物館等級",
+      "Richemont 集團旗下",
+    ],
+    notable:
+      "摩納哥王妃 Grace Kelly 婚禮珠寶由 Van Cleef & Arpels 製作。Alhambra 是全球銷量第一的訂製首飾系列之一。",
   },
   {
     slug: "chopard",
@@ -420,6 +524,14 @@ export const BRANDS: Brand[] = [
     tier: 4,
     signature: "Happy Diamonds / IceCube",
     twPresence: "boutique",
+    legacy:
+      "1860 年由 Louis-Ulysse Chopard 創立於瑞士。1976 年發明 Happy Diamonds — 鑽石在透明腔室裡自由滑動，是當代珠寶史上的工藝突破。1998 年成為坎城電影節官方珠寶贊助商，金棕櫚獎座由 Chopard 製作。",
+    whyChoose: [
+      "Happy Diamonds 是品牌獨家工藝",
+      "與坎城電影節長期合作",
+      "100% 道德黃金 (Fairmined Gold) 認證",
+      "瑞士手工製錶傳統",
+    ],
   },
 
   /* INDIVIDUAL */

@@ -6,16 +6,19 @@ import { FOUR_C, DIAMOND_TRIVIA } from "@/lib/diamond";
 import { STYLE_ARCHETYPES } from "@/lib/jewelry-styles";
 import { DRESS_ARCHETYPES } from "@/lib/dress-styles";
 import { getRandomTerms, categoryEmoji, categoryLabel } from "@/lib/glossary";
-import { SCENARIOS } from "@/lib/scenarios";
+import { getDisplayStories } from "@/lib/scenarios";
 
 // Hardcoded demo wedding date for the marketing dashboard mock
 const DEMO_WEDDING_DATE = new Date("2027-04-18T11:30:00+08:00");
 const DEMO_ACCENT = "#d3577a";
 
 // Daily rotation on the home preview (terms + trivia) — revalidate once a day.
+// Also picks up newly-approved testimonials on the same cadence.
 export const revalidate = 86400;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const stories = await getDisplayStories();
+  const hasRealTestimonials = stories.some((s) => s.isReal);
   return (
     <>
       {/* ============================ Hero ============================ */}
@@ -146,7 +149,7 @@ export default function HomePage() {
       <GlossarySection />
 
       {/* ============================ Scenarios ============================ */}
-      <ScenariosSection />
+      <ScenariosSection stories={stories} hasReal={hasRealTestimonials} />
 
       {/* ============================ Trust ============================ */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
@@ -806,23 +809,33 @@ function DressStyleSection() {
   );
 }
 
-function ScenariosSection() {
+function ScenariosSection({
+  stories,
+  hasReal,
+}: {
+  stories: import("@/lib/scenarios").Scenario[];
+  hasReal: boolean;
+}) {
   return (
     <section className="relative py-20 sm:py-24">
       <div className="absolute inset-0 bg-paper-cool/70 pointer-events-none" />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <div className="text-center mb-12">
-          <span className="pill pill-jade mb-4">✦ 情境範例</span>
+          <span className="pill pill-jade mb-4">
+            {hasReal ? "✦ 真實使用者故事" : "✦ 情境範例"}
+          </span>
           <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-            別人的婚禮這樣安排
+            {hasReal ? "別人的婚禮真的這樣安排" : "別人的婚禮這樣安排"}
           </h2>
           <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-            4 對新人各有不同的需求與顧慮。這些故事呈現的是「如果你跟他們情況相似，可能會怎麼用」。
+            {hasReal
+              ? "下面是用過 WeddingDoor 的新人的真實故事。"
+              : "4 對新人各有不同的需求與顧慮。這些故事呈現的是「如果你跟他們情況相似，可能會怎麼用」。"}
           </p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-5">
-          {SCENARIOS.map((s) => (
+          {stories.map((s) => (
             <article
               key={s.couple}
               className={`relative rounded-2xl border border-line ring-2 overflow-hidden p-5 bg-gradient-to-br ${TONE_BG_SUB[s.tone]} ${
@@ -836,7 +849,7 @@ function ScenariosSection() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-serif text-lg text-ink leading-tight">{s.couple}</h3>
                   <p className="text-[11.5px] text-ink-soft mt-0.5">
-                    {s.region} · {s.weddingMonth}
+                    {s.region}{s.region && s.weddingMonth ? " · " : ""}{s.weddingMonth}
                   </p>
                 </div>
               </div>
@@ -847,16 +860,27 @@ function ScenariosSection() {
                 <div className="text-[10.5px] text-ink-mute uppercase tracking-wider">使用功能</div>
                 <div className="text-[12px] text-ink">{s.featureHighlight}</div>
               </div>
-              <div className="mt-2 text-[11.5px] text-ink-soft italic leading-relaxed">
-                💡 {s.takeaway}
-              </div>
+              {s.takeaway && (
+                <div className="mt-2 text-[11.5px] text-ink-soft italic leading-relaxed">
+                  💡 {s.takeaway}
+                </div>
+              )}
             </article>
           ))}
         </div>
 
-        <p className="text-[10.5px] text-ink-mute text-center mt-6 italic">
-          ※ 上述為情境範例，非真實使用者見證。新人姓名、地區、月份皆為虛構。
-        </p>
+        {hasReal ? (
+          <p className="text-center text-[11.5px] text-ink-mute mt-6">
+            想分享你的故事？<Link href="/share-story" className="text-rouge hover:underline ml-1">投稿 →</Link>
+          </p>
+        ) : (
+          <p className="text-[10.5px] text-ink-mute text-center mt-6 italic">
+            ※ 上述為情境範例，非真實使用者見證。新人姓名、地區、月份皆為虛構。
+            <Link href="/share-story" className="text-rouge hover:underline ml-2 not-italic">
+              你也用過 WeddingDoor？投稿故事 →
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );

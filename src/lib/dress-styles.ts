@@ -208,6 +208,10 @@ export interface BridalBrand {
   tier: 1 | 2 | 3 | 4 | 5;
   signature: string;
   twPresence: "boutique" | "department" | "online" | "none";
+  /** Optional extended editorial content for /learn/brand/[slug] */
+  legacy?: string;
+  whyChoose?: string[];
+  notable?: string;
 }
 
 export const BRIDAL_BRANDS: BridalBrand[] = [
@@ -222,6 +226,16 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 5,
     signature: "Anatomical Drape / Black Wedding Dress",
     twPresence: "boutique",
+    legacy:
+      "1989 年自己結婚時找不到喜歡的婚紗，於是 1990 年開設第一家婚紗店。前職涯是 Vogue 編輯與 Ralph Lauren 設計總監。2002 年首次推出黑色婚紗，徹底打破「白色 = 婚紗」傳統，從此被稱為「現代婚紗的革命者」。",
+    whyChoose: [
+      "現代婚紗的代名詞",
+      "剪裁解構，視覺戲劇感強",
+      "明星紅毯婚紗常客",
+      "台北 BHLDN 與專門婚紗店有授權",
+    ],
+    notable:
+      "Kim Kardashian、Mariah Carey、Chelsea Clinton、Ariana Grande 等的婚紗皆出自 Vera Wang。",
   },
   {
     slug: "pronovias",
@@ -233,6 +247,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 3,
     signature: "Atelier Pronovias 系列",
     twPresence: "boutique",
+    legacy:
+      "1922 年由 Alberto Palatchi 創立於巴塞隆納，最初是蕾絲店。1964 年開始生產婚紗。今天是歐洲規模最大的婚紗集團之一，旗下品牌覆蓋從入門到 Atelier 高訂線。",
+    whyChoose: [
+      "歐洲最大婚紗集團",
+      "從入門到 Atelier 高訂線完整",
+      "西班牙手工蕾絲傳統",
+      "全球 105 國銷售，售後服務廣",
+    ],
   },
   {
     slug: "galia-lahav",
@@ -244,6 +266,15 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 5,
     signature: "Couture Collection",
     twPresence: "online",
+    legacy:
+      "1986 年由 Bezalel 美術學院畢業的 Sharon Hamou 與其女兒 Galia Lahav 共同創立於 Tel Aviv。專注高訂婚紗，透視蕾絲、性感剪裁、訂製專屬服款是品牌標誌。客戶包括各國皇室成員與好萊塢明星。",
+    whyChoose: [
+      "高訂婚紗的代名詞",
+      "透視蕾絲 + 性感剪裁專長",
+      "訂製專屬服款，從 6 個月起製作",
+      "出嫁名人之選 — Beyoncé 等",
+    ],
+    notable: "Beyoncé 第二次婚禮、Nikki Bella、Tinashe 婚禮婚紗皆出自 Galia Lahav。",
   },
   {
     slug: "reem-acra",
@@ -255,6 +286,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 5,
     signature: "Embroidered Couture",
     twPresence: "online",
+    legacy:
+      "Reem Acra 在貝魯特長大、紐約 FIT 學設計。1997 年創立同名品牌，融合中東傳統刺繡與西式剪裁。每件高訂婚紗都使用印度、瑞士的進口蕾絲與珠飾，是「公主夢幻派」的極致表現。",
+    whyChoose: [
+      "中東刺繡 + 西式剪裁的奢華結合",
+      "高訂線使用印度、瑞士進口蕾絲",
+      "美國名媛、中東皇室常用",
+      "適合大型奢華婚禮",
+    ],
   },
   {
     slug: "monique-lhuillier",
@@ -266,6 +305,15 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 5,
     signature: "Bliss Collection",
     twPresence: "online",
+    legacy:
+      "Monique Lhuillier 菲律賓出生，美國長大。1996 年自己結婚時找不到喜歡的婚紗，於是創立同名品牌。Bliss Collection 是入門線，高訂線「Atelier Monique Lhuillier」是浪漫粉色調的代名詞。",
+    whyChoose: [
+      "Bliss 入門線價格友善",
+      "浪漫粉色調招牌",
+      "好萊塢紅毯常見",
+      "全美 30+ 婚紗零售商可訂製",
+    ],
+    notable: "Reese Witherspoon、Britney Spears、Hilary Duff 等好萊塢明星的婚紗。",
   },
   {
     slug: "inbal-dror",
@@ -288,6 +336,15 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 5,
     signature: "Art Deco Embellishment",
     twPresence: "online",
+    legacy:
+      "1988 年由 Jenny Packham 創立於倫敦。Art Deco 風格的蕾絲與珠工 (beading) 是品牌標誌。凱特王妃 (Princess of Wales) 多次公開穿著，是英國皇室御用設計師之一。",
+    whyChoose: [
+      "凱特王妃御用品牌",
+      "Art Deco + 珠工專長",
+      "英國皇室與紅毯常見",
+      "適合復古風新娘",
+    ],
+    notable: "凱特王妃公開穿著 Jenny Packham 超過 12 次，包括寶寶誕生後的初次亮相。",
   },
   {
     slug: "stella-mccartney-bridal",
@@ -299,6 +356,15 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 5,
     signature: "Vegan Bridal Capsule",
     twPresence: "online",
+    legacy:
+      "Stella McCartney 是 The Beatles 成員 Paul McCartney 的女兒。她創立的同名品牌以純素 (vegan)、永續為核心 — 不使用皮草、皮革、動物纖維。婚紗線 2018 年正式推出，融合英倫剪裁與環保理念。",
+    whyChoose: [
+      "100% 純素 / 環保婚紗",
+      "中性線條 + 極簡風格",
+      "Meghan Markle 第二套婚紗品牌",
+      "英倫剪裁，可日常重穿",
+    ],
+    notable: "Meghan Markle 與哈利王子婚禮的第二套婚紗 (晚宴) 由 Stella McCartney 設計。",
   },
   {
     slug: "rosa-clara",
@@ -323,6 +389,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 2,
     signature: "歐式蕾絲線、高訂線",
     twPresence: "boutique",
+    legacy:
+      "1992 年創立，是台灣本土最大的婚紗集團之一。從入門婚紗 NT$ 3 萬到高訂線都有，包套服務涵蓋婚紗 + 婚攝 + 婚錄 + 新祕 + 喜帖。台北、台中、高雄都有分店。",
+    whyChoose: [
+      "台灣本土最大婚紗集團之一",
+      "從入門到高訂線完整",
+      "包套服務省事",
+      "全台 6 家分店",
+    ],
   },
   {
     slug: "jw-wedding",
@@ -334,6 +408,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 3,
     signature: "極簡韓系系列",
     twPresence: "boutique",
+    legacy:
+      "2010 年成立，是台灣引進韓系婚紗風格的早期品牌之一。重視剪裁線條與當代美學，與韓國設計師合作引進最新款式。台北信義、東區有分店。",
+    whyChoose: [
+      "韓系現代婚紗代表",
+      "剪裁俐落",
+      "與韓國設計師合作",
+      "適合 minimal / sexy 風格",
+    ],
   },
   {
     slug: "lecanto",
