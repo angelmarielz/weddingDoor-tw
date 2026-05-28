@@ -1,9 +1,14 @@
 import Link from "next/link";
+import {
+  TONE_BG_SOFT,
+  TONE_TEXT,
+  type MarketingTone,
+} from "@/lib/marketing-tones";
 
 export const metadata = { title: "台灣婚禮習俗速查" };
 
 type Stage = "婚前" | "訂婚" | "結婚當天" | "婚後" | "通用";
-type Tone = "rouge" | "plum" | "gold" | "jade";
+type Tone = MarketingTone;
 
 const STAGE_TONE: Record<Stage, Tone> = {
   "婚前": "plum",
@@ -13,34 +18,27 @@ const STAGE_TONE: Record<Stage, Tone> = {
   "通用": "plum",
 };
 
-const TONE_CLS: Record<
+/** Customs-page-specific extensions on top of the shared marketing tones */
+const TONE_EXTRA: Record<
   Tone,
-  { bgSoft: string; text: string; chip: string; tipBg: string; tipBorder: string }
+  { chip: string; tipBg: string; tipBorder: string }
 > = {
   rouge: {
-    bgSoft: "bg-rouge-tint",
-    text: "text-rouge-deep",
     chip: "bg-rouge-tint text-rouge-deep",
     tipBg: "bg-rouge-tint/40",
     tipBorder: "border-rouge",
   },
   plum: {
-    bgSoft: "bg-plum-soft",
-    text: "text-plum-deep",
     chip: "bg-plum-soft text-plum-deep",
     tipBg: "bg-plum-soft/30",
     tipBorder: "border-plum",
   },
   gold: {
-    bgSoft: "bg-gold-soft",
-    text: "text-gold",
     chip: "bg-gold-soft text-gold",
     tipBg: "bg-gold-soft/40",
     tipBorder: "border-gold",
   },
   jade: {
-    bgSoft: "bg-jade-soft",
-    text: "text-jade",
     chip: "bg-jade-soft text-jade",
     tipBg: "bg-jade-soft/40",
     tipBorder: "border-jade",
@@ -204,12 +202,13 @@ export default function CustomsPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             {SECTIONS.map((s, i) => {
-              const t = TONE_CLS[STAGE_TONE[s.stage]];
+              const tone = STAGE_TONE[s.stage];
+              const ext = TONE_EXTRA[tone];
               return (
                 <a
                   key={s.slug}
                   href={`#${s.slug}`}
-                  className={`text-[12.5px] px-2.5 py-1 rounded-full ${t.chip} hover:opacity-80 transition-opacity flex items-center gap-1.5`}
+                  className={`text-[12.5px] px-2.5 py-1 rounded-full ${ext.chip} hover:opacity-80 transition-opacity flex items-center gap-1.5`}
                 >
                   <span className="text-ink-mute tabular-nums text-[10.5px]">
                     {String(i + 1).padStart(2, "0")}
@@ -227,7 +226,10 @@ export default function CustomsPage() {
       <section className="mx-auto max-w-4xl px-4 sm:px-6 py-12">
         <div className="space-y-6">
           {SECTIONS.map((s, i) => {
-            const t = TONE_CLS[STAGE_TONE[s.stage]];
+            const tone = STAGE_TONE[s.stage];
+            const bg = TONE_BG_SOFT[tone];
+            const text = TONE_TEXT[tone];
+            const ext = TONE_EXTRA[tone];
             return (
               <article
                 key={s.slug}
@@ -235,13 +237,13 @@ export default function CustomsPage() {
                 className="card-soft p-6 sm:p-7 relative overflow-hidden scroll-mt-20"
               >
                 <span
-                  className={`absolute -top-12 -right-12 w-32 h-32 rounded-full ${t.bgSoft} opacity-50 blur-2xl pointer-events-none`}
+                  className={`absolute -top-12 -right-12 w-32 h-32 rounded-full ${bg} opacity-50 blur-2xl pointer-events-none`}
                   aria-hidden
                 />
                 <div className="relative">
                   <div className="flex items-start gap-4 mb-4">
                     <span
-                      className={`flex-shrink-0 w-14 h-14 rounded-2xl ${t.bgSoft} flex items-center justify-center text-[28px] leading-none`}
+                      className={`flex-shrink-0 w-14 h-14 rounded-2xl ${bg} flex items-center justify-center text-[28px] leading-none`}
                       aria-hidden
                     >
                       {s.icon}
@@ -252,7 +254,7 @@ export default function CustomsPage() {
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span
-                          className={`text-[11px] px-1.5 py-0.5 rounded-full ${t.chip}`}
+                          className={`text-[11px] px-1.5 py-0.5 rounded-full ${ext.chip}`}
                         >
                           {s.stage}
                         </span>
@@ -269,10 +271,10 @@ export default function CustomsPage() {
 
                   {s.tip && (
                     <div
-                      className={`mt-4 rounded-lg ${t.tipBg} ${t.tipBorder} border-l-[3px] px-3.5 py-2.5`}
+                      className={`mt-4 rounded-lg ${ext.tipBg} ${ext.tipBorder} border-l-[3px] px-3.5 py-2.5`}
                     >
                       <div
-                        className={`text-[10.5px] uppercase tracking-[0.22em] ${t.text} mb-0.5 font-medium`}
+                        className={`text-[10.5px] uppercase tracking-[0.22em] ${text} mb-0.5 font-medium`}
                       >
                         💡 小提醒
                       </div>

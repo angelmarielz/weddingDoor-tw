@@ -1,16 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { TONE_BG_SOFT, type MarketingTone as Tone } from "@/lib/marketing-tones";
 
 export const metadata = { title: "廠商目錄" };
-
-type Tone = "rouge" | "plum" | "gold" | "jade";
-
-const TONE_CLS: Record<Tone, { bgSoft: string; text: string }> = {
-  rouge: { bgSoft: "bg-rouge-tint",  text: "text-rouge-deep" },
-  plum:  { bgSoft: "bg-plum-soft",   text: "text-plum-deep"  },
-  gold:  { bgSoft: "bg-gold-soft",   text: "text-gold"       },
-  jade:  { bgSoft: "bg-jade-soft",   text: "text-jade"       },
-};
 
 const CATEGORIES: { icon: string; title: string; sub: string; tone: Tone }[] = [
   { icon: "🏛", title: "婚宴會館",       sub: "飯店 / 餐廳 / 莊園",  tone: "rouge" },
@@ -99,14 +91,14 @@ export default function VendorsPage() {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {CATEGORIES.map((c) => {
-            const t = TONE_CLS[c.tone];
+            const bg = TONE_BG_SOFT[c.tone];
             return (
               <div
                 key={c.title}
                 className="card-soft p-4 hover:border-rouge transition-all duration-300 hover:-translate-y-0.5 group"
               >
                 <div
-                  className={`mx-auto w-12 h-12 rounded-2xl ${t.bgSoft} flex items-center justify-center text-[22px] leading-none mb-2.5 group-hover:scale-110 transition-transform`}
+                  className={`mx-auto w-12 h-12 rounded-2xl ${bg} flex items-center justify-center text-[22px] leading-none mb-2.5 group-hover:scale-110 transition-transform`}
                   aria-hidden
                 >
                   {c.icon}

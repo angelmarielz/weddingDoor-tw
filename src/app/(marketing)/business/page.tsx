@@ -1,16 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import {
+  TONE_BG_SOFT,
+  TONE_TEXT,
+  type MarketingTone as Tone,
+} from "@/lib/marketing-tones";
 
 export const metadata = { title: "廠商入駐" };
-
-type Tone = "rouge" | "plum" | "gold" | "jade";
-
-const TONE_CLS: Record<Tone, { bgSoft: string; text: string }> = {
-  rouge: { bgSoft: "bg-rouge-tint", text: "text-rouge-deep" },
-  plum:  { bgSoft: "bg-plum-soft",  text: "text-plum-deep"  },
-  gold:  { bgSoft: "bg-gold-soft",  text: "text-gold"       },
-  jade:  { bgSoft: "bg-jade-soft",  text: "text-jade"       },
-};
 
 const PERKS: { icon: string; title: string; body: string; tone: Tone }[] = [
   {
@@ -122,14 +118,14 @@ export default function BusinessPage() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {PERKS.map((p) => {
-            const t = TONE_CLS[p.tone];
+            const bg = TONE_BG_SOFT[p.tone];
             return (
               <div
                 key={p.title}
                 className="card-soft p-5 text-center hover:border-rouge transition-all duration-300 hover:-translate-y-0.5"
               >
                 <div
-                  className={`mx-auto w-14 h-14 rounded-2xl ${t.bgSoft} flex items-center justify-center text-[26px] leading-none mb-3`}
+                  className={`mx-auto w-14 h-14 rounded-2xl ${bg} flex items-center justify-center text-[26px] leading-none mb-3`}
                   aria-hidden
                 >
                   {p.icon}
@@ -162,21 +158,22 @@ export default function BusinessPage() {
 
         <div className="grid md:grid-cols-3 gap-4 text-left">
           {STEPS.map((s) => {
-            const t = TONE_CLS[s.tone];
+            const bg = TONE_BG_SOFT[s.tone];
+            const text = TONE_TEXT[s.tone];
             return (
               <div key={s.num} className="relative card-soft p-6 overflow-hidden">
                 <span
-                  className={`absolute -top-10 -right-10 w-24 h-24 rounded-full ${t.bgSoft} opacity-50 blur-2xl pointer-events-none`}
+                  className={`absolute -top-10 -right-10 w-24 h-24 rounded-full ${bg} opacity-50 blur-2xl pointer-events-none`}
                   aria-hidden
                 />
                 <div className="relative">
                   <div className="flex items-center gap-3 mb-3">
                     <span
-                      className={`tabular-nums ${t.text} font-semibold text-[28px] leading-none font-serif`}
+                      className={`tabular-nums ${text} font-semibold text-[28px] leading-none font-serif`}
                     >
                       {s.num}
                     </span>
-                    <div className={`flex-1 h-px ${t.bgSoft}`} />
+                    <div className={`flex-1 h-px ${bg}`} />
                   </div>
                   <h3 className="font-serif text-lg text-ink mb-2">
                     {s.title}

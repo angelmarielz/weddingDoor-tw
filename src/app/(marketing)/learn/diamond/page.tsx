@@ -10,6 +10,11 @@ import {
   priceFor,
 } from "@/lib/diamond";
 import { cn } from "@/lib/utils";
+import {
+  TONE_GRADIENT as TONE_BG,
+  TONE_TEXT,
+  TONE_RING,
+} from "@/lib/marketing-tones";
 import { BudgetCalculator } from "./budget-calculator";
 
 export const metadata: Metadata = {
@@ -24,25 +29,6 @@ export const metadata: Metadata = {
 
 // Re-render daily so the trivia / today's term rotation stays fresh on the CDN.
 export const revalidate = 86400;
-
-const TONE_BG = {
-  rouge: "from-rouge-tint/70 to-plum-soft/30",
-  plum: "from-plum-soft/60 to-rouge-tint/30",
-  gold: "from-gold-soft/60 to-rouge-tint/30",
-  jade: "from-jade-soft/60 to-plum-soft/30",
-};
-const TONE_TEXT = {
-  rouge: "text-rouge-deep",
-  plum: "text-plum-deep",
-  gold: "text-gold",
-  jade: "text-jade",
-};
-const TONE_RING = {
-  rouge: "ring-rouge-soft/60",
-  plum: "ring-plum-soft/60",
-  gold: "ring-gold/30",
-  jade: "ring-jade/30",
-};
 
 export default function DiamondLearnPage() {
   // SSR-stable trivia pick (rotates daily based on day-of-year)

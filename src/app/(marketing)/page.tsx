@@ -594,18 +594,10 @@ function ActivityRow({
 
 /* ============================ New marketing sections ============================ */
 
-const TONE_BG_SUB: Record<string, string> = {
-  rouge: "from-rouge-tint/70 to-plum-soft/30",
-  plum:  "from-plum-soft/60 to-rouge-tint/30",
-  gold:  "from-gold-soft/60 to-rouge-tint/30",
-  jade:  "from-jade-soft/60 to-plum-soft/30",
-};
-const TONE_TEXT_SUB: Record<string, string> = {
-  rouge: "text-rouge-deep",
-  plum:  "text-plum-deep",
-  gold:  "text-gold",
-  jade:  "text-jade",
-};
+import {
+  TONE_GRADIENT as TONE_BG_SUB,
+  TONE_TEXT as TONE_TEXT_SUB,
+} from "@/lib/marketing-tones";
 
 function DiamondSection() {
   return (
