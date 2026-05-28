@@ -336,6 +336,16 @@ export const BRANDS: Brand[] = [
     tier: 4,
     signature: "Forevermark Setting / Avaanti",
     twPresence: "department",
+    legacy:
+      "母公司 De Beers 1888 年由 Cecil Rhodes 在南非創立，曾掌控全球 80% 以上的鑽石供應。Forevermark 是 De Beers 2008 年推出的「可追溯來源」現代線 — 每顆鑽石都刻有肉眼看不見的微型編號，可追蹤到開採礦區。在台灣百貨多有設櫃。",
+    whyChoose: [
+      "鑽石可追溯來源 — 道德採購保證",
+      "微雕編號是品牌獨家認證",
+      "百貨設櫃方便試戴",
+      "鑽石本身品質有 De Beers 集團背書",
+    ],
+    notable:
+      "De Beers 是 1947 年「鑽石恆久遠 (A Diamond is Forever)」廣告語的創造者，徹底改變了 20 世紀的結婚文化。",
   },
   {
     slug: "bvlgari",
@@ -450,6 +460,14 @@ export const BRANDS: Brand[] = [
     tier: 4,
     signature: "Liens d'Amour",
     twPresence: "boutique",
+    legacy:
+      "Liens 系列是 Chaumet 2001 年推出的當代訂婚 / 婚戒專線 — 由兩條交叉金線象徵「相繫的兩人」。比 Joséphine 王冠系列更日常，價格也較親民，是 Chaumet 進入訂婚戒市場的代表作。",
+    whyChoose: [
+      "Chaumet 訂婚線中的入門選擇",
+      "「兩線交織」的設計語彙浪漫且日常",
+      "比皇冠系列價格友善",
+      "LVMH 集團售後服務完整",
+    ],
   },
   {
     slug: "boucheron",
@@ -545,6 +563,16 @@ export const BRANDS: Brand[] = [
     tier: 3,
     signature: "Berbère 耳骨夾 / Antifer",
     twPresence: "online",
+    legacy:
+      "1920 年由 Costantino Repossi 創立於義大利杜林。1957 年遷至巴黎凡登廣場。第四代 Gaia Repossi 接手後，於 2010 年代推出 Berbère 系列 — 一款戴在耳廓上方的耳骨夾，徹底改變了當代耳飾的穿戴方式。2015 年 LVMH 收購多數股權。",
+    whyChoose: [
+      "耳骨夾的當代時尚標誌",
+      "極簡而前衛，適合個性新娘",
+      "巴黎當代設計語彙",
+      "與時裝週紅毯緊密連結",
+    ],
+    notable:
+      "Berbère 系列受到全球時尚編輯與名人偏好，徹底重新定義「耳環」這個飾品類別。",
   },
   {
     slug: "vania-leles",
@@ -556,6 +584,14 @@ export const BRANDS: Brand[] = [
     tier: 4,
     signature: "Avem 系列",
     twPresence: "online",
+    legacy:
+      "創辦人 Vania Leles 出生於幾內亞比索 (Guinea-Bissau)，前職涯為 De Beers、Sotheby's 高級珠寶部門。2011 年於倫敦創立同名品牌，專注非洲血統彩鑽 (粉鑽、藍鑽、黃鑽) 的溯源訂製。是非洲血統女性主導的少數獨立高珠寶屋。",
+    whyChoose: [
+      "非洲血統彩鑽溯源專家",
+      "每件作品有獨家來源故事",
+      "獨立珠寶屋 — 高度客製化",
+      "適合想要「有故事」收藏的新人",
+    ],
   },
   {
     slug: "hum",
@@ -567,6 +603,14 @@ export const BRANDS: Brand[] = [
     tier: 2,
     signature: "Hum Symbol Ring",
     twPresence: "online",
+    legacy:
+      "2013 年由設計師 Hyungseok Lee 創立於首爾。以「unisex 性別中立」為核心 — 設計語彙刻意去除傳統訂婚戒的性別暗示。在韓國年輕世代中極受歡迎，K-pop 偶像與時裝編輯常見配戴。",
+    whyChoose: [
+      "韓系極簡 unisex 風格",
+      "兩人可戴同款不同尺寸",
+      "價格友善 (入門 NT$ 1-3 萬)",
+      "適合不愛傳統婚戒視覺的新人",
+    ],
   },
   {
     slug: "jing-hua-wen-wan",
@@ -578,6 +622,14 @@ export const BRANDS: Brand[] = [
     tier: 2,
     signature: "琉璃系列",
     twPresence: "boutique",
+    legacy:
+      "2014 年創立的台灣獨立設計師品牌。融合台灣琉璃工藝、古玉文化與現代金工，作品多以單件訂製為主。在台北工作室接待客人，是想要「不撞款」的新人會考慮的選擇。",
+    whyChoose: [
+      "台灣本土獨立設計師",
+      "琉璃 + 古玉 + 現代金工的少見組合",
+      "單件訂製，幾乎不撞款",
+      "適合東方美學偏好的新人",
+    ],
   },
 
   /* ORIENTAL */
@@ -591,6 +643,16 @@ export const BRANDS: Brand[] = [
     tier: 3,
     signature: "Balance / Refined Rebellion",
     twPresence: "boutique",
+    legacy:
+      "1954 年由田崎俊作於神戶創立。自有 Akoya 珍珠養殖場，是日本少數能掌握「從珍珠養殖到成品」整條供應鏈的品牌。2009 年起與 Thakoon、Prabal Gurung 等國際設計師合作，推出 Balance、Refined Rebellion 等現代主義系列，重新定位珍珠的時尚語彙。",
+    whyChoose: [
+      "日本珍珠工藝百年品牌",
+      "自有珍珠養殖場，品質可控",
+      "Balance 系列重塑珍珠的現代形象",
+      "適合喜歡日系極簡的新人",
+    ],
+    notable:
+      "Tasaki 是日本經產省選定的「日本品牌全球化」代表企業之一。Balance 系列被 MoMA 設計商店收錄。",
   },
   {
     slug: "chow-tai-fook",
@@ -602,6 +664,16 @@ export const BRANDS: Brand[] = [
     tier: 2,
     signature: "T-Mark / Soinlove",
     twPresence: "boutique",
+    legacy:
+      "1929 年由周至元創立於廣州，後遷至香港。今日是全球華人圈最大的珠寶集團，門市超過 7,000 家，2011 年在港交所上市。產品線從文定龍鳳鐲、傳統金飾到現代鑽石訂婚戒完整覆蓋。",
+    whyChoose: [
+      "華人圈最大珠寶集團，售後服務廣",
+      "傳統三禮金 (龍鳳鐲、囍字金) 一站購足",
+      "T-Mark 鑽石可追溯來源",
+      "全台多家門市，方便長輩同行",
+    ],
+    notable:
+      "「周大福珠寶集團有限公司」2011 年香港上市時市值超過 200 億美元，是當時史上最大珠寶業 IPO 之一。",
   },
   {
     slug: "chow-sang-sang",
@@ -613,6 +685,14 @@ export const BRANDS: Brand[] = [
     tier: 2,
     signature: "Infini Love / Cnc 純銀",
     twPresence: "boutique",
+    legacy:
+      "周生生集團 1934 年創立於廣州，後遷港。點睛品 (Emphasis) 是周生生於 2002 年推出的較年輕子品牌 — 設計語彙比母品牌更現代極簡。Infini Love Diamond 系列每顆鑽石可全球追溯來源。",
+    whyChoose: [
+      "周生生集團背書，售後完整",
+      "比母品牌更年輕的設計語彙",
+      "Infini Love 鑽石可全球追溯",
+      "百貨設櫃方便試戴",
+    ],
   },
   {
     slug: "tasaki-ginza",
@@ -624,6 +704,14 @@ export const BRANDS: Brand[] = [
     tier: 4,
     signature: "Atelier Tasaki",
     twPresence: "online",
+    legacy:
+      "Tasaki 銀座本店 (位於銀座 5 丁目) 是品牌的旗艦店與高訂工作室。Atelier Tasaki 線僅在銀座本店與少數海外旗艦店銷售，每件作品都由日本工藝師手工製作，產量極少。",
+    whyChoose: [
+      "Tasaki 旗艦店限定線",
+      "日本工藝師手工製作",
+      "限量設計，幾乎不撞款",
+      "適合到日本舉行儀式的新人",
+    ],
   },
 ];
 

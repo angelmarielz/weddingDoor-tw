@@ -325,6 +325,16 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 5,
     signature: "Couture Bridal",
     twPresence: "online",
+    legacy:
+      "2010 年由設計師 Inbal Dror 創立於以色列特拉維夫。以「極致性感的高訂婚紗」聞名 — 深 V、透視蕾絲、貼身剪裁是品牌簽名。每件作品幾乎都是訂製，從歐洲頂級蕾絲、手工繡珠到合身試穿都在特拉維夫工作室完成。",
+    whyChoose: [
+      "極致性感的代表品牌",
+      "深 V、透視、貼身剪裁的代名詞",
+      "每件高度訂製",
+      "適合戶外、海島、晚宴場合",
+    ],
+    notable:
+      "Beyoncé、Sofia Vergara、Bar Refaeli 等好萊塢與名模都曾穿著 Inbal Dror 拍攝雜誌或出席婚禮。",
   },
   {
     slug: "jenny-packham",
@@ -376,6 +386,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 3,
     signature: "Soft Collection",
     twPresence: "boutique",
+    legacy:
+      "1995 年由 Rosa Clará 創立於巴塞隆納。和 Pronovias 同為西班牙婚紗業的領導品牌。設計語彙簡潔、版型紮實、不過度華麗，在歐洲新娘市場長年熱銷。全球 100+ 國家銷售。",
+    whyChoose: [
+      "歐洲新娘長年熱銷品牌",
+      "剪裁紮實，不會過時",
+      "價格友善，CP 值高",
+      "西班牙傳統蕾絲工藝",
+    ],
   },
 
   /* 台灣本土 */
@@ -427,6 +445,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 3,
     signature: "歐式高訂線",
     twPresence: "boutique",
+    legacy:
+      "2000 年成立的台灣婚紗品牌，主打中高價位市場。歐式手工蕾絲、長拖尾與重磅珠工是品牌簽名。台北、台中、高雄都有門市，是想要「歐洲皇室公主感」的台灣新娘常見選擇之一。",
+    whyChoose: [
+      "歐式公主風的台灣代表",
+      "手工蕾絲與重磅珠工是招牌",
+      "長拖尾婚紗款式選擇多",
+      "全台多家分店，試穿方便",
+    ],
   },
   {
     slug: "i-primo",
@@ -438,6 +464,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 2,
     signature: "套餐婚紗 + 婚攝",
     twPresence: "boutique",
+    legacy:
+      "中價位婚紗包套品牌，主打「婚紗 + 婚攝 + 新祕」一條龍服務。包套定價透明，是預算 NT$ 5-10 萬的新人首次接洽婚紗店時的常見選擇。",
+    whyChoose: [
+      "包套服務一站到位",
+      "價格透明，預算掌握容易",
+      "適合首次接觸婚紗的新人",
+      "全台分店多",
+    ],
   },
   {
     slug: "tymakeup",
@@ -449,6 +483,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 3,
     signature: "客製化線條",
     twPresence: "boutique",
+    legacy:
+      "2014 年由獨立設計師創立。和大型包套婚紗店不同，主打「為這位新娘量身設計」的高度客製化服務 — 從版型、材質、細節都可以討論調整。適合不想穿「眾人都看過」款式的新人。",
+    whyChoose: [
+      "高度客製化，幾乎不撞款",
+      "獨立設計師主導，風格鮮明",
+      "適合 minimal / natural 風格",
+      "可與設計師深度討論版型",
+    ],
   },
   {
     slug: "lina-bridal",
@@ -460,6 +502,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 2,
     signature: "Boho Capsule",
     twPresence: "boutique",
+    legacy:
+      "2015 年成立的新生代台灣婚紗品牌。專注 Boho 自然風 — 蕾絲、雪紡、寬鬆剪裁是品牌簽名。在台灣戶外婚禮、海島婚禮的新娘中很受歡迎。",
+    whyChoose: [
+      "Boho 自然風的代表品牌",
+      "適合戶外、海島、莊園場地",
+      "輕盈版型適合舞動和拍照",
+      "新生代品牌，價格友善",
+    ],
   },
 
   /* 中式 / 東方 */
@@ -473,6 +523,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 3,
     signature: "改良龍鳳褂",
     twPresence: "boutique",
+    legacy:
+      "2008 年成立，是台灣少數專注「改良式中式禮服」的設計工作室。文定龍鳳褂、訂婚旗袍、敬酒中式禮服都可訂製。傳統工法 (盤金、潮繡) 與現代版型結合，是想要文定當天穿中式但又不要太老派的新娘的選擇。",
+    whyChoose: [
+      "改良中式禮服的代表",
+      "傳統工法 + 現代版型",
+      "適合文定、奉茶、敬酒場合",
+      "與長輩偏好的「正統感」取得平衡",
+    ],
   },
   {
     slug: "guhua",
@@ -484,6 +542,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 3,
     signature: "古典旗袍訂製",
     twPresence: "boutique",
+    legacy:
+      "1995 年成立的傳統旗袍工作室，香港起家，後於台灣設點。專注古典旗袍版型、手工盤扣、絲綢與緞面材質。文定、奉茶、歸寧敬酒等不同場合的旗袍款式都可訂製。長輩接受度極高。",
+    whyChoose: [
+      "傳統旗袍工藝代表",
+      "從文定到敬酒一條龍",
+      "長輩接受度極高",
+      "可選擇傳統紅色或改良色系",
+    ],
   },
   {
     slug: "lan-ruo-ting",
@@ -495,6 +561,14 @@ export const BRIDAL_BRANDS: BridalBrand[] = [
     tier: 2,
     signature: "宋韻系列 / 唐風系列",
     twPresence: "online",
+    legacy:
+      "2018 年成立，從中國蘇杭起家，近年於台灣有線上接單與少數實體合作店。專注「新中式」婚紗 — 宋朝、唐朝服飾元素的現代化詮釋，比傳統龍鳳褂更輕盈、配色更柔。在年輕一代華人新娘中崛起極快。",
+    whyChoose: [
+      "新中式婚紗的代表",
+      "比傳統龍鳳褂輕盈",
+      "宋韻 / 唐風配色清雅",
+      "適合喜歡漢服美學的新人",
+    ],
   },
 ];
 
