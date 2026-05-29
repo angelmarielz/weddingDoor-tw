@@ -9,8 +9,13 @@
  *   and elder-friendly mode users get a clear textual hint too.
  *
  * Pattern:
- *  - Bubble-phase document click listener picks up <a> clicks. We filter to
- *    same-origin internal links that actually change the pathname.
+ *  - Capture-phase document click listener picks up <a> clicks. Capture is
+ *    intentional: Next.js <Link> calls e.preventDefault() in its own onClick
+ *    handler (which runs during the bubble phase at the React root), so a
+ *    bubble-phase listener on document would see `defaultPrevented === true`
+ *    on every Link click and miss them. Capture phase fires before React's
+ *    synthetic dispatch, so we always see the original click. We then filter
+ *    to same-origin internal links that actually change the pathname.
  *  - `usePathname()` change ends the pending state (width → 100%, then fades).
  *  - 100ms CSS appearance delay means fast prefetched navs don't flash.
  *  - 20s safety reset in case nav never resolves.
@@ -105,7 +110,11 @@ export function NavProgress() {
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
-      if (event.defaultPrevented) return;
+      // NOTE: We do NOT bail on event.defaultPrevented here. Next.js <Link>
+      // calls preventDefault() in its onClick handler to take over routing,
+      // which would otherwise cause us to skip every internal link click.
+      // Running in the capture phase (see addEventListener below) ensures
+      // we see the click before any handler can preventDefault anyway.
       if (event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
         return;
@@ -141,8 +150,10 @@ export function NavProgress() {
 
       startPending();
     }
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    // Capture phase: run before React's delegated handlers (e.g. Next Link)
+    // so we always see the click regardless of preventDefault / stopPropagation.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, [startPending]);
 
   useEffect(() => {
