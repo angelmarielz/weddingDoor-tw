@@ -1,11 +1,20 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { useCallback, useMemo, useState } from "react";
 import { Input, Label } from "@/components/ui/input";
 import { PRESET_THEMES, THEME_STYLES, type ThemeStyle } from "@/lib/website";
 import { cn } from "@/lib/utils";
 import { updateWebsiteSettingsAction } from "./actions";
+import { useAutoSave } from "@/lib/use-autosave";
+import { useRegisterAutoSave } from "./autosave-context";
+import { SectionStatusPill } from "./save-status-bar";
+
+type SettingsForm = {
+  slug: string;
+  themeColor: string;
+  themeStyle: ThemeStyle;
+  coverPhoto: string;
+};
 
 export function SettingsSection({
   token,
@@ -26,29 +35,40 @@ export function SettingsSection({
   partnerBName: string;
   publicBaseUrl: string;
 }) {
-  const [pending, start] = useTransition();
-  const [color, setColor] = useState(themeColor);
-  const [style, setStyle] = useState<ThemeStyle>(
-    (themeStyle as ThemeStyle) || "classic",
+  const initial = useMemo<SettingsForm>(
+    () => ({
+      slug,
+      themeColor,
+      themeStyle: ((themeStyle as ThemeStyle) || "classic") as ThemeStyle,
+      coverPhoto,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
-  const [slugValue, setSlugValue] = useState(slug);
-  const [coverValue, setCoverValue] = useState(coverPhoto);
-  const [saved, setSaved] = useState(false);
 
-  const slugValid = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slugValue);
+  const [form, setForm] = useState<SettingsForm>(initial);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setSaved(false);
-    const fd = new FormData(e.currentTarget);
-    fd.set("themeColor", color);
-    fd.set("themeStyle", style);
-    start(async () => {
-      await updateWebsiteSettingsAction(token, fd);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-    });
-  }
+  const slugValid = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(form.slug);
+
+  const save = useCallback(
+    async (data: SettingsForm) => {
+      const fd = new FormData();
+      fd.set("slug", data.slug);
+      fd.set("themeColor", data.themeColor);
+      fd.set("themeStyle", data.themeStyle);
+      fd.set("coverPhoto", data.coverPhoto);
+      await updateWebsiteSettingsAction(token, fd, { skipRevalidate: true });
+    },
+    [token],
+  );
+
+  const auto = useAutoSave({
+    data: form,
+    initial,
+    save,
+    enabled: slugValid,
+  });
+  useRegisterAutoSave("settings", "設定", auto);
 
   const coupleLabel =
     [partnerAName, partnerBName].filter(Boolean).join(" & ") || "新人";
@@ -58,35 +78,45 @@ export function SettingsSection({
       {/* Live preview band */}
       <div
         className="rounded-2xl overflow-hidden border border-line shadow-[var(--shadow-soft)]"
-        style={{ borderColor: color + "40" }}
+        style={{ borderColor: form.themeColor + "40" }}
       >
         <div
           className="relative aspect-[16/7] flex items-center justify-center"
           style={{
-            background: coverValue
-              ? `linear-gradient(180deg, ${color}10 0%, ${color}30 100%), url("${coverValue}") center / cover no-repeat`
-              : `linear-gradient(135deg, ${color}20 0%, ${color}40 100%)`,
+            background: form.coverPhoto
+              ? `linear-gradient(180deg, ${form.themeColor}10 0%, ${form.themeColor}30 100%), url("${form.coverPhoto}") center / cover no-repeat`
+              : `linear-gradient(135deg, ${form.themeColor}20 0%, ${form.themeColor}40 100%)`,
           }}
         >
           <div className="text-center">
             <div
               className={cn(
                 "text-3xl sm:text-4xl mb-2",
-                style === "modern" ? "font-sans font-light" : "font-serif",
+                form.themeStyle === "modern"
+                  ? "font-sans font-light"
+                  : "font-serif",
               )}
-              style={{ color: color }}
+              style={{ color: form.themeColor }}
             >
               {coupleLabel}
             </div>
             <div className="text-xs uppercase tracking-widest text-ink-soft">
-              即時預覽　·　主題：{style === "classic" ? "經典" : style === "modern" ? "簡約" : "花園"}
+              即時預覽　·　主題：
+              {form.themeStyle === "classic"
+                ? "經典"
+                : form.themeStyle === "modern"
+                  ? "簡約"
+                  : "花園"}
             </div>
           </div>
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="card-soft p-6 space-y-6">
-        <h2 className="font-serif text-xl">基本設定</h2>
+      <div className="card-soft p-6 space-y-6">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <h2 className="font-serif text-xl">基本設定</h2>
+          <SectionStatusPill status={auto.status} isDirty={auto.isDirty} />
+        </div>
 
         {/* Slug */}
         <div>
@@ -98,8 +128,10 @@ export function SettingsSection({
             <Input
               id="slug-input"
               name="slug"
-              value={slugValue}
-              onChange={(e) => setSlugValue(e.target.value.toLowerCase())}
+              value={form.slug}
+              onChange={(e) =>
+                setForm({ ...form, slug: e.target.value.toLowerCase() })
+              }
               className="rounded-l-none"
               pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]"
               minLength={3}
@@ -113,12 +145,12 @@ export function SettingsSection({
                 可使用。完整網址：
                 <span className="text-rouge ml-1 font-mono">
                   {typeof window !== "undefined" ? window.location.origin : ""}
-                  /w/{slugValue}
+                  /w/{form.slug}
                 </span>
               </span>
             ) : (
               <span className="text-rouge">
-                只能使用英文小寫、數字、連字號，首尾必須是英文或數字，3–40 字。
+                只能使用英文小寫、數字、連字號，首尾必須是英文或數字，3–40 字（網址無效時不會自動儲存）。
               </span>
             )}
           </p>
@@ -132,18 +164,18 @@ export function SettingsSection({
               <button
                 key={t.name}
                 type="button"
-                onClick={() => setStyle(t.name)}
+                onClick={() => setForm({ ...form, themeStyle: t.name })}
                 className={cn(
                   "text-left p-4 rounded-lg border-2 transition-all",
-                  style === t.name
+                  form.themeStyle === t.name
                     ? "border-rouge bg-rouge-tint/40"
                     : "border-line bg-white hover:border-rouge/40",
                 )}
               >
-                <ThemePreview name={t.name} color={color} />
+                <ThemePreview name={t.name} color={form.themeColor} />
                 <div className="mt-2 flex items-center gap-2">
                   <span className="font-semibold text-[15px]">{t.label}</span>
-                  {style === t.name && (
+                  {form.themeStyle === t.name && (
                     <span className="pill pill-rouge text-[10px]">已選</span>
                   )}
                 </div>
@@ -163,10 +195,10 @@ export function SettingsSection({
               <button
                 key={t.name}
                 type="button"
-                onClick={() => setColor(t.color)}
+                onClick={() => setForm({ ...form, themeColor: t.color })}
                 className={cn(
                   "relative aspect-square rounded-full border-2 transition-all",
-                  color === t.color
+                  form.themeColor === t.color
                     ? "border-ink scale-110"
                     : "border-line hover:scale-105",
                 )}
@@ -174,7 +206,7 @@ export function SettingsSection({
                 title={t.label}
                 aria-label={t.label}
               >
-                {color === t.color && (
+                {form.themeColor === t.color && (
                   <span className="absolute inset-0 flex items-center justify-center text-white text-sm">
                     ✓
                   </span>
@@ -185,11 +217,15 @@ export function SettingsSection({
           <div className="mt-2 flex items-center gap-2">
             <input
               type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
+              value={form.themeColor}
+              onChange={(e) =>
+                setForm({ ...form, themeColor: e.target.value })
+              }
               className="w-10 h-10 rounded border border-line"
             />
-            <span className="text-xs text-ink-soft font-mono">{color}</span>
+            <span className="text-xs text-ink-soft font-mono">
+              {form.themeColor}
+            </span>
           </div>
         </div>
 
@@ -200,24 +236,17 @@ export function SettingsSection({
             id="cover-input"
             name="coverPhoto"
             type="url"
-            value={coverValue}
-            onChange={(e) => setCoverValue(e.target.value)}
+            value={form.coverPhoto}
+            onChange={(e) =>
+              setForm({ ...form, coverPhoto: e.target.value })
+            }
             placeholder="https://example.com/your-photo.jpg"
           />
           <p className="text-xs text-ink-soft mt-1.5">
             建議使用婚紗照的橫向版本。直接貼網址，未來會支援上傳。
           </p>
         </div>
-
-        <div className="flex items-center justify-between pt-4 border-t border-line-soft">
-          <p className="text-xs text-ink-soft">
-            {saved && <span className="text-jade">✓ 已儲存</span>}
-          </p>
-          <Button type="submit" disabled={pending}>
-            {pending ? "儲存中…" : "儲存設定"}
-          </Button>
-        </div>
-      </form>
+      </div>
     </div>
   );
 }

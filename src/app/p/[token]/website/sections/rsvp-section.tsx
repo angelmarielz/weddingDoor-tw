@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input, Label, Textarea } from "@/components/ui/input";
+import { useCallback, useMemo, useState } from "react";
+import { Label, Textarea } from "@/components/ui/input";
 import { SectionHeader } from "./home-section";
 import { updatePageContentAction } from "../actions";
+import { useAutoSave } from "@/lib/use-autosave";
+import { useRegisterAutoSave } from "../autosave-context";
+import { SectionStatusPill } from "../save-status-bar";
 import type { RsvpContent } from "@/lib/website";
 
 type Page = { id: string; title: string; content: unknown; isPublic: boolean };
+type RsvpForm = { intro: string; closingNote: string };
 
 export function RsvpSection({
   token,
@@ -20,29 +23,41 @@ export function RsvpSection({
   previewUrl: string;
   guestCount: number;
 }) {
-  const initial: RsvpContent =
+  const initialContent: RsvpContent =
     (page?.content && typeof page.content === "object"
       ? (page.content as RsvpContent)
       : null) ?? {};
 
-  const [intro, setIntro] = useState(initial.intro ?? "");
-  const [closingNote, setClosingNote] = useState(initial.closingNote ?? "");
-  const [pending, start] = useTransition();
-  const [saved, setSaved] = useState(false);
+  const initial = useMemo<RsvpForm>(
+    () => ({
+      intro: initialContent.intro ?? "",
+      closingNote: initialContent.closingNote ?? "",
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-  function save() {
-    setSaved(false);
-    start(async () => {
-      await updatePageContentAction(token, "rsvp", {
-        title: page?.title ?? "線上回函",
-        content: { intro, closingNote } as unknown as Parameters<
-          typeof updatePageContentAction
-        >[2]["content"],
-      });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-    });
-  }
+  const [form, setForm] = useState<RsvpForm>(initial);
+
+  const save = useCallback(
+    async (data: RsvpForm) => {
+      await updatePageContentAction(
+        token,
+        "rsvp",
+        {
+          title: page?.title ?? "線上回函",
+          content: data as unknown as Parameters<
+            typeof updatePageContentAction
+          >[2]["content"],
+        },
+        { skipRevalidate: true },
+      );
+    },
+    [token, page?.title],
+  );
+
+  const auto = useAutoSave({ data: form, initial, save });
+  useRegisterAutoSave("rsvp", "線上回函", auto);
 
   return (
     <div className="space-y-5">
@@ -53,6 +68,9 @@ export function RsvpSection({
         pageKey="rsvp"
         isPublic={page?.isPublic ?? true}
         previewUrl={`${previewUrl}#rsvp`}
+        statusPill={
+          <SectionStatusPill status={auto.status} isDirty={auto.isDirty} />
+        }
       />
 
       <div className="card-soft p-6 space-y-5">
@@ -69,8 +87,8 @@ export function RsvpSection({
           <Label htmlFor="rsvp-intro">介紹文字（顯示在搜尋框上方）</Label>
           <Textarea
             id="rsvp-intro"
-            value={intro}
-            onChange={(e) => setIntro(e.target.value)}
+            value={form.intro}
+            onChange={(e) => setForm({ ...form, intro: e.target.value })}
             rows={3}
             placeholder="例：請輸入您的姓名，我們會為您準備專屬回函。"
             maxLength={300}
@@ -81,23 +99,17 @@ export function RsvpSection({
           <Label htmlFor="rsvp-closing">結尾語（顯示在搜尋框下方）</Label>
           <Textarea
             id="rsvp-closing"
-            value={closingNote}
-            onChange={(e) => setClosingNote(e.target.value)}
+            value={form.closingNote}
+            onChange={(e) =>
+              setForm({ ...form, closingNote: e.target.value })
+            }
             rows={3}
             placeholder="例：請於 2026/3/15 前回覆，方便我們確認桌數與菜單。如有問題請聯絡新郎 09xx-xxx-xxx。"
             maxLength={400}
           />
         </div>
-
-        <div className="flex items-center justify-between pt-3 border-t border-line-soft">
-          <p className="text-xs text-ink-soft">
-            {saved && <span className="text-jade">✓ 已儲存</span>}
-          </p>
-          <Button type="button" onClick={save} disabled={pending}>
-            {pending ? "儲存中…" : "儲存回函說明"}
-          </Button>
-        </div>
       </div>
     </div>
   );
 }
+

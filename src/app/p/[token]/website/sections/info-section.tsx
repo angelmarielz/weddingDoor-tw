@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import type { EventType, WeddingEvent } from "@prisma/client";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./home-section";
 import { updatePageContentAction } from "../actions";
@@ -12,9 +12,13 @@ import {
   deleteWeddingEventAction,
   updateWeddingEventAction,
 } from "../event-actions";
+import { useAutoSave } from "@/lib/use-autosave";
+import { useRegisterAutoSave } from "../autosave-context";
+import { SectionStatusPill } from "../save-status-bar";
 import type { InfoContent } from "@/lib/website";
 
 type Page = { id: string; title: string; content: unknown; isPublic: boolean };
+type InfoForm = { intro: string };
 
 const EVENT_LABEL: Record<EventType, string> = {
   PROPOSAL: "提親",
@@ -37,26 +41,36 @@ export function InfoSection({
   events: WeddingEvent[];
   previewUrl: string;
 }) {
-  const initial: InfoContent =
+  const initialContent: InfoContent =
     (page?.content && typeof page.content === "object"
       ? (page.content as InfoContent)
       : null) ?? {};
 
-  const [intro, setIntro] = useState(initial.intro ?? "");
-  const [pending, start] = useTransition();
-  const [saved, setSaved] = useState(false);
+  const initial = useMemo<InfoForm>(
+    () => ({ intro: initialContent.intro ?? "" }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-  function saveIntro() {
-    setSaved(false);
-    start(async () => {
-      await updatePageContentAction(token, "info", {
-        title: page?.title ?? "婚禮資訊",
-        content: { intro } satisfies InfoContent,
-      });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-    });
-  }
+  const [form, setForm] = useState<InfoForm>(initial);
+
+  const save = useCallback(
+    async (data: InfoForm) => {
+      await updatePageContentAction(
+        token,
+        "info",
+        {
+          title: page?.title ?? "婚禮資訊",
+          content: { intro: data.intro } satisfies InfoContent,
+        },
+        { skipRevalidate: true },
+      );
+    },
+    [token, page?.title],
+  );
+
+  const auto = useAutoSave({ data: form, initial, save });
+  useRegisterAutoSave("info", "婚禮資訊", auto);
 
   return (
     <div className="space-y-5">
@@ -67,28 +81,20 @@ export function InfoSection({
         pageKey="info"
         isPublic={page?.isPublic ?? true}
         previewUrl={`${previewUrl}#info`}
+        statusPill={
+          <SectionStatusPill status={auto.status} isDirty={auto.isDirty} />
+        }
       />
 
       <div className="card-soft p-6 space-y-4">
         <h3 className="font-semibold">段落開場語（選填）</h3>
         <Textarea
-          value={intro}
-          onChange={(e) => setIntro(e.target.value)}
+          value={form.intro}
+          onChange={(e) => setForm({ intro: e.target.value })}
           rows={2}
           placeholder="例：我們將於 2026 年春天舉行訂婚與結婚兩場活動，誠摯邀請您一同參與。"
           maxLength={300}
         />
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            size="sm"
-            onClick={saveIntro}
-            disabled={pending}
-          >
-            {pending ? "儲存中…" : "儲存開場語"}
-            {saved && <span className="ml-2 text-jade-soft">✓</span>}
-          </Button>
-        </div>
       </div>
 
       <div className="space-y-4">

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import type { GuestbookEntry } from "@prisma/client";
-import { Button } from "@/components/ui/button";
 import { Textarea, Label } from "@/components/ui/input";
 import { cn, formatDateTW } from "@/lib/utils";
 import { SectionHeader } from "./home-section";
@@ -11,9 +10,13 @@ import {
   deleteGuestbookEntryAction,
   toggleGuestbookApprovalAction,
 } from "../guestbook-actions";
+import { useAutoSave } from "@/lib/use-autosave";
+import { useRegisterAutoSave } from "../autosave-context";
+import { SectionStatusPill } from "../save-status-bar";
 import type { GuestbookContent } from "@/lib/website";
 
 type Page = { id: string; title: string; content: unknown; isPublic: boolean };
+type GuestbookForm = { intro: string };
 
 export function GuestbookSection({
   token,
@@ -26,28 +29,38 @@ export function GuestbookSection({
   entries: GuestbookEntry[];
   previewUrl: string;
 }) {
-  const initial: GuestbookContent =
+  const initialContent: GuestbookContent =
     (page?.content && typeof page.content === "object"
       ? (page.content as GuestbookContent)
       : null) ?? {};
 
-  const [intro, setIntro] = useState(initial.intro ?? "");
-  const [pending, start] = useTransition();
-  const [saved, setSaved] = useState(false);
+  const initial = useMemo<GuestbookForm>(
+    () => ({ intro: initialContent.intro ?? "" }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-  function save() {
-    setSaved(false);
-    start(async () => {
-      await updatePageContentAction(token, "guestbook", {
-        title: page?.title ?? "留言板",
-        content: { intro } as unknown as Parameters<
-          typeof updatePageContentAction
-        >[2]["content"],
-      });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-    });
-  }
+  const [form, setForm] = useState<GuestbookForm>(initial);
+
+  const save = useCallback(
+    async (data: GuestbookForm) => {
+      await updatePageContentAction(
+        token,
+        "guestbook",
+        {
+          title: page?.title ?? "留言板",
+          content: { intro: data.intro } as unknown as Parameters<
+            typeof updatePageContentAction
+          >[2]["content"],
+        },
+        { skipRevalidate: true },
+      );
+    },
+    [token, page?.title],
+  );
+
+  const auto = useAutoSave({ data: form, initial, save });
+  useRegisterAutoSave("guestbook", "留言板", auto);
 
   const approvedCount = entries.filter((e) => e.isApproved).length;
   const hiddenCount = entries.length - approvedCount;
@@ -61,6 +74,9 @@ export function GuestbookSection({
         pageKey="guestbook"
         isPublic={page?.isPublic ?? true}
         previewUrl={`${previewUrl}#guestbook`}
+        statusPill={
+          <SectionStatusPill status={auto.status} isDirty={auto.isDirty} />
+        }
       />
 
       <div className="card-soft p-6 space-y-5">
@@ -68,21 +84,12 @@ export function GuestbookSection({
           <Label htmlFor="gb-intro">留言區開場語（選填）</Label>
           <Textarea
             id="gb-intro"
-            value={intro}
-            onChange={(e) => setIntro(e.target.value)}
+            value={form.intro}
+            onChange={(e) => setForm({ intro: e.target.value })}
             rows={2}
             placeholder="例：謝謝你來看我們的婚禮網站，留下幾句話讓我們更有信心走向人生新階段。"
             maxLength={300}
           />
-        </div>
-
-        <div className="flex items-center justify-between pt-3 border-t border-line-soft">
-          <p className="text-xs text-ink-soft">
-            {saved && <span className="text-jade">✓ 已儲存</span>}
-          </p>
-          <Button type="button" size="sm" onClick={save} disabled={pending}>
-            {pending ? "儲存中…" : "儲存開場語"}
-          </Button>
         </div>
       </div>
 

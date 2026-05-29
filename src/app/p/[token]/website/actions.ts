@@ -16,6 +16,7 @@ function rev(token: string, slug: string) {
 export async function updateWebsiteSettingsAction(
   token: string,
   fd: FormData,
+  opts?: { skipRevalidate?: boolean },
 ) {
   const project = await req(token);
 
@@ -50,7 +51,7 @@ export async function updateWebsiteSettingsAction(
     },
   });
 
-  rev(token, slugChangedTo ?? project.slug);
+  if (!opts?.skipRevalidate) rev(token, slugChangedTo ?? project.slug);
 }
 
 /* -------------------- Per-page content update -------------------- */
@@ -59,10 +60,11 @@ export async function updatePageContentAction(
   token: string,
   pageKey: PageKey,
   patch: { title?: string; isPublic?: boolean; content?: Prisma.InputJsonValue },
+  opts?: { skipRevalidate?: boolean },
 ) {
   const project = await req(token);
   await upsertWebsitePage(project.id, pageKey, patch);
-  rev(token, project.slug);
+  if (!opts?.skipRevalidate) rev(token, project.slug);
 }
 
 /* -------------------- Toggle "publish" for a page -------------------- */
@@ -74,5 +76,17 @@ export async function togglePagePublishAction(
 ) {
   const project = await req(token);
   await upsertWebsitePage(project.id, pageKey, { isPublic });
+  rev(token, project.slug);
+}
+
+/* -------------------- Coordinated revalidation after a saveAll batch -------------------- */
+
+/**
+ * Called once by the editor coordinator after a `saveAll()` (or after the
+ * autosave debounce settles) so the public website RSC payload reflects the
+ * latest edits without thrashing the server on every keystroke.
+ */
+export async function revalidateWebsiteAfterAutosave(token: string) {
+  const project = await req(token);
   rev(token, project.slug);
 }
