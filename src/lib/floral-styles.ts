@@ -23,6 +23,8 @@ export interface FloralArchetype {
   tone: "rouge" | "plum" | "gold" | "jade";
   /** Typical venue palette */
   paletteHint: string;
+  /** Optional real photo from Unsplash. See src/lib/photo-credit.ts */
+  photo?: import("./photo-credit").PhotoCredit;
 }
 
 export const FLORAL_ARCHETYPES: Record<FloralStyleKey, FloralArchetype> = {
@@ -36,6 +38,10 @@ export const FLORAL_ARCHETYPES: Record<FloralStyleKey, FloralArchetype> = {
     bouquetBudgetTwd: [3_000, 8_000],
     tone: "plum",
     paletteHint: "白、奶、墨綠",
+    photo: {
+      source: "unsplash",
+      photoId: "photo-1521543832500-49e69fb2bea2",
+    },
   },
   romantic: {
     key: "romantic",
@@ -47,6 +53,10 @@ export const FLORAL_ARCHETYPES: Record<FloralStyleKey, FloralArchetype> = {
     bouquetBudgetTwd: [4_000, 10_000],
     tone: "rouge",
     paletteHint: "粉紅、香檳、藕色",
+    photo: {
+      source: "unsplash",
+      photoId: "photo-1487530811176-3780de880c2d",
+    },
   },
   vintage: {
     key: "vintage",

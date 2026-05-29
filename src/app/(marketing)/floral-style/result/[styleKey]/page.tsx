@@ -7,6 +7,7 @@ import {
   type FloralStyleKey,
 } from "@/lib/floral-styles";
 import { cn } from "@/lib/utils";
+import { PhotoHero } from "@/components/photo-hero";
 
 interface PageProps {
   params: Promise<{ styleKey: string }>;
@@ -88,6 +89,15 @@ export default async function FloralResultPage({ params }: PageProps) {
         </h1>
       </header>
 
+      {/* Real photo (Unsplash) if available */}
+      {a.photo && (
+        <PhotoHero
+          credit={a.photo}
+          alt={`${a.title}婚禮花藝參考`}
+          aspectRatio="3 / 2"
+          className="mb-8"
+        />
+      )}
       {/* Style card */}
       <article
         className={cn(

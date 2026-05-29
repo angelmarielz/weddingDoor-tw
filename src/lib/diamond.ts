@@ -112,6 +112,8 @@ export interface DiamondShape {
   popularityPct: number;
   /** Best paired setting */
   pairedSetting: string;
+  /** Optional real photo from Unsplash. See src/lib/photo-credit.ts */
+  photo?: import("./photo-credit").PhotoCredit;
 }
 
 export const DIAMOND_SHAPES: DiamondShape[] = [
@@ -124,6 +126,10 @@ export const DIAMOND_SHAPES: DiamondShape[] = [
     brilliance: 5,
     popularityPct: 60,
     pairedSetting: "經典爪鑲（4 爪或 6 爪）",
+    photo: {
+      source: "unsplash",
+      photoId: "photo-1605100804763-247f67b3557e",
+    },
   },
   {
     key: "oval",
@@ -134,6 +140,10 @@ export const DIAMOND_SHAPES: DiamondShape[] = [
     brilliance: 4,
     popularityPct: 12,
     pairedSetting: "東西向爪鑲（橫向擺放）",
+    photo: {
+      source: "unsplash",
+      photoId: "photo-1603561591411-07134e71a2a9",
+    },
   },
   {
     key: "princess",

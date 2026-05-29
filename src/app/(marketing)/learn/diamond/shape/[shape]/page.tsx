@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { DIAMOND_SHAPES, SETTING_TYPES } from "@/lib/diamond";
+import { PhotoHero } from "@/components/photo-hero";
 
 interface PageProps {
   params: Promise<{ shape: string }>;
@@ -158,6 +159,16 @@ export default async function DiamondShapePage({ params }: PageProps) {
         <p className="text-ink-soft text-[14.5px] leading-[1.85] max-w-xl mx-auto">
           {s.personality}
         </p>
+
+        {/* Real photo (Unsplash) if available */}
+        {s.photo && (
+          <PhotoHero
+            credit={s.photo}
+            alt={`${s.name}鑽石形狀參考`}
+            aspectRatio="3 / 2"
+            className="mt-7 max-w-xl mx-auto"
+          />
+        )}
 
         {/* Big shape */}
         <div className="my-8 flex items-center justify-center">

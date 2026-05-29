@@ -8,6 +8,7 @@ import {
 } from "@/lib/dress-styles";
 import { presenceLabel, tierLabel } from "@/lib/brand-detail";
 import { cn } from "@/lib/utils";
+import { PhotoHero } from "@/components/photo-hero";
 
 interface PageProps {
   params: Promise<{ styleKey: string }>;
@@ -86,6 +87,16 @@ export default async function DressStyleResultPage({ params }: PageProps) {
           你的婚紗風格是…
         </h1>
       </header>
+
+      {/* Real photo (Unsplash) if available */}
+      {a.photo && (
+        <PhotoHero
+          credit={a.photo}
+          alt={`${a.title}婚紗風格參考`}
+          aspectRatio="3 / 2"
+          className="mb-8"
+        />
+      )}
 
       {/* Style card */}
       <article

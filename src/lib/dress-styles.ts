@@ -23,6 +23,8 @@ export interface DressArchetype {
   tone: "rouge" | "plum" | "gold" | "jade";
   /** Recommended silhouettes from the glossary */
   recommendedSilhouettes: string[];
+  /** Optional real photo from Unsplash. See src/lib/photo-credit.ts */
+  photo?: import("./photo-credit").PhotoCredit;
 }
 
 export const DRESS_ARCHETYPES: Record<DressStyleKey, DressArchetype> = {
@@ -36,6 +38,10 @@ export const DRESS_ARCHETYPES: Record<DressStyleKey, DressArchetype> = {
     budgetTwd: [80_000, 350_000],
     tone: "rouge",
     recommendedSilhouettes: ["蓬蓬裙 Ball Gown", "A-Line 公主裙"],
+    photo: {
+      source: "unsplash",
+      photoId: "photo-1549488497-94b52bddac5d",
+    },
   },
   minimal: {
     key: "minimal",
@@ -47,6 +53,10 @@ export const DRESS_ARCHETYPES: Record<DressStyleKey, DressArchetype> = {
     budgetTwd: [60_000, 250_000],
     tone: "plum",
     recommendedSilhouettes: ["A-Line 公主裙", "喇叭裙 Trumpet"],
+    photo: {
+      source: "unsplash",
+      photoId: "photo-1622277430358-f4d134452e2e",
+    },
   },
   vintage: {
     key: "vintage",
@@ -91,6 +101,10 @@ export const DRESS_ARCHETYPES: Record<DressStyleKey, DressArchetype> = {
     budgetTwd: [50_000, 250_000],
     tone: "jade",
     recommendedSilhouettes: ["旗袍", "龍鳳褂"],
+    photo: {
+      source: "unsplash",
+      photoId: "photo-1679032658892-e3bb9e057834",
+    },
   },
 };
 
