@@ -7,6 +7,7 @@ import { t } from "@/messages/zh-TW";
 import { WeddingBot } from "@/components/site/wedding-bot";
 import { InstallPrompt } from "@/components/site/install-prompt";
 import { AppleSplashLinks } from "@/components/site/apple-splash-links";
+import { NavProgress } from "@/components/site/nav-progress";
 
 const sansTc = Noto_Sans_TC({
   variable: "--font-sans-tc",
@@ -95,6 +96,7 @@ export default function RootLayout({
         <AppleSplashLinks />
       </head>
       <body className="min-h-full flex flex-col bg-paper text-ink font-sans">
+        <NavProgress />
         {children}
         <WeddingBot />
         <InstallPrompt />
