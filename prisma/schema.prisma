@@ -73,6 +73,7 @@ model Project {
   capsuleEntries CapsuleEntry[]
   milestoneCards MilestoneCard[]
   testimonials Testimonial[]
+  dressOutfits  DressOutfit[]
 
   /** When did the couple first meet? Drives the 「認識第 X 天」 badge on dashboard. */
   metKnownAt    DateTime?
@@ -741,6 +742,63 @@ model Testimonial {
   project         Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
   @@index([isApproved, createdAt])
+}
+
+// =====================================================
+// DressOutfit — 多套禮服規劃
+// =====================================================
+// 台灣婚禮新娘常見會穿 2-4 套：主婚紗、二進、送客、文定旗袍等。
+// 一個 outfit 對應一個場合一件衣服 — 從 wishlist 階段一路追到付款、取件、歸還。
+
+enum DressOccasion {
+  ENGAGEMENT          // 文定 / 訂婚
+  CEREMONY_MAIN       // 主婚紗 (證婚 / 進場)
+  RECEPTION_SECOND    // 二進 (換裝後敬酒)
+  RECEPTION_THIRD     // 三進
+  SEND_OFF            // 送客
+  RETURN_VISIT        // 歸寧
+  TEA_CEREMONY        // 茶會 / 敬茶
+  OTHER
+}
+
+enum DressStatus {
+  WISHLIST    // 還在挑
+  TRIED_ON    // 試穿過
+  BOOKED      // 已訂
+  PAID        // 已付
+  PICKED_UP   // 已取
+  RETURNED    // 已歸還
+}
+
+model DressOutfit {
+  id          String        @id @default(cuid())
+  projectId   String
+  occasion    DressOccasion @default(CEREMONY_MAIN)
+  /** Optional short label / nickname (例：白色公主婚紗、紅色魚尾敬酒服) */
+  label       String?
+  /** Style key — references DressStyleKey from src/lib/dress-styles.ts */
+  styleKey    String?
+  color       String?
+  silhouette  String?
+  fabric      String?
+  vendor      String?
+  /** true = 租借, false = 買斷. 預設 true 因為台灣婚紗多半是包套租借. */
+  isRental    Boolean       @default(true)
+  priceTwd    Int?
+  /** When to pick up / return — couples often forget these dates */
+  pickupDate  DateTime?
+  returnDate  DateTime?
+  status      DressStatus   @default(WISHLIST)
+  /** Photo URL — from /api/upload, /upload/[uploadToken], or external link */
+  photoUrl    String?
+  notes       String?
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, occasion])
 }
 
 // =====================================================

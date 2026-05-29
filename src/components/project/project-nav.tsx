@@ -35,6 +35,7 @@ const GROUPS: NavGroup[] = [
       { href: "/budget",    label: "預算",     icon: "💰" },
       { href: "/gifts",     label: "紅包",     icon: "🧧" },
       { href: "/checklist", label: "清單",     icon: "✅" },
+      { href: "/dresses",   label: "禮服",     icon: "👗" },
     ],
   },
   {
