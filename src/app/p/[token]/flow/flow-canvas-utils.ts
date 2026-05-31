@@ -1,4 +1,11 @@
-import type { Node, NodeChange, Edge, EdgeChange } from "reactflow";
+import {
+  applyNodeChanges as rfApplyNodeChanges,
+  applyEdgeChanges as rfApplyEdgeChanges,
+  type Node,
+  type NodeChange,
+  type Edge,
+  type EdgeChange,
+} from "reactflow";
 
 /** 任務分類選項，順序與 wizard / checklist 對齊 */
 export const TASK_CATEGORIES = [
@@ -17,20 +24,17 @@ export const TASK_CATEGORIES = [
 
 /**
  * Local wrappers around React Flow's `applyNodeChanges` / `applyEdgeChanges`.
- * Using `require()` keeps these helpers tree-shake friendly when the bundler
- * inlines this file into client chunks — same behaviour as before extraction.
+ * Static ESM import lets the bundler dedupe with `flow-canvas.tsx`'s import
+ * of the same module (the previous `require("reactflow")` defeated tree-shaking
+ * and pulled the whole module into this file's chunk separately).
  */
 export function applyChanges<T>(
   changes: NodeChange[],
   nodes: Node<T>[],
 ): Node<T>[] {
-   
-  const { applyNodeChanges } = require("reactflow") as typeof import("reactflow");
-  return applyNodeChanges(changes, nodes);
+  return rfApplyNodeChanges(changes, nodes);
 }
 
 export function applyEdgeChanges(changes: EdgeChange[], edges: Edge[]): Edge[] {
-   
-  const { applyEdgeChanges: apply } = require("reactflow") as typeof import("reactflow");
-  return apply(changes, edges);
+  return rfApplyEdgeChanges(changes, edges);
 }

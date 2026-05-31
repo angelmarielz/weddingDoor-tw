@@ -87,7 +87,7 @@ export function LocationSection({
             type="url"
             value={form.mapEmbedUrl}
             onChange={(e) =>
-              setForm({ ...form, mapEmbedUrl: e.target.value })
+              setForm((f) => ({ ...f, mapEmbedUrl: e.target.value }))
             }
             placeholder="https://www.google.com/maps/embed?pb=..."
           />
@@ -103,7 +103,7 @@ export function LocationSection({
           <Textarea
             id="loc-parking"
             value={form.parking}
-            onChange={(e) => setForm({ ...form, parking: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, parking: e.target.value }))}
             rows={3}
             placeholder="例：會館 B1 停車場可停 200 輛，前 3 小時免費（婚宴賓客）。
 附近也有信義威秀停車場（50 元/小時）。"
@@ -116,7 +116,7 @@ export function LocationSection({
           <Textarea
             id="loc-transit"
             value={form.transit}
-            onChange={(e) => setForm({ ...form, transit: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, transit: e.target.value }))}
             rows={3}
             placeholder="例：捷運板南線「市政府站」3 號出口，步行 5 分鐘。
 公車信義幹線、藍 5、信義新幹線於「市政府站」下車。"
@@ -130,7 +130,7 @@ export function LocationSection({
             id="loc-notes"
             value={form.customNotes}
             onChange={(e) =>
-              setForm({ ...form, customNotes: e.target.value })
+              setForm((f) => ({ ...f, customNotes: e.target.value }))
             }
             rows={3}
             placeholder="例：建議於開席前 15 分鐘到達。若需協助接送，請聯絡新郎 09xx-xxx-xxx。"

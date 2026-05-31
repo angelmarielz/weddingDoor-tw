@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Input, Label } from "@/components/ui/input";
 import { PRESET_THEMES, THEME_STYLES, type ThemeStyle } from "@/lib/website";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,12 @@ type SettingsForm = {
   coverPhoto: string;
 };
 
+// useSyncExternalStore helpers for window.location.origin. The store
+// "never changes" within a session, so subscribe is a noop.
+const subscribeNoop = () => () => {};
+const getOriginClient = () => window.location.origin;
+const getOriginServer = () => "";
+
 export function SettingsSection({
   token,
   slug,
@@ -24,7 +30,7 @@ export function SettingsSection({
   coverPhoto,
   partnerAName,
   partnerBName,
-  publicBaseUrl: _publicBaseUrl,
+  publicBaseUrl,
 }: {
   token: string;
   slug: string;
@@ -69,6 +75,18 @@ export function SettingsSection({
     enabled: slugValid,
   });
   useRegisterAutoSave("settings", "設定", auto);
+
+  // window.location.origin can't be read during SSR. useSyncExternalStore
+  // is the React 19 / strict-effects friendly pattern: getServerSnapshot
+  // returns "" so server HTML matches the first client render, then the
+  // browser snapshot kicks in synchronously during hydration without
+  // tripping the `react-hooks/set-state-in-effect` rule or causing a
+  // hydration mismatch.
+  const origin = useSyncExternalStore(
+    subscribeNoop,
+    getOriginClient,
+    getOriginServer,
+  );
 
   const coupleLabel =
     [partnerAName, partnerBName].filter(Boolean).join(" & ") || "新人";
@@ -130,7 +148,7 @@ export function SettingsSection({
               name="slug"
               value={form.slug}
               onChange={(e) =>
-                setForm({ ...form, slug: e.target.value.toLowerCase() })
+                setForm((f) => ({ ...f, slug: e.target.value.toLowerCase() }))
               }
               className="rounded-l-none"
               pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]"
@@ -144,7 +162,7 @@ export function SettingsSection({
               <span className="text-ink-soft">
                 可使用。完整網址：
                 <span className="text-rouge ml-1 font-mono">
-                  {typeof window !== "undefined" ? window.location.origin : ""}
+                  {origin}
                   /w/{form.slug}
                 </span>
               </span>
@@ -164,7 +182,7 @@ export function SettingsSection({
               <button
                 key={t.name}
                 type="button"
-                onClick={() => setForm({ ...form, themeStyle: t.name })}
+                onClick={() => setForm((f) => ({ ...f, themeStyle: t.name }))}
                 className={cn(
                   "text-left p-4 rounded-lg border-2 transition-all",
                   form.themeStyle === t.name
@@ -195,7 +213,7 @@ export function SettingsSection({
               <button
                 key={t.name}
                 type="button"
-                onClick={() => setForm({ ...form, themeColor: t.color })}
+                onClick={() => setForm((f) => ({ ...f, themeColor: t.color }))}
                 className={cn(
                   "relative aspect-square rounded-full border-2 transition-all",
                   form.themeColor === t.color
@@ -219,7 +237,7 @@ export function SettingsSection({
               type="color"
               value={form.themeColor}
               onChange={(e) =>
-                setForm({ ...form, themeColor: e.target.value })
+                setForm((f) => ({ ...f, themeColor: e.target.value }))
               }
               className="w-10 h-10 rounded border border-line"
             />
@@ -238,7 +256,7 @@ export function SettingsSection({
             type="url"
             value={form.coverPhoto}
             onChange={(e) =>
-              setForm({ ...form, coverPhoto: e.target.value })
+              setForm((f) => ({ ...f, coverPhoto: e.target.value }))
             }
             placeholder="https://example.com/your-photo.jpg"
           />

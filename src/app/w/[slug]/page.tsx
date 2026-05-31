@@ -125,6 +125,19 @@ export default async function PublicWeddingSite({ params }: PageProps) {
           .map((k) => ({ key: k, label: pages[k]?.title ?? PAGE_LABELS[k] }))}
       />
 
+      {/* Preload the hero cover so the browser starts the fetch before CSS
+          parses the `background-image: url(...)`. Critical for LCP because
+          background-image starts loading only after the layer's style is
+          resolved, costing 200–600ms vs. an early <link> hint. */}
+      {project.coverPhoto && (
+        <link
+          rel="preload"
+          as="image"
+          href={project.coverPhoto}
+          fetchPriority="high"
+        />
+      )}
+
       {/* ============================== Hero ============================== */}
       <section
         id="home"
@@ -406,6 +419,10 @@ function StorySectionPublic({
                       <img
                         src={c.photoUrl}
                         alt={c.title || `chapter ${i + 1}`}
+                        loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-[1600ms] hover:scale-[1.04]"
                       />
                     </div>
@@ -794,11 +811,18 @@ function AlbumSectionPublic({
                       : "aspect-square"
                   }`}
                 >
+                  {/* External URLs (Imgur / Google Photos / etc) — bypass Next/Image
+                      since the bundler can't proxy arbitrary remote hosts. Combine
+                      lazy + async decode + low priority so the gallery never blocks
+                      the hero / RSVP critical render path. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.url}
                     alt={p.caption ?? `相簿照片 ${i + 1}`}
                     loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.07]"
                   />
                   {p.caption && (

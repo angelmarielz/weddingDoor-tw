@@ -86,7 +86,7 @@ export function HomeSection({
           <Input
             id="home-title"
             value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
             maxLength={60}
           />
         </div>
@@ -96,7 +96,7 @@ export function HomeSection({
           <Textarea
             id="home-intro"
             value={form.intro}
-            onChange={(e) => setForm({ ...form, intro: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, intro: e.target.value }))}
             rows={3}
             placeholder="例：謝謝你來看我們的婚禮網站。所有資訊都在這裡，請慢慢看，準時赴宴 ❤"
             maxLength={300}
@@ -111,7 +111,7 @@ export function HomeSection({
           <Input
             id="home-cta"
             value={form.ctaText}
-            onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, ctaText: e.target.value }))}
             maxLength={20}
             placeholder="查看婚禮資訊"
           />
@@ -126,7 +126,7 @@ export function HomeSection({
             id="home-countdown"
             checked={form.showCountdown}
             onChange={(e) =>
-              setForm({ ...form, showCountdown: e.target.checked })
+              setForm((f) => ({ ...f, showCountdown: e.target.checked }))
             }
             className="w-4 h-4 accent-rouge"
           />

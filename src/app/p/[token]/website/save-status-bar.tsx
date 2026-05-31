@@ -36,13 +36,32 @@ export function SaveStatusBar() {
     isSavingAll,
   } = useAutoSaveCoordinator();
 
-  // tick once a second so the "saved 5 秒前" text updates
+  // Re-render only when the "X 秒前 / X 分鐘前" text would actually change.
+  // We schedule one timeout per visible step instead of a constant interval,
+  // saving ~12 wasted renders per minute when the page is idle.
   const [, setTick] = useState(0);
   useEffect(() => {
+    if (!lastSavedAt) return;
     if (globalStatus !== "saved" && globalStatus !== "idle") return;
-    const id = window.setInterval(() => setTick((t) => t + 1), 5000);
-    return () => window.clearInterval(id);
-  }, [globalStatus]);
+    let cancelled = false;
+    const schedule = () => {
+      const ageMs = Date.now() - lastSavedAt.getTime();
+      // 0–60s: refresh every 5s; 60s–1h: refresh every 60s; >1h: every 30min.
+      const delay =
+        ageMs < 60_000 ? 5_000 : ageMs < 3_600_000 ? 60_000 : 1_800_000;
+      const id = window.setTimeout(() => {
+        if (cancelled) return;
+        setTick((t) => t + 1);
+        schedule();
+      }, delay);
+      return id;
+    };
+    const id = schedule();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [lastSavedAt, globalStatus]);
 
   const variant =
     globalStatus === "error"

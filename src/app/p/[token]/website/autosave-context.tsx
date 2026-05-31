@@ -9,6 +9,17 @@
  * floating status bar, and offers `saveAll()` that flushes everything in
  * parallel.
  *
+ * Performance: the provider exposes TWO contexts:
+ *   - `AutoSaveMutatorsContext` — stable callbacks (`setEntry`, `removeEntry`,
+ *     `saveAll`). Its value never changes after mount, so the eight section
+ *     panels that consume it via `useRegisterAutoSave` are NOT re-rendered
+ *     when any other section types. (Each section already re-renders on its
+ *     own keystrokes for its controlled inputs.)
+ *   - `AutoSaveStateContext` — derived global state (status, pending count,
+ *     timestamps). Updates on every section's autosave hook transition.
+ *     Only the floating `SaveStatusBar` consumes this, so the keystroke ->
+ *     re-render fan-out stays contained to one tiny component.
+ *
  * Implementation notes:
  * - The registry is a plain Map kept in state. We swap to a fresh Map on
  *   every mutation so React detects the change.
@@ -42,21 +53,24 @@ interface SectionEntry {
   saveNow: () => Promise<void>;
 }
 
-interface AutoSaveContextValue {
+interface AutoSaveMutators {
   setEntry: (key: string, entry: SectionEntry) => void;
   removeEntry: (key: string) => void;
-  registry: ReadonlyMap<string, SectionEntry>;
+  saveAll: () => Promise<void>;
+}
+
+interface AutoSaveState {
   globalStatus: AutoSaveStatus;
   pendingCount: number;
   errorSections: string[];
   blockedSections: string[];
   savingSections: string[];
   lastSavedAt: Date | null;
-  saveAll: () => Promise<void>;
   isSavingAll: boolean;
 }
 
-const AutoSaveContext = createContext<AutoSaveContextValue | null>(null);
+const AutoSaveMutatorsContext = createContext<AutoSaveMutators | null>(null);
+const AutoSaveStateContext = createContext<AutoSaveState | null>(null);
 
 export function AutoSaveProvider({
   token,
@@ -142,8 +156,18 @@ export function AutoSaveProvider({
   }, [registry]);
 
   const saveAll = useCallback(async () => {
-    const snapshot = Array.from(registryRef.current.values());
-    if (snapshot.length === 0) return;
+    // Only flush sections that actually need it. Sections in `saved`/`idle`
+    // shouldn't issue a server action just because the user pressed the
+    // global button (no-op writes still hit the DB and revalidate path).
+    const snapshot = Array.from(registryRef.current.values()).filter(
+      (e) => e.isDirty || e.status === "error",
+    );
+    if (snapshot.length === 0) {
+      // Nothing to flush but the user still asked — surface a fresh "saved"
+      // timestamp so the UI confirms the click.
+      setLastSavedAt(new Date());
+      return;
+    }
     setIsSavingAll(true);
     try {
       await Promise.allSettled(snapshot.map((e) => e.saveNow()));
@@ -189,50 +213,60 @@ export function AutoSaveProvider({
     return () => window.removeEventListener("beforeunload", handler);
   }, [pendingCount]);
 
-  const value = useMemo<AutoSaveContextValue>(
+  // Mutators value is stable: all three callbacks are created once via
+  // useCallback with empty deps, so this object literally never changes
+  // identity after mount. Sections consuming this context will not
+  // re-render when other sections type.
+  const mutators = useMemo<AutoSaveMutators>(
+    () => ({ setEntry, removeEntry, saveAll }),
+    [setEntry, removeEntry, saveAll],
+  );
+
+  const state = useMemo<AutoSaveState>(
     () => ({
-      setEntry,
-      removeEntry,
-      registry,
       globalStatus,
       pendingCount,
       errorSections,
       blockedSections,
       savingSections,
       lastSavedAt,
-      saveAll,
       isSavingAll,
     }),
     [
-      setEntry,
-      removeEntry,
-      registry,
       globalStatus,
       pendingCount,
       errorSections,
       blockedSections,
       savingSections,
       lastSavedAt,
-      saveAll,
       isSavingAll,
     ],
   );
 
   return (
-    <AutoSaveContext.Provider value={value}>
-      {children}
-    </AutoSaveContext.Provider>
+    <AutoSaveMutatorsContext.Provider value={mutators}>
+      <AutoSaveStateContext.Provider value={state}>
+        {children}
+      </AutoSaveStateContext.Provider>
+    </AutoSaveMutatorsContext.Provider>
   );
 }
 
-export function useAutoSaveCoordinator(): AutoSaveContextValue {
-  const ctx = useContext(AutoSaveContext);
-  if (!ctx) {
+/**
+ * Read both mutators and derived state. Use this only in components that
+ * actually render derived state (the floating save bar). Section editors
+ * should use {@link useRegisterAutoSave} so they don't subscribe to the
+ * frequently-changing state slice.
+ */
+export function useAutoSaveCoordinator(): AutoSaveMutators & AutoSaveState {
+  const mutators = useContext(AutoSaveMutatorsContext);
+  const state = useContext(AutoSaveStateContext);
+  if (!mutators || !state) {
     throw new Error(
       "useAutoSaveCoordinator must be used within <AutoSaveProvider>",
     );
   }
-  return ctx;
+  return { ...mutators, ...state };
 }
 
 export interface AutoSaveHandle {
@@ -246,16 +280,19 @@ export function useRegisterAutoSave(
   label: string,
   handle: AutoSaveHandle,
 ) {
-  const ctx = useContext(AutoSaveContext);
+  // Sections only need the stable mutators — subscribing to the state
+  // context would re-render every panel whenever any other section's
+  // status or dirty flag changes (very hot, since dirty flips per keystroke).
+  const mutators = useContext(AutoSaveMutatorsContext);
   const { status, isDirty, saveNow } = handle;
 
   useEffect(() => {
-    if (!ctx) return;
-    ctx.setEntry(key, { label, status, isDirty, saveNow });
-  }, [ctx, key, label, status, isDirty, saveNow]);
+    if (!mutators) return;
+    mutators.setEntry(key, { label, status, isDirty, saveNow });
+  }, [mutators, key, label, status, isDirty, saveNow]);
 
   useEffect(() => {
-    if (!ctx) return;
-    return () => ctx.removeEntry(key);
-  }, [ctx, key]);
+    if (!mutators) return;
+    return () => mutators.removeEntry(key);
+  }, [mutators, key]);
 }

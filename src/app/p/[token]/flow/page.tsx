@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { findProjectByEditToken } from "@/lib/project";
 import { prisma } from "@/lib/db";
 import { buildFlow } from "@/lib/flow-builder";
-import { FlowCanvas } from "./flow-canvas";
+import { FlowCanvasLazy } from "./flow-canvas-lazy";
 import { ViewSwitcher } from "../view-switcher";
 
 export const metadata = { title: "流程圖" };
@@ -85,7 +85,7 @@ export default async function FlowPage({ params }: PageProps) {
         <ViewSwitcher token={token} current="flow" />
       </div>
 
-      <FlowCanvas token={token} flow={flow} />
+      <FlowCanvasLazy token={token} flow={flow} />
     </div>
   );
 }

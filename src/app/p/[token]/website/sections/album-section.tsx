@@ -121,7 +121,7 @@ export function AlbumSection({
           <Textarea
             id="album-intro"
             value={form.intro}
-            onChange={(e) => setForm({ ...form, intro: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, intro: e.target.value }))}
             rows={2}
             placeholder="例：婚紗照拍攝於 2025 年秋天，謝謝攝影師讓我們留下這些回憶。"
             maxLength={300}
@@ -167,10 +167,17 @@ export function AlbumSection({
                   key={p.id}
                   className="rounded-lg border border-line-soft overflow-hidden bg-white"
                 >
+                  {/* External URLs (Imgur / Google Photos / etc) — can't go through Next/Image
+                      since the bundler can't reach arbitrary remote hosts; defer loading +
+                      decoding so heavy galleries don't block the main thread. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.url}
                     alt={p.caption ?? `photo ${i + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    referrerPolicy="no-referrer"
                     className="w-full aspect-[4/3] object-cover bg-paper-deep"
                   />
                   <div className="p-3 space-y-2">

@@ -118,7 +118,7 @@ export function StorySection({
           <Textarea
             id="story-lead"
             value={form.lead}
-            onChange={(e) => setForm({ ...form, lead: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, lead: e.target.value }))}
             rows={3}
             placeholder="例：我們從大學社團相識，到一起走過七年，到 2025 年的某個夏天，他在我們第一次約會的小店求婚…"
             maxLength={500}

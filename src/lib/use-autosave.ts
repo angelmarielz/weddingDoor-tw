@@ -29,7 +29,7 @@
  *    coordinator's beforeunload + per-section status badge.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export type AutoSaveStatus =
   | "idle"
@@ -111,7 +111,12 @@ export function useAutoSave<T>({
     lastSavedStringRef.current = lastSavedString;
   }, [lastSavedString]);
 
-  const currentString = serialize(data);
+  // Memoize to avoid re-stringifying the entire form on every keystroke.
+  // For Album / Story with large arrays this was the dominant hot path
+  // (10–50 KB serialization * 10+ keystrokes / second). useMemo's referential
+  // identity check on `data` keeps this O(1) until the parent passes a new
+  // object — which is exactly when we want to recompute.
+  const currentString = useMemo(() => serialize(data), [data]);
   const isDirty = currentString !== lastSavedString;
 
   // Calling setState during render is supported by React when the new value

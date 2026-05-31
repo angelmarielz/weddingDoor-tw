@@ -88,7 +88,7 @@ export function RsvpSection({
           <Textarea
             id="rsvp-intro"
             value={form.intro}
-            onChange={(e) => setForm({ ...form, intro: e.target.value })}
+            onChange={(e) => setForm((f) => ({ ...f, intro: e.target.value }))}
             rows={3}
             placeholder="例：請輸入您的姓名，我們會為您準備專屬回函。"
             maxLength={300}
@@ -101,7 +101,7 @@ export function RsvpSection({
             id="rsvp-closing"
             value={form.closingNote}
             onChange={(e) =>
-              setForm({ ...form, closingNote: e.target.value })
+              setForm((f) => ({ ...f, closingNote: e.target.value }))
             }
             rows={3}
             placeholder="例：請於 2026/3/15 前回覆，方便我們確認桌數與菜單。如有問題請聯絡新郎 09xx-xxx-xxx。"
