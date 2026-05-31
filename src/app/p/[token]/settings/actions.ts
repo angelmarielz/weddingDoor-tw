@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 import { findProjectByEditToken } from "@/lib/project";
+import { websiteCacheTag } from "@/lib/website";
 
 export async function updateSettingsAction(token: string, fd: FormData) {
   const project = await findProjectByEditToken(token);
@@ -16,4 +17,8 @@ export async function updateSettingsAction(token: string, fd: FormData) {
     },
   });
   revalidatePath(`/p/${token}`);
+  // Couple names render on /w/[slug] — purge the Data Cache slice so
+  // visitors see the rename instead of waiting for the 5 min ISR window.
+  revalidatePath(`/w/${project.slug}`);
+  revalidateTag(websiteCacheTag(project.slug), "max");
 }

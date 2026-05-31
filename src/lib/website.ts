@@ -1,5 +1,30 @@
 import { prisma } from "@/lib/db";
+import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
+
+/* ============================================================
+   Public-website Data Cache configuration
+   ------------------------------------------------------------
+   `/w/[slug]` is hit by wedding guests, often dozens of times per
+   couple right after invites go out. Without caching, every visit
+   re-runs three Prisma queries:
+     - project + events + websitePages + photos (one big JOIN)
+     - guestbook entries (when that page is published)
+   Each cold visit is ~150–400 ms of DB latency, dominating TTFB.
+
+   We keep elder-mode (cookies) at the page level so layout still
+   adapts, but wrap the DB calls in `unstable_cache` so warm requests
+   serve in single-digit ms. Editor server actions purge the relevant
+   tags with `revalidateTag(tag, "max")` for instant write-your-own-
+   reads with stale-while-revalidate for everyone else.
+   ============================================================ */
+
+const WEBSITE_CACHE_TTL_SECONDS = 300; // 5 min safety net
+const GUESTBOOK_CACHE_TTL_SECONDS = 60; // entries change more often
+
+export const websiteCacheTag = (slug: string) => `public-website:${slug}`;
+export const guestbookCacheTag = (projectId: string) =>
+  `public-guestbook:${projectId}`;
 
 /* ============================================================
    公開婚禮網站 — 內容資料模型
@@ -159,6 +184,45 @@ export async function getPublicWebsite(slug: string) {
   }
   return { project, pages };
 }
+
+/**
+ * Cached variant used by the public `/w/[slug]` page. Tags are purged by
+ * editor server actions whenever website settings, page content, or
+ * events change — see `app/p/[token]/website/actions.ts` etc.
+ *
+ * `unstable_cache` keys by the function arguments AND the `keyParts`
+ * tuple, so passing `[slug]` keeps each couple's payload isolated even
+ * though all calls share the same closure.
+ */
+export const getCachedPublicWebsite = (slug: string) =>
+  unstable_cache(
+    async (s: string) => getPublicWebsite(s),
+    ["public-website", slug],
+    {
+      tags: [websiteCacheTag(slug)],
+      revalidate: WEBSITE_CACHE_TTL_SECONDS,
+    },
+  )(slug);
+
+/**
+ * Cached guestbook fetch. Tagged separately because visitor posts only
+ * need to invalidate the guestbook slice — not the entire website
+ * snapshot — so settings stay warm while comments roll in.
+ */
+export const getCachedGuestbookEntries = (projectId: string) =>
+  unstable_cache(
+    async (id: string) =>
+      prisma.guestbookEntry.findMany({
+        where: { projectId: id, isApproved: true },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+      }),
+    ["public-guestbook", projectId],
+    {
+      tags: [guestbookCacheTag(projectId)],
+      revalidate: GUESTBOOK_CACHE_TTL_SECONDS,
+    },
+  )(projectId);
 
 /* ============================================================
    Theme & color helpers — used by both editor preview and public site

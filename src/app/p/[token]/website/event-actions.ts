@@ -1,13 +1,18 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireProjectByEditToken as req } from "@/lib/project";
 import { prisma } from "@/lib/db";
+import { websiteCacheTag } from "@/lib/website";
 import type { EventType } from "@prisma/client";
 
 function rev(token: string, slug: string) {
   revalidatePath(`/p/${token}/website`);
   revalidatePath(`/w/${slug}`);
+  // Match `actions.ts` — purge the cached public-website snapshot so
+  // visitors see updated venue / date info without waiting for the 5 min
+  // ISR window.
+  revalidateTag(websiteCacheTag(slug), "max");
 }
 
 function parseDate(v: FormDataEntryValue | null): Date | null {

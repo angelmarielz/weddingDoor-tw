@@ -1,14 +1,24 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireProjectByEditToken as req } from "@/lib/project";
 import { prisma } from "@/lib/db";
-import { upsertWebsitePage, type PageKey } from "@/lib/website";
+import {
+  upsertWebsitePage,
+  websiteCacheTag,
+  type PageKey,
+} from "@/lib/website";
 import type { Prisma } from "@prisma/client";
 
 function rev(token: string, slug: string) {
+  // Purge the editor view (RSC payload cache) and the public route.
   revalidatePath(`/p/${token}/website`);
   revalidatePath(`/w/${slug}`);
+  // Purge the Data Cache slice that backs `getCachedPublicWebsite`.
+  // "max" = stale-while-revalidate — next visitor sees the prior payload
+  // instantly while a fresh one is recomputed in the background, which
+  // matches our autosave UX better than a hard miss.
+  revalidateTag(websiteCacheTag(slug), "max");
 }
 
 /* -------------------- Project-level website settings -------------------- */

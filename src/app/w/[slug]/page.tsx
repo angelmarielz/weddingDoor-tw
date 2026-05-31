@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {
-  getPublicWebsite,
+  getCachedPublicWebsite,
+  getCachedGuestbookEntries,
   type HomeContent,
   type StoryContent,
   type InfoContent,
@@ -12,7 +13,6 @@ import {
   PAGE_LABELS,
 } from "@/lib/website";
 import type { GuestbookEntry, WeddingEvent } from "@prisma/client";
-import { prisma } from "@/lib/db";
 import { Countdown } from "@/components/website/countdown";
 import { PublicNav } from "@/components/website/public-nav";
 import { PublicRsvpLookup } from "@/components/website/public-rsvp-lookup";
@@ -29,9 +29,14 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Safety-net ISR. Editor actions invalidate via `revalidateTag` for
+// near-instant updates, but if a tag mutation ever misses (e.g. a webhook
+// that bypassed our server action), the page will rebuild within 5 min.
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const data = await getPublicWebsite(slug);
+  const data = await getCachedPublicWebsite(slug);
   if (!data) return { title: "找不到婚禮網站" };
   const couple =
     [data.project.partnerAName, data.project.partnerBName]
@@ -56,7 +61,7 @@ const EVENT_LABEL: Record<string, string> = {
 
 export default async function PublicWeddingSite({ params }: PageProps) {
   const { slug } = await params;
-  const data = await getPublicWebsite(slug);
+  const data = await getCachedPublicWebsite(slug);
   if (!data) notFound();
 
   const elderMode = await getElderMode();
@@ -68,11 +73,7 @@ export default async function PublicWeddingSite({ params }: PageProps) {
   // Fetch guestbook entries only if guestbook page is published
   const guestbookPagePublished = pages.guestbook?.isPublic ?? false;
   const guestbookEntries: GuestbookEntry[] = guestbookPagePublished
-    ? await prisma.guestbookEntry.findMany({
-        where: { projectId: project.id, isApproved: true },
-        orderBy: { createdAt: "desc" },
-        take: 100,
-      })
+    ? await getCachedGuestbookEntries(project.id)
     : [];
 
   const coupleA = project.partnerAName ?? "";

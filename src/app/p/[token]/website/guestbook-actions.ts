@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireProjectByEditToken as req } from "@/lib/project";
 import { prisma } from "@/lib/db";
 import {
@@ -9,6 +9,7 @@ import {
   setGuestbookEntryApproval,
   findGuestsByName,
 } from "@/lib/guestbook";
+import { guestbookCacheTag } from "@/lib/website";
 
 /* ---------------- Admin (editor) actions ---------------- */
 
@@ -20,6 +21,8 @@ export async function deleteGuestbookEntryAction(
   await deleteGuestbookEntry(project.id, entryId);
   revalidatePath(`/p/${token}/website`);
   revalidatePath(`/w/${project.slug}`);
+  // Only the guestbook slice changed — keep the heavy website snapshot warm.
+  revalidateTag(guestbookCacheTag(project.id), "max");
 }
 
 export async function toggleGuestbookApprovalAction(
@@ -31,6 +34,7 @@ export async function toggleGuestbookApprovalAction(
   await setGuestbookEntryApproval(project.id, entryId, isApproved);
   revalidatePath(`/p/${token}/website`);
   revalidatePath(`/w/${project.slug}`);
+  revalidateTag(guestbookCacheTag(project.id), "max");
 }
 
 /* ---------------- Public (visitor) actions ---------------- */
@@ -59,6 +63,10 @@ export async function postGuestbookEntryAction(
 
   await createGuestbookEntry(project.id, { name, message });
   revalidatePath(`/w/${slug}`);
+  // Visitors only mutate the guestbook slice — purge that tag so other
+  // visitors load the fresh comment list, but leave the website snapshot
+  // (which is the expensive query) alone.
+  revalidateTag(guestbookCacheTag(project.id), "max");
   return { ok: true };
 }
 
