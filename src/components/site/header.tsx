@@ -1,13 +1,49 @@
 import Link from "next/link";
 import { t } from "@/messages/zh-TW";
 import { getCurrentUser } from "@/lib/auth";
+import { NavDropdown, type NavDropdownGroup } from "./nav-dropdown";
 
-const navLinks = [
+const primaryLinks = [
   { href: "/", label: t.nav.home },
   { href: "/tools", label: t.nav.tools },
+];
+
+const trailingLinks = [
   { href: "/vendors", label: t.nav.vendors },
-  { href: "/customs", label: t.nav.customs },
   { href: "/business", label: t.nav.business },
+];
+
+const exploreGroups: NavDropdownGroup[] = [
+  {
+    heading: "婚禮知識",
+    items: [
+      { href: "/learn/diamond", label: "鑽石入門", icon: "💎" },
+      { href: "/learn/glossary", label: "術語百科", icon: "📚" },
+      { href: "/customs", label: t.nav.customs, icon: "🪄" },
+    ],
+  },
+  {
+    heading: "風格探索",
+    items: [
+      { href: "/jewelry-style", label: "婚戒風格測驗", icon: "✨" },
+      { href: "/dress-style", label: "婚紗風格測驗", icon: "👗" },
+      { href: "/floral-style", label: "花藝風格測驗", icon: "🌺" },
+    ],
+  },
+  {
+    heading: "當天好玩",
+    items: [
+      { href: "/learn/wedding-day-games", label: "婚禮當天闖關包", icon: "🎉" },
+      { href: "/learn/guest-bingo", label: "賓客 Bingo 卡", icon: "🎯" },
+    ],
+  },
+  {
+    heading: "速查表",
+    items: [
+      { href: "/reference/wedding-dates", label: "農民曆好日子", icon: "✦" },
+      { href: "/reference/red-envelope", label: "紅包行情表", icon: "🧧" },
+    ],
+  },
 ];
 
 export async function SiteHeader() {
@@ -27,7 +63,17 @@ export async function SiteHeader() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-[15px]">
-          {navLinks.map((l) => (
+          {primaryLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="text-ink-soft hover:text-rouge transition-colors"
+            >
+              {l.label}
+            </Link>
+          ))}
+          <NavDropdown label={t.nav.explore} groups={exploreGroups} />
+          {trailingLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}

@@ -14,6 +14,7 @@ export const zhTW = {
     vendors: "廠商目錄",
     business: "廠商入駐",
     customs: "台灣婚禮習俗",
+    explore: "探索與知識",
     start: "建立婚禮專案",
   },
   cta: {
