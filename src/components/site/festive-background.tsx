@@ -1,40 +1,133 @@
+"use client";
+
 /**
- * Festive ambient background — fixed full-screen layer with:
- *   - Subtle Chinese-wedding hero image (Unsplash, CC0)
- *   - Soft radial gradient blobs (rouge / plum / gold)
- *   - Floating wedding glyphs (✦ ❀ 囍) at very low opacity
+ * Festive ambient background — fixed full-screen decorative layer.
  *
- * Sits behind every marketing page. Hero sections etc. paint on top of
- * this layer with their own background, so they're unaffected.
+ * Layers (back → front):
+ *   0. Crossfading wedding photos (Unsplash CDN, heavily blurred + faded so
+ *      they read as ambient washes of color rather than recognisable scenes)
+ *   1. Paper veil so the photos stay subtle and text on top stays readable
+ *   2. Soft radial colour blobs (rouge / plum / gold) for warmth
+ *   3. Sparse Chinese wedding glyphs (✦ ❀ 囍) at very low opacity
+ *   4. Paper grain on top
  *
- * To swap the photo: drop your own JPG into /public/bg/ and change
- * BG_PHOTO_URL. We avoid copyrighted images — Unsplash photos are free
- * for commercial & non-commercial use without attribution.
+ * Sits behind every marketing page. Hero sections paint on top with their
+ * own background, so they're unaffected.
+ *
+ * Photo rotation:
+ *   - Cross-fades between 5 photos every SLIDE_INTERVAL_MS with FADE_MS
+ *     opacity transition. All photos stay mounted; rotation just toggles
+ *     opacity (cheap, GPU-accelerated).
+ *   - Respects prefers-reduced-motion (no rotation, just first photo).
+ *   - Pauses rotation when the tab is hidden so we don't burn cycles
+ *     animating an invisible page.
+ *   - First photo loads with fetchPriority="high" since it's visible on
+ *     initial paint; rest load with fetchPriority="low" so they yield to
+ *     hero / above-the-fold content.
+ *
+ * Photo IDs are all reused from existing curated dress/floral content
+ * (src/lib/dress-styles.ts, src/lib/floral-styles.ts) so we know they
+ * resolve via Unsplash CDN and are licensed for commercial use.
  */
 
-/** Chinese-wedding photo from Unsplash (CC0, by Tron Le). */
-const BG_PHOTO_URL =
-  "https://images.unsplash.com/photo-1519741497674-611481863552?w=2400&q=70&auto=format&fit=crop";
+import { useEffect, useState } from "react";
+
+const PHOTOS: { id: string; alt: string }[] = [
+  // Tron Le — Chinese wedding hands (original background)
+  { id: "photo-1519741497674-611481863552", alt: "" },
+  // Wedding dress — princess / ball gown
+  { id: "photo-1549488497-94b52bddac5d", alt: "" },
+  // Floral — romantic country (pink hydrangea + roses)
+  { id: "photo-1487530811176-3780de880c2d", alt: "" },
+  // Floral — modern minimal (white + greenery)
+  { id: "photo-1521543832500-49e69fb2bea2", alt: "" },
+  // Oriental — qipao / 龍鳳褂
+  { id: "photo-1679032658892-e3bb9e057834", alt: "" },
+];
+
+const bgUrl = (id: string) =>
+  `https://images.unsplash.com/${id}?w=1920&q=65&auto=format&fit=crop`;
+
+const SLIDE_INTERVAL_MS = 7000;
+const FADE_MS = 1800;
+const VISIBLE_OPACITY = 0.32;
 
 export function FestiveBackground() {
+  const [index, setIndex] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || PHOTOS.length <= 1) return;
+
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const start = () => {
+      if (timer) return;
+      timer = setInterval(() => {
+        setIndex((i) => (i + 1) % PHOTOS.length);
+      }, SLIDE_INTERVAL_MS);
+    };
+
+    const stop = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        start();
+      }
+    };
+
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [reducedMotion]);
+
   return (
     <div
       aria-hidden
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
     >
-      {/* ── Layer 0: faded photo background ── */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={BG_PHOTO_URL}
-        alt=""
-        loading="eager"
-        className="absolute inset-0 w-full h-full object-cover"
-        style={{
-          opacity: 0.28,
-          filter: "blur(1.5px) saturate(0.95)",
-          transform: "scale(1.05)", // hide blur edges
-        }}
-      />
+      {/* ── Layer 0: crossfading photo stack ── */}
+      <div className="absolute inset-0">
+        {PHOTOS.map((photo, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={photo.id}
+            src={bgUrl(photo.id)}
+            alt={photo.alt}
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "low"}
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{
+              opacity: i === index ? VISIBLE_OPACITY : 0,
+              transition: `opacity ${FADE_MS}ms ease-in-out`,
+              filter: "blur(1.5px) saturate(0.95)",
+              transform: "scale(1.05)", // hide blur edges
+              willChange: "opacity",
+            }}
+          />
+        ))}
+      </div>
 
       {/* ── Layer 1: paper veil so the photo stays subtle ── */}
       <div
