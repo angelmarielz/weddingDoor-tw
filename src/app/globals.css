@@ -74,14 +74,15 @@ body {
 
 .bg-hero-tint {
   /* Pink wash at the very top that fades to fully transparent.
-     The paper / festive background behind it shows through, so the
-     hero blends seamlessly into the next section. */
+     Kept light so the FestiveBackground photo slideshow shows through;
+     hero text uses dark `text-ink` so contrast stays readable even
+     with the photo peeking through. */
   background:
     linear-gradient(
       180deg,
-      rgba(251, 238, 243, 0.85) 0%,
-      rgba(251, 238, 243, 0.5) 35%,
-      rgba(251, 238, 243, 0.15) 75%,
+      rgba(251, 238, 243, 0.4) 0%,
+      rgba(251, 238, 243, 0.2) 35%,
+      rgba(251, 238, 243, 0.06) 75%,
       transparent 100%
     );
 }

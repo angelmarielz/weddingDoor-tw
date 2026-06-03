@@ -23,7 +23,7 @@ export default async function HomePage() {
     <>
       {/* ============================ Hero ============================ */}
       <section className="relative overflow-hidden bg-hero-tint">
-        <div className="absolute inset-0 bg-paper-grain opacity-70 pointer-events-none" />
+        <div className="absolute inset-0 bg-paper-grain opacity-30 pointer-events-none" />
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24 flex flex-col items-center">
           <div className="w-full max-w-3xl text-center flex flex-col items-center">
             <span className="pill pill-rouge mb-5">

@@ -50,7 +50,7 @@ const bgUrl = (id: string) =>
 
 const SLIDE_INTERVAL_MS = 7000;
 const FADE_MS = 1800;
-const VISIBLE_OPACITY = 0.32;
+const VISIBLE_OPACITY = 0.5;
 
 export function FestiveBackground() {
   const [index, setIndex] = useState(0);
@@ -130,17 +130,19 @@ export function FestiveBackground() {
       </div>
 
       {/* ── Layer 1: paper veil so the photo stays subtle ── */}
+      {/* Vignette-style: stronger at top/bottom edges (where text overlap is
+         most likely) and lightest in the middle so the photo reads through. */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(to bottom, color-mix(in srgb, var(--color-paper) 88%, transparent) 0%, color-mix(in srgb, var(--color-paper) 72%, transparent) 30%, color-mix(in srgb, var(--color-paper) 72%, transparent) 70%, color-mix(in srgb, var(--color-paper) 88%, transparent) 100%)",
+            "linear-gradient(to bottom, color-mix(in srgb, var(--color-paper) 55%, transparent) 0%, color-mix(in srgb, var(--color-paper) 22%, transparent) 30%, color-mix(in srgb, var(--color-paper) 22%, transparent) 70%, color-mix(in srgb, var(--color-paper) 55%, transparent) 100%)",
         }}
       />
 
       {/* ── Layer 2: soft colour blobs for warmth ── */}
       <div
-        className="absolute inset-0 opacity-40"
+        className="absolute inset-0 opacity-30"
         style={{
           backgroundImage: `
             radial-gradient(60vmin 60vmin at 8% 18%, var(--color-rouge-tint), transparent 60%),
