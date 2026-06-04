@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Countdown } from "@/components/website/countdown";
+import { Reveal } from "@/components/website/reveal";
 import { t } from "@/messages/zh-TW";
 import { FOUR_C, DIAMOND_TRIVIA } from "@/lib/diamond";
 import { STYLE_ARCHETYPES } from "@/lib/jewelry-styles";
@@ -64,34 +65,38 @@ export default async function HomePage() {
 
       {/* ============================ Why ============================ */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
-        <div className="text-center mb-14">
-          <span className="pill pill-plum mb-4">為什麼選擇我們</span>
-          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-            {t.features.sectionTitle}
-          </h2>
-          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-            {t.features.sectionSubtitle}
-          </p>
-        </div>
+        <Reveal>
+          <div className="text-center mb-14">
+            <span className="pill pill-plum mb-4">為什麼選擇我們</span>
+            <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+              {t.features.sectionTitle}
+            </h2>
+            <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+              {t.features.sectionSubtitle}
+            </p>
+          </div>
+        </Reveal>
 
         <div className="grid md:grid-cols-3 gap-6">
           {t.features.cards.map((c, i) => (
-            <div key={c.title} className="card-soft p-7">
-              <div className="mb-4">
-                <span
-                  className={`inline-flex items-center justify-center w-11 h-11 rounded-full text-lg ${
-                    i === 0 ? "bg-rouge-soft text-rouge-deep" :
-                    i === 1 ? "bg-plum-soft text-plum-deep" :
-                    "bg-gold-soft text-gold"
-                  }`}
-                  aria-hidden="true"
-                >
-                  {i === 0 ? "❤" : i === 1 ? "囍" : "✦"}
-                </span>
+            <Reveal key={c.title} delay={i * 90}>
+              <div className="card-soft p-7 h-full">
+                <div className="mb-4">
+                  <span
+                    className={`inline-flex items-center justify-center w-11 h-11 rounded-full text-lg ${
+                      i === 0 ? "bg-rouge-soft text-rouge-deep" :
+                      i === 1 ? "bg-plum-soft text-plum-deep" :
+                      "bg-gold-soft text-gold"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {i === 0 ? "❤" : i === 1 ? "囍" : "✦"}
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold mb-2 text-ink">{c.title}</h3>
+                <p className="text-ink-soft leading-relaxed">{c.body}</p>
               </div>
-              <h3 className="text-lg font-semibold mb-2 text-ink">{c.title}</h3>
-              <p className="text-ink-soft leading-relaxed">{c.body}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -102,35 +107,38 @@ export default async function HomePage() {
       <section className="relative py-20 sm:py-24">
         <div className="absolute inset-0 bg-paper-cool/70 pointer-events-none" />
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="text-center mb-14">
-            <span className="pill pill-rouge mb-4">籌備工具</span>
-            <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-              {t.toolsGrid.title}
-            </h2>
-            <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-              {t.toolsGrid.subtitle}
-            </p>
-          </div>
+          <Reveal>
+            <div className="text-center mb-14">
+              <span className="pill pill-rouge mb-4">籌備工具</span>
+              <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+                {t.toolsGrid.title}
+              </h2>
+              <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+                {t.toolsGrid.subtitle}
+              </p>
+            </div>
+          </Reveal>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {t.toolsGrid.items.map((item) => (
-              <Link
-                key={item.key}
-                href={item.href}
-                className="card-soft p-6 group hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] transition-all"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="font-semibold text-[17px] group-hover:text-rouge transition-colors">
-                    {item.title}
-                  </h3>
-                  <span className="text-rouge opacity-0 group-hover:opacity-100 transition-opacity">
-                    →
-                  </span>
-                </div>
-                <p className="text-ink-soft text-[14px] leading-relaxed">
-                  {item.body}
-                </p>
-              </Link>
+            {t.toolsGrid.items.map((item, i) => (
+              <Reveal key={item.key} delay={(i % 6) * 70}>
+                <Link
+                  href={item.href}
+                  className="card-soft p-6 group hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] transition-all h-full block"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <h3 className="font-semibold text-[17px] group-hover:text-rouge transition-colors">
+                      {item.title}
+                    </h3>
+                    <span className="text-rouge opacity-0 group-hover:opacity-100 transition-opacity">
+                      →
+                    </span>
+                  </div>
+                  <p className="text-ink-soft text-[14px] leading-relaxed">
+                    {item.body}
+                  </p>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -156,25 +164,29 @@ export default async function HomePage() {
 
       {/* ============================ Trust ============================ */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
-        <div className="text-center mb-14">
-          <span className="pill pill-gold mb-4">承諾</span>
-          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3">
-            {t.trust.title}
-          </h2>
-        </div>
+        <Reveal>
+          <div className="text-center mb-14">
+            <span className="pill pill-gold mb-4">承諾</span>
+            <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3">
+              {t.trust.title}
+            </h2>
+          </div>
+        </Reveal>
         <div className="grid md:grid-cols-2 gap-x-12 gap-y-10 max-w-4xl mx-auto">
           {t.trust.rows.map((r, i) => (
-            <div key={r.title} className="flex gap-4">
-              <div className="flex-shrink-0">
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rouge-soft text-rouge-deep text-sm font-semibold">
-                  {i + 1}
-                </span>
+            <Reveal key={r.title} delay={(i % 2) * 80}>
+              <div className="flex gap-4">
+                <div className="flex-shrink-0">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rouge-soft text-rouge-deep text-sm font-semibold">
+                    {i + 1}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[17px] mb-1.5">{r.title}</h3>
+                  <p className="text-ink-soft leading-relaxed">{r.body}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-[17px] mb-1.5">{r.title}</h3>
-                <p className="text-ink-soft leading-relaxed">{r.body}</p>
-              </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -182,19 +194,21 @@ export default async function HomePage() {
       {/* ============================ Final CTA ============================ */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-paper-grain" />
-        <div className="relative mx-auto max-w-3xl px-4 sm:px-6 py-24 text-center">
-          <div className="font-serif text-5xl mb-6 text-rouge">囍</div>
-          <h2 className="font-serif text-3xl sm:text-[2.2rem] mb-5">
-            準備好，為這場婚禮開一個專屬空間了嗎？
-          </h2>
-          <p className="text-ink-soft mb-10 max-w-xl mx-auto leading-relaxed">
-            建立後會得到兩個專屬連結：一個能編輯、一個只能瀏覽。
-            把編輯連結傳給另一半和爸媽，把瀏覽連結傳給賓客就可以了。
-          </p>
-          <Button href="/project/wizard" size="lg">
-            {t.cta.start}
-          </Button>
-        </div>
+        <Reveal>
+          <div className="relative mx-auto max-w-3xl px-4 sm:px-6 py-24 text-center">
+            <div className="font-serif text-5xl mb-6 text-rouge">囍</div>
+            <h2 className="font-serif text-3xl sm:text-[2.2rem] mb-5">
+              準備好，為這場婚禮開一個專屬空間了嗎？
+            </h2>
+            <p className="text-ink-soft mb-10 max-w-xl mx-auto leading-relaxed">
+              建立後會得到兩個專屬連結：一個能編輯、一個只能瀏覽。
+              把編輯連結傳給另一半和爸媽，把瀏覽連結傳給賓客就可以了。
+            </p>
+            <Button href="/project/wizard" size="lg">
+              {t.cta.start}
+            </Button>
+          </div>
+        </Reveal>
       </section>
     </>
   );
@@ -602,50 +616,55 @@ import {
 function DiamondSection() {
   return (
     <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
-      <div className="text-center mb-12">
-        <span className="pill pill-plum mb-4">💎 Diamond Primer</span>
-        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-          走進珠寶店前的三分鐘
-        </h2>
-        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-          4C、形狀、鑲嵌、預算 — 新手也看得懂的鑽石入門。看完店員就騙不到你。
-        </p>
-      </div>
+      <Reveal>
+        <div className="text-center mb-12">
+          <span className="pill pill-plum mb-4">💎 Diamond Primer</span>
+          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+            走進珠寶店前的三分鐘
+          </h2>
+          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+            4C、形狀、鑲嵌、預算 — 新手也看得懂的鑽石入門。看完店員就騙不到你。
+          </p>
+        </div>
+      </Reveal>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {FOUR_C.map((c) => (
-          <article
-            key={c.key}
-            className={`relative rounded-2xl border border-line ring-2 overflow-hidden p-5 bg-gradient-to-br ${TONE_BG_SUB[c.tone]} ${
-              c.tone === "rouge" ? "ring-rouge-soft/50" :
-              c.tone === "plum"  ? "ring-plum-soft/50" :
-              c.tone === "gold"  ? "ring-gold/25" : "ring-jade/25"
-            }`}
-          >
-            <div className="text-[9.5px] uppercase tracking-[0.22em] text-ink-mute mb-2">
-              ✦ {c.key.toUpperCase()}
-            </div>
-            <div className="text-4xl mb-2.5 leading-none" aria-hidden>
-              {c.emoji}
-            </div>
-            <h3 className={`font-serif text-lg leading-tight ${TONE_TEXT_SUB[c.tone]}`}>
-              {c.title}
-            </h3>
-            <p className="text-[12.5px] text-ink-soft mt-2 leading-relaxed">
-              {c.tagline}
-            </p>
-          </article>
+        {FOUR_C.map((c, i) => (
+          <Reveal key={c.key} delay={i * 80}>
+            <article
+              className={`relative rounded-2xl border border-line ring-2 overflow-hidden p-5 bg-gradient-to-br ${TONE_BG_SUB[c.tone]} h-full ${
+                c.tone === "rouge" ? "ring-rouge-soft/50" :
+                c.tone === "plum"  ? "ring-plum-soft/50" :
+                c.tone === "gold"  ? "ring-gold/25" : "ring-jade/25"
+              }`}
+            >
+              <div className="text-[9.5px] uppercase tracking-[0.22em] text-ink-mute mb-2">
+                ✦ {c.key.toUpperCase()}
+              </div>
+              <div className="text-4xl mb-2.5 leading-none" aria-hidden>
+                {c.emoji}
+              </div>
+              <h3 className={`font-serif text-lg leading-tight ${TONE_TEXT_SUB[c.tone]}`}>
+                {c.title}
+              </h3>
+              <p className="text-[12.5px] text-ink-soft mt-2 leading-relaxed">
+                {c.tagline}
+              </p>
+            </article>
+          </Reveal>
         ))}
       </div>
 
-      <div className="text-center">
-        <Link
-          href="/learn/diamond"
-          className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
-        >
-          看完整鑽石入門 →
-        </Link>
-      </div>
+      <Reveal delay={120}>
+        <div className="text-center">
+          <Link
+            href="/learn/diamond"
+            className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
+          >
+            看完整鑽石入門 →
+          </Link>
+        </div>
+      </Reveal>
     </section>
   );
 }
@@ -656,43 +675,46 @@ function JewelryStyleSection() {
     <section className="relative py-20 sm:py-24">
       <div className="absolute inset-0 bg-paper-cool/70 pointer-events-none" />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <span className="pill pill-rouge mb-4">✨ Style Quiz</span>
-          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-            找到你的婚戒風格
-          </h2>
-          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-            6 題、90 秒。結果會告訴你哪些品牌跟你「對眼」。
-          </p>
-        </div>
+        <Reveal>
+          <div className="text-center mb-12">
+            <span className="pill pill-rouge mb-4">✨ Style Quiz</span>
+            <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+              找到你的婚戒風格
+            </h2>
+            <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+              6 題、90 秒。結果會告訴你哪些品牌跟你「對眼」。
+            </p>
+          </div>
+        </Reveal>
 
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 max-w-4xl mx-auto mb-10">
-          {styles.map((a) => (
-            <div
-              key={a.key}
-              className="text-center bg-paper border border-line-soft rounded-xl p-3 hover:border-rouge/40 transition-colors"
-            >
-              <div className={`text-3xl mb-1.5 ${TONE_TEXT_SUB[a.tone]}`}>
-                {a.emoji}
+          {styles.map((a, i) => (
+            <Reveal key={a.key} delay={i * 60}>
+              <div className="text-center bg-paper border border-line-soft rounded-xl p-3 hover:border-rouge/40 transition-colors h-full">
+                <div className={`text-3xl mb-1.5 ${TONE_TEXT_SUB[a.tone]}`}>
+                  {a.emoji}
+                </div>
+                <div className="text-[11.5px] font-medium text-ink leading-tight">
+                  {a.title.replace("派", "")}
+                </div>
               </div>
-              <div className="text-[11.5px] font-medium text-ink leading-tight">
-                {a.title.replace("派", "")}
-              </div>
-            </div>
+            </Reveal>
           ))}
         </div>
 
-        <div className="text-center">
-          <Link
-            href="/jewelry-style"
-            className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
-          >
-            開始測驗 →
-          </Link>
-          <p className="mt-3 text-[11.5px] text-ink-mute">
-            不會跑掉，免登入，不收集個資
-          </p>
-        </div>
+        <Reveal delay={120}>
+          <div className="text-center">
+            <Link
+              href="/jewelry-style"
+              className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
+            >
+              開始測驗 →
+            </Link>
+            <p className="mt-3 text-[11.5px] text-ink-mute">
+              不會跑掉，免登入，不收集個資
+            </p>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -709,52 +731,60 @@ function GlossarySection() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
-      <div className="text-center mb-12">
-        <span className="pill pill-gold mb-4">📚 Glossary</span>
-        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-          行話太多？我們翻給你看
-        </h2>
-        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-          70+ 個婚戒、婚紗、禮俗、花藝術語，一句話說清楚。
-        </p>
-      </div>
+      <Reveal>
+        <div className="text-center mb-12">
+          <span className="pill pill-gold mb-4">📚 Glossary</span>
+          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+            行話太多？我們翻給你看
+          </h2>
+          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+            70+ 個婚戒、婚紗、禮俗、花藝術語，一句話說清楚。
+          </p>
+        </div>
+      </Reveal>
 
       <div className="grid sm:grid-cols-3 gap-4 mb-8">
-        {todaysTerms.map((entry) => (
-          <article key={entry.slug} className="card-soft p-4">
-            <div className="text-[10.5px] uppercase tracking-wider text-ink-mute mb-1.5">
-              {categoryEmoji(entry.category)} {categoryLabel(entry.category)}
-            </div>
-            <h3 className="font-serif text-lg text-ink leading-tight">
-              {entry.term}
-            </h3>
-            {entry.en && (
-              <p className="text-[10.5px] text-ink-mute italic mt-0.5">
-                {entry.en}
+        {todaysTerms.map((entry, i) => (
+          <Reveal key={entry.slug} delay={i * 90}>
+            <article className="card-soft p-4 h-full">
+              <div className="text-[10.5px] uppercase tracking-wider text-ink-mute mb-1.5">
+                {categoryEmoji(entry.category)} {categoryLabel(entry.category)}
+              </div>
+              <h3 className="font-serif text-lg text-ink leading-tight">
+                {entry.term}
+              </h3>
+              {entry.en && (
+                <p className="text-[10.5px] text-ink-mute italic mt-0.5">
+                  {entry.en}
+                </p>
+              )}
+              <p className="text-[12.5px] text-ink-soft mt-2 leading-relaxed line-clamp-3">
+                {entry.short}
               </p>
-            )}
-            <p className="text-[12.5px] text-ink-soft mt-2 leading-relaxed line-clamp-3">
-              {entry.short}
-            </p>
-          </article>
+            </article>
+          </Reveal>
         ))}
       </div>
 
-      <div className="card-soft p-6 bg-gradient-to-br from-rouge-tint/40 to-plum-soft/20 mb-8 max-w-3xl mx-auto">
-        <div className="text-[10.5px] uppercase tracking-[0.22em] text-rouge font-medium mb-2">
-          💡 你知道嗎？
+      <Reveal delay={80}>
+        <div className="card-soft p-6 bg-gradient-to-br from-rouge-tint/40 to-plum-soft/20 mb-8 max-w-3xl mx-auto">
+          <div className="text-[10.5px] uppercase tracking-[0.22em] text-rouge font-medium mb-2">
+            💡 你知道嗎？
+          </div>
+          <p className="font-serif text-lg text-ink leading-snug">{trivia}</p>
         </div>
-        <p className="font-serif text-lg text-ink leading-snug">{trivia}</p>
-      </div>
+      </Reveal>
 
-      <div className="text-center">
-        <Link
-          href="/learn/glossary"
-          className="inline-block px-6 py-3 rounded-full bg-paper border-2 border-rouge text-rouge font-medium text-[14px] hover:bg-rouge hover:text-white transition-colors"
-        >
-          逛完整術語百科 →
-        </Link>
-      </div>
+      <Reveal delay={140}>
+        <div className="text-center">
+          <Link
+            href="/learn/glossary"
+            className="inline-block px-6 py-3 rounded-full bg-paper border-2 border-rouge text-rouge font-medium text-[14px] hover:bg-rouge hover:text-white transition-colors"
+          >
+            逛完整術語百科 →
+          </Link>
+        </div>
+      </Reveal>
     </section>
   );
 }
@@ -763,43 +793,46 @@ function DressStyleSection() {
   const styles = Object.values(DRESS_ARCHETYPES);
   return (
     <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
-      <div className="text-center mb-12">
-        <span className="pill pill-plum mb-4">👗 Bridal Style</span>
-        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-          找到你的婚紗風格
-        </h2>
-        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-          公主夢幻、簡約現代、復古浪漫、東方韻味 — 6 題 90 秒，找到適合你的婚紗品牌。
-        </p>
-      </div>
+      <Reveal>
+        <div className="text-center mb-12">
+          <span className="pill pill-plum mb-4">👗 Bridal Style</span>
+          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+            找到你的婚紗風格
+          </h2>
+          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+            公主夢幻、簡約現代、復古浪漫、東方韻味 — 6 題 90 秒，找到適合你的婚紗品牌。
+          </p>
+        </div>
+      </Reveal>
 
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 max-w-4xl mx-auto mb-10">
-        {styles.map((a) => (
-          <div
-            key={a.key}
-            className="text-center bg-paper border border-line-soft rounded-xl p-3 hover:border-rouge/40 transition-colors"
-          >
-            <div className={`text-3xl mb-1.5 ${TONE_TEXT_SUB[a.tone]}`}>
-              {a.emoji}
+        {styles.map((a, i) => (
+          <Reveal key={a.key} delay={i * 60}>
+            <div className="text-center bg-paper border border-line-soft rounded-xl p-3 hover:border-rouge/40 transition-colors h-full">
+              <div className={`text-3xl mb-1.5 ${TONE_TEXT_SUB[a.tone]}`}>
+                {a.emoji}
+              </div>
+              <div className="text-[11.5px] font-medium text-ink leading-tight">
+                {a.title.replace("派", "")}
+              </div>
             </div>
-            <div className="text-[11.5px] font-medium text-ink leading-tight">
-              {a.title.replace("派", "")}
-            </div>
-          </div>
+          </Reveal>
         ))}
       </div>
 
-      <div className="text-center">
-        <Link
-          href="/dress-style"
-          className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
-        >
-          開始測驗 →
-        </Link>
-        <p className="mt-3 text-[11.5px] text-ink-mute">
-          22 個婚紗品牌資料庫，從台灣本土到國際高訂線
-        </p>
-      </div>
+      <Reveal delay={120}>
+        <div className="text-center">
+          <Link
+            href="/dress-style"
+            className="inline-block px-6 py-3 rounded-full bg-rouge text-white font-medium text-[14px] hover:bg-rouge-deep transition-colors"
+          >
+            開始測驗 →
+          </Link>
+          <p className="mt-3 text-[11.5px] text-ink-mute">
+            22 個婚紗品牌資料庫，從台灣本土到國際高訂線
+          </p>
+        </div>
+      </Reveal>
     </section>
   );
 }
@@ -807,58 +840,66 @@ function DressStyleSection() {
 function WeddingDayToolkitSection() {
   return (
     <section className="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-24">
-      <div className="text-center mb-12">
-        <span className="pill pill-rouge mb-4">🎉 Wedding Day Toolkit</span>
-        <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-          婚禮當天，三件最有趣的事
-        </h2>
-        <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-          不只是準備清單 — 我們也幫你把現場互動的細節想好。
-        </p>
-      </div>
+      <Reveal>
+        <div className="text-center mb-12">
+          <span className="pill pill-rouge mb-4">🎉 Wedding Day Toolkit</span>
+          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+            婚禮當天，三件最有趣的事
+          </h2>
+          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+            不只是準備清單 — 我們也幫你把現場互動的細節想好。
+          </p>
+        </div>
+      </Reveal>
 
       <div className="grid md:grid-cols-3 gap-5">
-        <Link
-          href="/learn/wedding-day-games"
-          className="card-soft p-6 hover:border-rouge/40 transition-all group bg-gradient-to-br from-rouge-tint/40 to-plum-soft/20"
-        >
-          <div className="text-4xl mb-3" aria-hidden>🚪</div>
-          <h3 className="font-serif text-xl text-ink mb-2 group-hover:text-rouge transition-colors">
-            闖關婚禮包
-          </h3>
-          <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
-            17 個遊戲腳本：迎娶闖關、儀式加分、敬酒互動、捧花替代版。
-            每個都有完整流程和道具清單。
-          </p>
-          <span className="text-[12px] text-rouge font-medium">看完整腳本 →</span>
-        </Link>
+        <Reveal delay={0}>
+          <Link
+            href="/learn/wedding-day-games"
+            className="card-soft p-6 hover:border-rouge/40 transition-all group bg-gradient-to-br from-rouge-tint/40 to-plum-soft/20 h-full block"
+          >
+            <div className="text-4xl mb-3" aria-hidden>🚪</div>
+            <h3 className="font-serif text-xl text-ink mb-2 group-hover:text-rouge transition-colors">
+              闖關婚禮包
+            </h3>
+            <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
+              17 個遊戲腳本：迎娶闖關、儀式加分、敬酒互動、捧花替代版。
+              每個都有完整流程和道具清單。
+            </p>
+            <span className="text-[12px] text-rouge font-medium">看完整腳本 →</span>
+          </Link>
+        </Reveal>
 
-        <Link
-          href="/learn/guest-bingo"
-          className="card-soft p-6 hover:border-plum/40 transition-all group bg-gradient-to-br from-plum-soft/40 to-gold-soft/20"
-        >
-          <div className="text-4xl mb-3" aria-hidden>🎯</div>
-          <h3 className="font-serif text-xl text-ink mb-2 group-hover:text-plum-deep transition-colors">
-            賓客 Bingo 卡
-          </h3>
-          <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
-            5x5 隨機 Bingo 卡 — 賓客在婚宴間完成任務、連線後找新人領小禮物。
-            可印出、隨機重抽。
-          </p>
-          <span className="text-[12px] text-plum-deep font-medium">試抽一張 →</span>
-        </Link>
+        <Reveal delay={100}>
+          <Link
+            href="/learn/guest-bingo"
+            className="card-soft p-6 hover:border-plum/40 transition-all group bg-gradient-to-br from-plum-soft/40 to-gold-soft/20 h-full block"
+          >
+            <div className="text-4xl mb-3" aria-hidden>🎯</div>
+            <h3 className="font-serif text-xl text-ink mb-2 group-hover:text-plum-deep transition-colors">
+              賓客 Bingo 卡
+            </h3>
+            <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
+              5x5 隨機 Bingo 卡 — 賓客在婚宴間完成任務、連線後找新人領小禮物。
+              可印出、隨機重抽。
+            </p>
+            <span className="text-[12px] text-plum-deep font-medium">試抽一張 →</span>
+          </Link>
+        </Reveal>
 
-        <div className="card-soft p-6 bg-gradient-to-br from-gold-soft/40 to-rouge-tint/20">
-          <div className="text-4xl mb-3" aria-hidden>📸</div>
-          <h3 className="font-serif text-xl text-ink mb-2">即時照片牆</h3>
-          <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
-            賓客掃 QR Code 上傳照片 → 會場大螢幕即時顯示。
-            在你的後台「相簿」開啟賓客上傳後就能用。
-          </p>
-          <span className="text-[12px] text-ink-mute">
-            開新專案 → 相簿 → 啟用賓客上傳
-          </span>
-        </div>
+        <Reveal delay={200}>
+          <div className="card-soft p-6 bg-gradient-to-br from-gold-soft/40 to-rouge-tint/20 h-full">
+            <div className="text-4xl mb-3" aria-hidden>📸</div>
+            <h3 className="font-serif text-xl text-ink mb-2">即時照片牆</h3>
+            <p className="text-[13px] text-ink-soft leading-relaxed mb-4">
+              賓客掃 QR Code 上傳照片 → 會場大螢幕即時顯示。
+              在你的後台「相簿」開啟賓客上傳後就能用。
+            </p>
+            <span className="text-[12px] text-ink-mute">
+              開新專案 → 相簿 → 啟用賓客上傳
+            </span>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -875,52 +916,55 @@ function ScenariosSection({
     <section className="relative py-20 sm:py-24">
       <div className="absolute inset-0 bg-paper-cool/70 pointer-events-none" />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <span className="pill pill-jade mb-4">
-            {hasReal ? "✦ 真實使用者故事" : "✦ 情境範例"}
-          </span>
-          <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
-            {hasReal ? "別人的婚禮真的這樣安排" : "別人的婚禮這樣安排"}
-          </h2>
-          <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
-            {hasReal
-              ? "下面是用過 WeddingDoor 的新人的真實故事。"
-              : "4 對新人各有不同的需求與顧慮。這些故事呈現的是「如果你跟他們情況相似，可能會怎麼用」。"}
-          </p>
-        </div>
+        <Reveal>
+          <div className="text-center mb-12">
+            <span className="pill pill-jade mb-4">
+              {hasReal ? "✦ 真實使用者故事" : "✦ 情境範例"}
+            </span>
+            <h2 className="font-serif text-3xl sm:text-[2.4rem] mt-3 mb-4">
+              {hasReal ? "別人的婚禮真的這樣安排" : "別人的婚禮這樣安排"}
+            </h2>
+            <p className="text-ink-soft max-w-2xl mx-auto leading-relaxed">
+              {hasReal
+                ? "下面是用過 WeddingDoor 的新人的真實故事。"
+                : "4 對新人各有不同的需求與顧慮。這些故事呈現的是「如果你跟他們情況相似，可能會怎麼用」。"}
+            </p>
+          </div>
+        </Reveal>
 
         <div className="grid sm:grid-cols-2 gap-5">
-          {stories.map((s) => (
-            <article
-              key={s.couple}
-              className={`relative rounded-2xl border border-line ring-2 overflow-hidden p-5 bg-gradient-to-br ${TONE_BG_SUB[s.tone]} ${
-                s.tone === "rouge" ? "ring-rouge-soft/40" :
-                s.tone === "plum"  ? "ring-plum-soft/40" :
-                s.tone === "gold"  ? "ring-gold/25" : "ring-jade/25"
-              }`}
-            >
-              <div className="flex items-start gap-3 mb-3">
-                <div className={`text-3xl ${TONE_TEXT_SUB[s.tone]}`}>{s.emoji}</div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-serif text-lg text-ink leading-tight">{s.couple}</h3>
-                  <p className="text-[11.5px] text-ink-soft mt-0.5">
-                    {s.region}{s.region && s.weddingMonth ? " · " : ""}{s.weddingMonth}
-                  </p>
+          {stories.map((s, i) => (
+            <Reveal key={s.couple} delay={(i % 2) * 110}>
+              <article
+                className={`relative rounded-2xl border border-line ring-2 overflow-hidden p-5 bg-gradient-to-br ${TONE_BG_SUB[s.tone]} h-full ${
+                  s.tone === "rouge" ? "ring-rouge-soft/40" :
+                  s.tone === "plum"  ? "ring-plum-soft/40" :
+                  s.tone === "gold"  ? "ring-gold/25" : "ring-jade/25"
+                }`}
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className={`text-3xl ${TONE_TEXT_SUB[s.tone]}`}>{s.emoji}</div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-serif text-lg text-ink leading-tight">{s.couple}</h3>
+                    <p className="text-[11.5px] text-ink-soft mt-0.5">
+                      {s.region}{s.region && s.weddingMonth ? " · " : ""}{s.weddingMonth}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <p className="text-[13.5px] text-ink leading-[1.85] italic mb-3 font-serif">
-                「{s.story}」
-              </p>
-              <div className="space-y-1.5 pt-3 border-t border-line/50">
-                <div className="text-[10.5px] text-ink-mute uppercase tracking-wider">使用功能</div>
-                <div className="text-[12px] text-ink">{s.featureHighlight}</div>
-              </div>
-              {s.takeaway && (
-                <div className="mt-2 text-[11.5px] text-ink-soft italic leading-relaxed">
-                  💡 {s.takeaway}
+                <p className="text-[13.5px] text-ink leading-[1.85] italic mb-3 font-serif">
+                  「{s.story}」
+                </p>
+                <div className="space-y-1.5 pt-3 border-t border-line/50">
+                  <div className="text-[10.5px] text-ink-mute uppercase tracking-wider">使用功能</div>
+                  <div className="text-[12px] text-ink">{s.featureHighlight}</div>
                 </div>
-              )}
-            </article>
+                {s.takeaway && (
+                  <div className="mt-2 text-[11.5px] text-ink-soft italic leading-relaxed">
+                    💡 {s.takeaway}
+                  </div>
+                )}
+              </article>
+            </Reveal>
           ))}
         </div>
 
